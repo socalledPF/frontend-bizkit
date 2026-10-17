@@ -1,0 +1,427 @@
+import { defineComponent, h, nextTick } from 'vue'
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Recordable } from '@bizkit/shared'
+import { defineSchema } from '@bizkit/core'
+import {
+  BizCrudPage,
+  BizImportDialog,
+  buttonProps,
+  createBizKit,
+  defineAdapter,
+  modalFormProps,
+  proListProps,
+  proTableProps,
+  queryFormProps,
+  type CrudApi,
+  type FormController
+} from './index'
+
+// Minimal adapter components that honour the contract, so the composites can be tested
+// without a UI library.
+const Button = defineComponent({
+  props: buttonProps,
+  emits: ['click'],
+  setup:
+    (props, { emit, slots }) =>
+    () =>
+      h(
+        'button',
+        {
+          disabled: props.disabled || props.loading,
+          'data-type': props.type,
+          onClick: (e: MouseEvent) => emit('click', e)
+        },
+        slots.default?.()
+      )
+})
+
+const QueryForm = defineComponent({
+  props: queryFormProps,
+  emits: ['search', 'reset'],
+  setup:
+    (props, { emit }) =>
+    () =>
+      h('form', {
+        class: 'query',
+        onSubmit: (e: Event) => (
+          e.preventDefault(),
+          emit('search', props.form.getPayload({ omitEmpty: true }))
+        )
+      })
+})
+
+const rowsOf = (props: { table?: { list: Recordable[] }; list?: { list: Recordable[] } }) =>
+  (props.table ?? props.list)!.list
+
+const ProTable = defineComponent({
+  props: proTableProps,
+  emits: ['selection-change'],
+  setup:
+    (props, { slots, emit }) =>
+    () =>
+      h('div', { class: 'table' }, [
+        h('div', { class: 'toolbar' }, slots.toolbar?.()),
+        ...rowsOf(props).map((row, index) =>
+          h('div', { class: 'row' }, [
+            h('input', {
+              type: 'checkbox',
+              disabled: !props.selection,
+              onChange: () => emit('selection-change', rowsOf(props).slice(0, index + 1))
+            }),
+            h('span', String(row.name)),
+            slots['cell-name']?.({ row, value: row.name, index }),
+            slots.actions?.({ row, index })
+          ])
+        )
+      ])
+})
+
+const ProList = defineComponent({
+  props: proListProps,
+  setup:
+    (props, { slots }) =>
+    () =>
+      h('div', { class: 'list', 'data-title': props.titleProp }, [
+        h('div', { class: 'toolbar' }, slots.toolbar?.()),
+        ...props.list.list.map((row, index) =>
+          h('div', { class: 'row' }, [String(row.name), slots.actions?.({ row, index })])
+        )
+      ])
+})
+
+const ModalForm = defineComponent({
+  props: modalFormProps,
+  emits: ['update:open', 'success'],
+  setup(props, { emit, slots }) {
+    async function submit() {
+      let payload: Recordable = {}
+      const ok = await props.form
+        .submit(async (values) => {
+          payload = values
+          await props.submit?.(values)
+        })
+        .catch(() => false)
+      if (!ok) return
+      emit('success', payload)
+      emit('update:open', false)
+    }
+    return () =>
+      props.open
+        ? h('div', { role: 'dialog', 'aria-label': props.title, 'data-readonly': props.readonly }, [
+            slots.actions?.(),
+            h('button', { class: 'submit', onClick: submit }, props.submitText ?? 'submit')
+          ])
+        : null
+  }
+})
+
+const adapter = (platform: 'pc' | 'mobile' = 'pc') =>
+  defineAdapter({
+    name: 'stub',
+    contract: 4,
+    platform,
+    fields: {},
+    feedback: { message: vi.fn(), confirm: vi.fn(async () => true) },
+    components: { Button, QueryForm, ProTable, ProList, ModalForm }
+  })
+
+interface User {
+  id: number
+  name: string
+}
+
+const schema = defineSchema<User>([
+  { prop: 'id', label: 'ID', form: false },
+  { prop: 'name', label: 'Name', rules: [{ required: true }], query: true }
+])
+const rows = [
+  { id: 1, name: 'Ada' },
+  { id: 2, name: 'Grace' }
+]
+const flush = () => new Promise((resolve) => setTimeout(resolve))
+
+function api() {
+  return {
+    list: vi.fn(async () => ({ rows, total: rows.length })),
+    create: vi.fn(async () => undefined),
+    update: vi.fn(async () => undefined),
+    remove: vi.fn(async () => undefined),
+    export: vi.fn(async () => ({ data: 'csv', fileName: 'users.csv' })),
+    import: vi.fn(async () => ({ message: 'Imported 2 rows' })),
+    importTemplate: vi.fn(async () => new Blob(['t']))
+  }
+}
+
+function mountPage(
+  options: {
+    api?: Recordable
+    permissions?: Recordable
+    platform?: 'pc' | 'mobile'
+    grants?: string[]
+    slots?: Record<string, (...args: any[]) => unknown>
+  } = {}
+) {
+  const kit = createBizKit({
+    adapter: adapter(options.platform),
+    locale: { locale: 'en-US' },
+    permission: { permissions: () => options.grants ?? ['*:*:*'] }
+  })
+  const message = vi.spyOn(kit.feedback, 'message')
+  const confirm = vi.spyOn(kit.feedback, 'confirm')
+  const wrapper = mount(BizCrudPage, {
+    props: {
+      schema,
+      api: (options.api ?? api()) as CrudApi<User>,
+      entity: 'user',
+      permissions: options.permissions ?? {}
+    },
+    slots: options.slots,
+    attachTo: document.body,
+    global: { plugins: [kit] }
+  })
+  return { wrapper, message, confirm }
+}
+
+const button = (wrapper: VueWrapper, label: string) =>
+  wrapper.findAll('button').find((candidate) => candidate.text() === label)
+
+const dialogs = (wrapper: VueWrapper) =>
+  wrapper.findAllComponents(ModalForm).filter((dialog) => dialog.props('open'))
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+describe('BizCrudPage actions', () => {
+  it('shows the actions the API supports and the user may perform', async () => {
+    const full = mountPage()
+    await flush()
+    expect(
+      ['Create', 'Delete selected', 'Export', 'Import'].every((label) =>
+        button(full.wrapper, label)
+      )
+    ).toBe(true)
+    expect(full.wrapper.findAll('.row button').map((b) => b.text())).toEqual([
+      'View',
+      'Edit',
+      'Delete',
+      'View',
+      'Edit',
+      'Delete'
+    ])
+
+    const limited = mountPage({
+      api: { list: api().list, update: api().update },
+      permissions: { update: 'user:edit' },
+      grants: ['user:list']
+    })
+    await flush()
+    expect(limited.wrapper.findAll('button').map((b) => b.text())).toEqual(['View', 'View'])
+  })
+
+  it('creates and edits records in the dialog, then reloads', async () => {
+    const calls = api()
+    const { wrapper, message } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Create')!.trigger('click')
+    const [creating] = dialogs(wrapper)
+    expect(creating.props('title')).toBe('New user')
+    ;(creating.props('form') as FormController<User>).setValue('name', 'Lin')
+    await creating.find('.submit').trigger('click')
+    await flush()
+    expect(calls.create).toHaveBeenCalledWith({ name: 'Lin' })
+    expect(message).toHaveBeenLastCalledWith({ type: 'success', content: 'Created' })
+    expect(calls.list).toHaveBeenCalledTimes(2)
+
+    await button(wrapper, 'Edit')!.trigger('click')
+    const [editing] = dialogs(wrapper)
+    expect(editing.props('title')).toBe('Edit user')
+    expect((editing.props('form') as FormController<User>).model).toMatchObject(rows[0])
+    await editing.find('.submit').trigger('click')
+    await flush()
+    expect(calls.update).toHaveBeenCalledWith(rows[0])
+    expect(message).toHaveBeenLastCalledWith(expect.objectContaining({ content: 'Updated' }))
+  })
+
+  it('opens a read-only detail dialog', async () => {
+    const { wrapper } = mountPage()
+    await flush()
+
+    await button(wrapper, 'View')!.trigger('click')
+    const [viewing] = dialogs(wrapper)
+    expect(viewing.props()).toMatchObject({ title: 'user details', readonly: true })
+    expect((viewing.props('form') as FormController<User>).model).toMatchObject(rows[0])
+    viewing.vm.$emit('update:open', false)
+    await nextTick()
+    expect(dialogs(wrapper)).toHaveLength(0)
+  })
+
+  it('deletes after confirmation, single or selected, and keeps rows on failure', async () => {
+    const calls = api()
+    const { wrapper, confirm, message } = mountPage({ api: calls })
+    await flush()
+
+    confirm.mockResolvedValueOnce(false)
+    await button(wrapper, 'Delete')!.trigger('click')
+    await flush()
+    expect(calls.remove).not.toHaveBeenCalled()
+
+    await button(wrapper, 'Delete')!.trigger('click')
+    await flush()
+    expect(confirm).toHaveBeenLastCalledWith({ content: 'Delete user "Ada"?' })
+    expect(calls.remove).toHaveBeenLastCalledWith([rows[0]])
+    expect(message).toHaveBeenLastCalledWith(expect.objectContaining({ content: 'Deleted' }))
+
+    expect(button(wrapper, 'Delete selected')!.attributes('disabled')).toBeDefined()
+    await wrapper.findAll('.row input')[1].trigger('change')
+    await button(wrapper, 'Delete selected')!.trigger('click')
+    await flush()
+    expect(confirm).toHaveBeenLastCalledWith({ content: 'Delete 2 selected user?' })
+    expect(calls.remove).toHaveBeenLastCalledWith(rows)
+    expect(button(wrapper, 'Delete selected')!.attributes('disabled')).toBeDefined()
+
+    calls.remove.mockRejectedValueOnce(new Error('409'))
+    message.mockClear()
+    await button(wrapper, 'Delete')!.trigger('click')
+    await flush()
+    expect(message).not.toHaveBeenCalled()
+  })
+
+  it('exports the current query', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:x')
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+    const calls = api()
+    const { wrapper, message } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Export')!.trigger('click')
+    await flush()
+    expect(calls.export).toHaveBeenCalledWith({})
+    expect(message).toHaveBeenLastCalledWith(expect.objectContaining({ content: 'Exported' }))
+  })
+
+  it('imports through the import dialog and reloads', async () => {
+    const calls = api()
+    const { wrapper, message } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Import')!.trigger('click')
+    const [importing] = dialogs(wrapper)
+    expect(importing.props()).toMatchObject({ title: 'Import data', submitText: 'Import' })
+    const file = new File(['x'], 'users.xlsx')
+    const form = importing.props('form') as FormController<Recordable>
+    form.setValues({ file: [{ name: 'users.xlsx', file }], updateSupport: true })
+    await importing.find('.submit').trigger('click')
+    await flush()
+
+    expect(calls.import).toHaveBeenCalledWith(file, { updateSupport: true })
+    expect(message).toHaveBeenLastCalledWith(
+      expect.objectContaining({ content: 'Imported 2 rows' })
+    )
+    expect(calls.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('renders an infinite list without batch actions on mobile', async () => {
+    const { wrapper } = mountPage({ platform: 'mobile' })
+    await flush()
+
+    expect(wrapper.find('.list').exists()).toBe(true)
+    expect(wrapper.find('.list').attributes('data-title')).toBe('name')
+    expect(button(wrapper, 'Delete selected')).toBeUndefined()
+    expect(wrapper.text()).toContain('Grace')
+  })
+
+  it('searches through the query form and forwards custom slots', async () => {
+    const calls = api()
+    const { wrapper } = mountPage({
+      api: calls,
+      slots: {
+        toolbar: () => h('button', 'Extra'),
+        actions: ({ row }: { row: User }) => h('button', `Audit ${row.id}`),
+        'cell-name': ({ value }: { value: string }) => `<${value}>`
+      }
+    })
+    await flush()
+
+    await wrapper.find('form.query').trigger('submit')
+    await flush()
+    expect(calls.list).toHaveBeenCalledTimes(2)
+    expect(button(wrapper, 'Extra')).toBeDefined()
+    expect(button(wrapper, 'Audit 2')).toBeDefined()
+    expect(wrapper.text()).toContain('<Ada>')
+  })
+})
+
+describe('BizImportDialog', () => {
+  function mountDialog(props: InstanceType<typeof BizImportDialog>['$props']) {
+    const kit = createBizKit({ adapter: adapter(), locale: { locale: 'en-US' } })
+    const message = vi.spyOn(kit.feedback, 'message')
+    const wrapper = mount(BizImportDialog, {
+      props: { open: true, ...props },
+      global: { plugins: [kit] }
+    })
+    return { wrapper, message }
+  }
+
+  it('requires a file, keeps it local and sends it with the options on submit', async () => {
+    const request = vi.fn(async () => undefined)
+    const { wrapper, message } = mountDialog({ request })
+    const dialog = wrapper.findComponent(ModalForm)
+    const form = dialog.props('form') as FormController<Recordable>
+
+    expect(form.fields.map((field) => [field.prop, field.valueType, field.required])).toEqual([
+      ['file', 'upload', true],
+      ['updateSupport', 'switch', false]
+    ])
+    const upload = form.fields[0].fieldProps.request as (file: File) => Promise<Recordable>
+    const file = new File(['x'], 'a.xlsx', { type: 'application/vnd.ms-excel' })
+    expect(await upload(file)).toEqual({
+      name: 'a.xlsx',
+      size: 1,
+      type: 'application/vnd.ms-excel',
+      file
+    })
+
+    await dialog.find('.submit').trigger('click')
+    await flush()
+    expect(request).not.toHaveBeenCalled()
+
+    form.setValue('file', [{ name: 'a.xlsx', file }])
+    await dialog.find('.submit').trigger('click')
+    await flush()
+    expect(request).toHaveBeenCalledWith(file, { updateSupport: false })
+    expect(message).toHaveBeenLastCalledWith({ type: 'success', content: 'Imported' })
+    expect(wrapper.emitted('success')).toEqual([[undefined]])
+    expect(wrapper.emitted('update:open')).toEqual([[false]])
+  })
+
+  it('offers the template download and resets when reopened', async () => {
+    const template = vi.fn(async () => ({ data: 't', fileName: 'tpl.xlsx' }))
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:x')
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+    const { wrapper } = mountDialog({
+      request: vi.fn(),
+      template,
+      open: false,
+      title: 'Import users'
+    })
+
+    await wrapper.setProps({ open: true })
+    const dialog = wrapper.findComponent(ModalForm)
+    expect(dialog.props('title')).toBe('Import users')
+    await button(wrapper, 'Download template')!.trigger('click')
+    await flush()
+    expect(template).toHaveBeenCalled()
+  })
+})

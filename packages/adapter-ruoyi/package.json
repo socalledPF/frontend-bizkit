@@ -1,0 +1,42 @@
+{
+  "name": "@bizkit/adapter-ruoyi",
+  "version": "0.0.0",
+  "description": "RuoYi backend conventions for bizkit: requests, dictionaries, uploads, exports, permissions.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "ruoyi",
+    "adapter"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bizkit/request": "workspace:*",
+    "@bizkit/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "axios": "^1.7.9"
+  }
+}

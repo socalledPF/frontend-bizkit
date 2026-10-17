@@ -1,0 +1,301 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { FieldRule } from '@bizkit/shared'
+import {
+  buildPayload,
+  cloneValue,
+  createModel,
+  createTranslator,
+  defineSchema,
+  displayText,
+  formatDisplay,
+  isEmptyValue,
+  isEqualValue,
+  isFieldDisabled,
+  isFieldVisible,
+  isRequired,
+  validateValue,
+  viewSchema
+} from './index'
+
+interface User {
+  id?: number
+  name: string
+  status: string
+  enabled: boolean
+  tags: string[]
+  createdAt: [string, string]
+}
+
+const schema = defineSchema<User>([
+  {
+    prop: 'name',
+    label: '姓名',
+    defaultValue: '',
+    rules: [{ required: true }],
+    query: { placeholder: '模糊搜索' },
+    table: { width: 120 }
+  },
+  {
+    prop: 'status',
+    label: '状态',
+    valueType: 'select',
+    defaultValue: '0',
+    options: [
+      { label: '正常', value: '0', tone: 'success' },
+      { label: '停用', value: '1', tone: 'danger' }
+    ],
+    query: true,
+    fieldProps: { clearable: true },
+    form: { fieldProps: { filterable: true }, order: -1 }
+  },
+  {
+    prop: 'enabled',
+    label: '启用',
+    valueType: 'switch',
+    defaultValue: true,
+    disabled: (model) => model.name === '',
+    detail: false
+  },
+  {
+    prop: 'tags',
+    label: '标签',
+    defaultValue: ['a'],
+    visible: (model) => model.enabled,
+    table: false
+  },
+  {
+    prop: 'createdAt',
+    label: '创建时间',
+    valueType: 'dateRange',
+    form: false,
+    query: { order: 10 },
+    transform: (value) => {
+      const [start, end] = (value as string[] | undefined) ?? []
+      return { beginTime: start, endTime: end }
+    }
+  }
+])
+
+const t = createTranslator()
+
+describe('values', () => {
+  it('deep-clones plain data and keeps class instances by reference', () => {
+    class Box {}
+    const box = new Box()
+    const date = new Date(0)
+    const source = { list: [{ date }], box }
+    const copy = cloneValue(source)
+
+    expect(copy).toEqual(source)
+    expect(copy.list).not.toBe(source.list)
+    expect(copy.list[0].date).not.toBe(date)
+    expect(copy.box).toBe(box)
+  })
+
+  it('compares plain data structurally', () => {
+    expect(isEqualValue({ a: [1, { b: new Date(0) }] }, { a: [1, { b: new Date(0) }] })).toBe(true)
+    expect(isEqualValue({ a: 1 }, { a: 1, b: undefined })).toBe(false)
+    expect(isEqualValue([1, 2], [1, 3])).toBe(false)
+    expect(isEqualValue(new Date(0), new Date(1))).toBe(false)
+    expect(isEqualValue(NaN, NaN)).toBe(true)
+  })
+
+  it('treats nullish, empty strings and empty arrays as empty', () => {
+    expect([undefined, null, '', []].every(isEmptyValue)).toBe(true)
+    expect([0, false, ' ', [0]].some(isEmptyValue)).toBe(false)
+  })
+})
+
+describe('createModel', () => {
+  it('keeps keys outside the schema and fills missing defaults with clones', () => {
+    const model = createModel(schema, { id: 7, name: 'Ada' })
+
+    expect(model).toEqual({
+      id: 7,
+      name: 'Ada',
+      status: '0',
+      enabled: true,
+      tags: ['a'],
+      createdAt: undefined
+    })
+    expect(model.tags).not.toBe(schema[3].defaultValue)
+  })
+
+  it('keeps explicit undefined from the source', () => {
+    expect(createModel(schema, { enabled: undefined }).enabled).toBeUndefined()
+  })
+})
+
+describe('viewSchema', () => {
+  it('makes queries opt-in and strips form-only settings from them', () => {
+    const query = viewSchema(schema, 'query')
+
+    expect(query.map((field) => field.prop)).toEqual(['name', 'status', 'createdAt'])
+    expect(query[0]).toMatchObject({ placeholder: '模糊搜索' })
+    expect(query[0]).not.toHaveProperty('rules')
+    expect(query[1]).not.toHaveProperty('defaultValue')
+  })
+
+  it('includes fields by default elsewhere, merges facets and sorts by order', () => {
+    const form = viewSchema(schema, 'form')
+    const table = viewSchema(schema, 'table')
+
+    expect(form.map((field) => field.prop)).toEqual(['status', 'name', 'enabled', 'tags'])
+    expect(form[0].fieldProps).toEqual({ clearable: true, filterable: true })
+    expect(form[0]).not.toHaveProperty('form')
+    expect(table.map((field) => field.prop)).toEqual(['name', 'status', 'enabled', 'createdAt'])
+    expect(table[0]).toMatchObject({ width: 120 })
+    expect(viewSchema(schema, 'detail').map((field) => field.prop)).not.toContain('enabled')
+  })
+
+  it('derives lists from the table facet, then applies the list facet', () => {
+    const listed = defineSchema<User>([
+      { prop: 'name', label: '姓名', table: { width: 120, format: () => 'T' } },
+      { prop: 'status', label: '状态', table: false },
+      { prop: 'enabled', label: '启用', table: false, list: true },
+      { prop: 'tags', label: '标签', list: false },
+      { prop: 'createdAt', label: '创建', list: { format: 'datetime', order: -1 } }
+    ])
+    const list = viewSchema(listed, 'list')
+
+    expect(list.map((field) => field.prop)).toEqual(['createdAt', 'name', 'enabled'])
+    expect(list[0]).toMatchObject({ format: 'datetime' })
+    expect(list[1]).toMatchObject({ width: 120 })
+    expect(list[1]).not.toHaveProperty('table')
+  })
+})
+
+describe('field flags', () => {
+  it('resolves static and model-driven flags with defaults', () => {
+    const model = createModel(schema)
+
+    expect(isFieldVisible(schema[3], model)).toBe(true)
+    expect(isFieldVisible(schema[3], { ...model, enabled: false })).toBe(false)
+    expect(isFieldDisabled(schema[0], model)).toBe(false)
+    expect(isFieldDisabled(schema[2], model)).toBe(true)
+    expect(isFieldDisabled(schema[2], { ...model, name: 'Ada' })).toBe(false)
+  })
+})
+
+describe('buildPayload', () => {
+  it('drops hidden fields, applies transforms and keeps non-schema keys', () => {
+    const model = createModel(schema, {
+      id: 1,
+      name: 'Ada',
+      enabled: false,
+      createdAt: ['2026-01-01', '2026-01-31'] as [string, string]
+    })
+
+    expect(buildPayload(schema, model)).toEqual({
+      id: 1,
+      name: 'Ada',
+      status: '0',
+      enabled: false,
+      beginTime: '2026-01-01',
+      endTime: '2026-01-31'
+    })
+  })
+
+  it('omits empty values on request', () => {
+    const model = createModel(schema, { name: '', tags: [] })
+
+    expect(buildPayload(schema, model, { omitEmpty: true })).toEqual({
+      status: '0',
+      enabled: true
+    })
+  })
+})
+
+describe('translator', () => {
+  it('interpolates, falls back and accepts overrides and new languages', () => {
+    const en = createTranslator({ locale: 'en-US' })
+    const custom = createTranslator({
+      locale: 'ja-JP',
+      messages: { 'ja-JP': { 'common.confirm': 'はい' }, 'zh-CN': { 'common.cancel': '算了' } }
+    })
+
+    expect(t('table.total', { total: 3 })).toBe('共 3 条')
+    expect(t('validation.minLength', { label: '名' })).toBe('名长度不能少于 {min} 个字符')
+    expect(en('common.inputPlaceholder', { label: 'name' })).toBe('Enter name')
+    expect(custom('common.confirm')).toBe('はい')
+    expect(custom('common.cancel')).toBe('算了')
+    expect(custom.locale).toBe('ja-JP')
+  })
+})
+
+describe('validateValue', () => {
+  const run = (rules: FieldRule<User>[], value: unknown, model = {} as User) =>
+    validateValue(rules, value, { label: '字段', model, t })
+
+  it('checks required, bounds per value kind, patterns and formats', async () => {
+    expect(isRequired([{ min: 1 }, { required: true }])).toBe(true)
+    expect(isRequired(undefined)).toBe(false)
+    expect(await run([{ required: true }], '')).toBe('字段不能为空')
+    expect(await run([{ required: true }], [])).toBe('字段不能为空')
+    expect(await run([{ required: true }], 0)).toBeUndefined()
+    expect(await run([{ min: 2 }], 'a')).toBe('字段长度不能少于 2 个字符')
+    expect(await run([{ max: 2 }], 'abc')).toBe('字段长度不能超过 2 个字符')
+    expect(await run([{ min: 18 }], 17)).toBe('字段不能小于 18')
+    expect(await run([{ max: 60 }], 61)).toBe('字段不能大于 60')
+    expect(await run([{ min: 2 }], ['a'])).toBe('字段至少选择 2 项')
+    expect(await run([{ max: 1 }], ['a', 'b'])).toBe('字段最多选择 1 项')
+    expect(await run([{ pattern: /^\d+$/g }], '12')).toBeUndefined()
+    expect(await run([{ pattern: /^\d+$/g }], '12')).toBeUndefined()
+    expect(await run([{ pattern: /^\d+$/ }], '1a')).toBe('字段格式不正确')
+    expect(await run([{ format: 'email' }], 'a@b')).toBe('请输入正确的邮箱地址')
+    expect(await run([{ format: 'mobile' }], '13800138000')).toBeUndefined()
+    expect(await run([{ format: 'url' }], 'ftp://x')).toBe('请输入正确的网址')
+  })
+
+  it('skips non-required checks on empty values and honours custom messages', async () => {
+    expect(await run([{ min: 3, format: 'email' }], '')).toBeUndefined()
+    expect(await run([{ required: true, message: '必填' }], null)).toBe('必填')
+  })
+
+  it('runs sync and async validators with the model, stopping at the first failure', async () => {
+    const later = vi.fn()
+    const model = { name: 'x' } as User
+
+    expect(await run([{ validator: (_value, m) => m.name === 'x' }], 'v', model)).toBeUndefined()
+    expect(await run([{ validator: () => false }, { validator: later }], 'v')).toBe(
+      '字段校验未通过'
+    )
+    expect(await run([{ validator: async () => '已存在' }], 'v')).toBe('已存在')
+    expect(later).not.toHaveBeenCalled()
+  })
+})
+
+describe('display', () => {
+  const options = schema[1].options as never
+
+  it('maps option values to labels and tones', () => {
+    expect(formatDisplay('1', { t, options })).toEqual([{ text: '停用', tone: 'danger' }])
+    expect(formatDisplay(['0', '9'], { t, options })).toEqual([
+      { text: '正常', tone: 'success' },
+      { text: '9' }
+    ])
+  })
+
+  it('formats money, percent, datetime, ranges, booleans and custom formats', () => {
+    expect(displayText(1234.5, { t, format: 'money' })).toBe('1,234.50')
+    expect(displayText(0.125, { t, format: 'percent' })).toBe('12.50%')
+    expect(displayText(new Date(2026, 0, 2, 3, 4, 5), { t })).toBe('2026-01-02 03:04:05')
+    expect(displayText('2026-01-02T03:04:05', { t, format: 'datetime' })).toBe(
+      '2026-01-02 03:04:05'
+    )
+    expect(displayText(['2026-01-01', '2026-01-31'], { t, valueType: 'dateRange' })).toBe(
+      '2026-01-01 ~ 2026-01-31'
+    )
+    expect(displayText(true, { t })).toBe('是')
+    expect(displayText(false, { t: createTranslator({ locale: 'en-US' }) })).toBe('No')
+    expect(
+      displayText(2, { t, format: (value, row) => `${value}/${row.max}`, row: { max: 5 } })
+    ).toBe('2/5')
+  })
+
+  it('renders empty values with the empty text', () => {
+    expect(displayText(undefined, { t })).toBe('-')
+    expect(displayText([], { t, emptyText: '--' })).toBe('--')
+    expect(formatDisplay('', { t })).toEqual([])
+  })
+})

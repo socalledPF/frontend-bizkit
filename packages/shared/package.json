@@ -1,0 +1,35 @@
+{
+  "name": "@bizkit/shared",
+  "version": "0.0.0",
+  "description": "Protocol types shared by every bizkit layer: field schema, value types and page contracts.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "schema",
+    "contracts"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@bizkit/theme",
+  "version": "0.0.0",
+  "description": "Design tokens and their bridges to Element Plus, Naive UI and Vant theming.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "theme",
+    "design-tokens"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { NDatePicker } from 'naive-ui'
+import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
+
+const props = defineProps(fieldComponentProps)
+const emit = defineEmits(fieldComponentEmits)
+const { t } = useBizKit()
+const text = useDisplayText(props, 'dateRange')
+const value = computed(() => (props.modelValue ?? null) as [string, string] | null)
+</script>
+
+<template>
+  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <NDatePicker
+    v-else
+    class="bk-field-block"
+    type="daterange"
+    value-format="yyyy-MM-dd"
+    separator="~"
+    clearable
+    :start-placeholder="t('common.startDate')"
+    :end-placeholder="t('common.endDate')"
+    v-bind="props.fieldProps"
+    :formatted-value="value"
+    :aria-label="props.label"
+    :disabled="props.disabled"
+    @update:formatted-value="emit('update:modelValue', $event ?? null)"
+  />
+</template>

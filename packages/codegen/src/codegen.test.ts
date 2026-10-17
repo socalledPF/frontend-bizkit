@@ -1,0 +1,223 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import document from './__fixtures__/ruoyi.json'
+import { generateCrud, objectSchema, parseArgs, runCli, type OpenApiDocument } from './index'
+
+const doc = document as OpenApiDocument
+
+describe('objectSchema', () => {
+  it('merges allOf parts and reports unknown schemas', () => {
+    const user = objectSchema(doc, 'SysUser')
+    expect(Object.keys(user.properties!)).toContain('createTime')
+    expect(user.required).toEqual(['userName', 'nickName'])
+    expect(() => objectSchema(doc, 'Nope')).toThrow('available: BaseEntity, SysDept, SysUser')
+    expect(() => objectSchema({ definitions: { A: { $ref: '#/definitions/B' } } }, 'A')).toThrow(
+      'Unresolved reference'
+    )
+  })
+})
+
+describe('generateCrud (ruoyi)', () => {
+  const files = generateCrud({
+    document: doc,
+    schema: 'SysUser',
+    name: 'User',
+    entity: '用户',
+    base: '/system/user',
+    query: ['userName', 'status', 'createTime'],
+    dicts: { sex: 'sys_user_sex' }
+  })
+  const schema = files['schema.ts']
+
+  it('maps properties to typed fields with rules and facets', () => {
+    expect(schema).toContain("import { ruoyiDateRange } from '@bizkit/adapter-ruoyi'")
+    expect(schema).toContain('export interface User {')
+    expect(schema).toContain('  userId?: number')
+    expect(schema).toContain('  userName: string')
+    expect(schema).toContain('  status?: "0" | "1"')
+    expect(schema).toContain('  roleIds?: number[]')
+    expect(schema).toContain(
+      '{ prop: "userId", label: "用户ID", valueType: \'number\', form: false, list: false, detail: false }'
+    )
+    expect(schema).toContain(
+      '{ prop: "userName", label: "用户账号", rules: [{ required: true }, { min: 2 }, { max: 30 }], query: true }'
+    )
+    expect(schema).toContain('label: "用户\\"昵称\\""')
+    expect(schema).toContain("rules: [{ format: 'email' }]")
+    expect(schema).toContain('rules: [{ pattern: new RegExp("^1[3-9]\\\\d{9}$") }]')
+    expect(schema).toContain(
+      'valueType: \'select\', options: [{ label: "正常", value: "0" }, { label: "停用", value: "1" }], query: true'
+    )
+    expect(schema).toContain('valueType: \'select\', dict: "sys_user_sex"')
+    expect(schema).toContain('rules: [{ min: 18 }, { max: 65 }]')
+    expect(schema).toContain("valueType: 'switch', form: false")
+    expect(schema).toContain("valueType: 'date'")
+    expect(schema).toContain("valueType: 'textarea'")
+    expect(schema).toContain(
+      "form: false, table: { format: 'datetime' }, query: { valueType: 'dateRange' }, transform: ruoyiDateRange()"
+    )
+  })
+
+  it('skips nested objects and RuoYi audit fields', () => {
+    for (const prop of ['dept', 'roles', 'createBy', 'params', 'searchValue']) {
+      expect(schema).not.toContain(`prop: "${prop}"`)
+    }
+  })
+
+  it('generates RuoYi endpoints and a CRUD page', () => {
+    expect(files['api.ts']).toContain('request.get("/system/user/list", { params, signal })')
+    expect(files['api.ts']).toContain(
+      "request.delete(`/system/user/${rows.map((row) => row.userId).join(',')}`)"
+    )
+    expect(files['api.ts']).toContain('export: ruoyiExport(request, "/system/user/export")')
+    expect(files['api.ts']).toContain('import { request } from "../../bizkit"')
+    expect(files['api.ts']).not.toMatch(/,\s*,/)
+    expect(files['Page.vue']).toContain('entity="用户"')
+    expect(files['Page.vue']).toContain('row-key="userId"')
+    expect(files['Page.vue']).toContain('title-prop="userName"')
+  })
+})
+
+describe('generateCrud options', () => {
+  it('adds RuoYi import endpoints and permission codes', () => {
+    const files = generateCrud({
+      document: doc,
+      schema: 'SysUser',
+      entity: '用户',
+      base: '/system/user',
+      importable: true,
+      permission: 'system:user'
+    })
+
+    expect(files['api.ts']).toContain(
+      "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@bizkit/adapter-ruoyi'"
+    )
+    expect(files['api.ts']).toContain('import: ruoyiImport(request, "/system/user/importData")')
+    expect(files['api.ts']).toContain(
+      'importTemplate: ruoyiImportTemplate(request, "/system/user/importTemplate", "用户导入模板.xlsx")'
+    )
+    expect(files['Page.vue']).toContain(
+      "import { BizCrudPage, type CrudPermissions } from '@bizkit/vue'"
+    )
+    expect(files['Page.vue']).toContain(
+      '  remove: "system:user:remove",\n  export: "system:user:export",\n  import: "system:user:import"'
+    )
+    expect(files['Page.vue']).toContain(':permissions="permissions"')
+  })
+
+  it('refuses import outside the RuoYi preset', () => {
+    expect(() =>
+      generateCrud({ document: doc, schema: 'SysUser', preset: 'rest', importable: true })
+    ).toThrow('use the ruoyi preset')
+  })
+})
+
+describe('generateCrud (rest)', () => {
+  it('uses REST endpoints, an id key and no RuoYi imports', () => {
+    const files = generateCrud({
+      document: {
+        components: {
+          schemas: {
+            Item: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                title: { type: 'string' },
+                createdAt: { type: 'string', format: 'date-time' }
+              }
+            }
+          }
+        }
+      },
+      schema: 'Item',
+      preset: 'rest',
+      query: ['createdAt'],
+      requestImport: '@/request'
+    })
+
+    expect(files['schema.ts']).not.toContain('ruoyi')
+    expect(files['schema.ts']).toContain("query: { valueType: 'dateRange' }")
+    expect(files['api.ts']).toContain('request.get("/item", { params, signal })')
+    expect(files['api.ts']).toContain('request.put(`/item/${payload.id}`, payload)')
+    expect(files['api.ts']).toContain(
+      'Promise.all(rows.map((row) => request.delete(`/item/${row.id}`)))'
+    )
+    expect(files['Page.vue']).toContain('entity="Item"')
+  })
+
+  it('rejects schemas without scalar properties', () => {
+    expect(() =>
+      generateCrud({ document: { definitions: { Empty: { type: 'object' } } }, schema: 'Empty' })
+    ).toThrow('no scalar properties')
+  })
+})
+
+describe('cli', () => {
+  it('parses options', () => {
+    expect(
+      parseArgs([
+        'api.json',
+        '--schema',
+        'SysUser',
+        '--query',
+        'a, b',
+        '--dict',
+        'sex=sys_user_sex',
+        '--import',
+        '--permission',
+        'system:user',
+        '--out',
+        'x'
+      ])
+    ).toMatchObject({
+      input: 'api.json',
+      schema: 'SysUser',
+      query: ['a', 'b'],
+      dicts: { sex: 'sys_user_sex' },
+      importable: true,
+      permission: 'system:user',
+      out: 'x'
+    })
+    expect(() => parseArgs(['api.json'])).toThrow('Usage')
+    expect(() => parseArgs(['api.json', '--schema'])).toThrow('Missing value for --schema')
+    expect(() => parseArgs(['api.json', '--schema', 'A', '--preset', 'soap'])).toThrow(
+      'Unknown preset'
+    )
+    expect(() => parseArgs(['api.json', '--wat'])).toThrow('Unknown option --wat')
+  })
+
+  it('writes the generated files and reports errors', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'bizkit-codegen-'))
+    const input = join(directory, 'api.json')
+    await writeFile(input, JSON.stringify(doc))
+    const logger = { log: vi.fn(), error: vi.fn() }
+
+    expect(
+      await runCli(
+        [input, '--schema', 'SysUser', '--name', 'User', '--out', join(directory, 'user')],
+        logger
+      )
+    ).toBe(0)
+    expect(await readFile(join(directory, 'user/schema.ts'), 'utf8')).toContain(
+      'export const userSchema'
+    )
+    expect(logger.log).toHaveBeenCalledTimes(3)
+    expect(await runCli([input, '--schema', 'Missing'], logger)).toBe(1)
+    expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('not found'))
+    await rm(directory, { recursive: true })
+  })
+
+  it('loads documents over HTTP', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify(doc)))
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+    const { loadDocument } = await import('./index')
+
+    expect(await loadDocument('https://api.example.com/v3/api-docs')).toEqual(doc)
+    await expect(loadDocument('https://api.example.com/missing')).rejects.toThrow('404')
+    fetch.mockRestore()
+  })
+})

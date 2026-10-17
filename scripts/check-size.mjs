@@ -1,0 +1,41 @@
+import { gzipSync } from 'node:zlib'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { listFiles, rootDir } from './package-utils.mjs'
+
+// Gzip budgets per package: all emitted JS together, plus the extracted stylesheet.
+const KiB = 1024
+const budgets = {
+  shared: { js: 1 * KiB },
+  utils: { js: 4 * KiB },
+  request: { js: 4 * KiB },
+  'adapter-ruoyi': { js: 2 * KiB },
+  theme: { js: 3 * KiB },
+  core: { js: 6 * KiB },
+  vue: { js: 12 * KiB },
+  'element-plus': { js: 12 * KiB, css: 2 * KiB },
+  naive: { js: 12 * KiB, css: 2 * KiB },
+  vant: { js: 12 * KiB, css: 2 * KiB }
+}
+
+const format = (bytes) => `${(bytes / KiB).toFixed(2)} KiB`
+let failed = false
+
+function report(label, size, limit) {
+  const ok = size <= limit
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${label}: ${format(size)} / ${format(limit)} gzip`)
+  failed ||= !ok
+}
+
+for (const [name, budget] of Object.entries(budgets)) {
+  const dist = resolve(rootDir, 'packages', name, 'dist')
+  const files = await listFiles(dist, (file) => file.endsWith('.js'))
+  const js = await Promise.all(files.sort().map((file) => readFile(file, 'utf8')))
+  report(`@bizkit/${name} js`, gzipSync(js.join('\n')).byteLength, budget.js)
+  if (budget.css) {
+    const css = await readFile(resolve(dist, 'style.css'))
+    report(`@bizkit/${name} css`, gzipSync(css).byteLength, budget.css)
+  }
+}
+
+if (failed) process.exitCode = 1

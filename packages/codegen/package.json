@@ -1,0 +1,39 @@
+{
+  "name": "@bizkit/codegen",
+  "version": "0.0.0",
+  "description": "Generate bizkit schemas, CRUD APIs and pages from OpenAPI definitions.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "openapi",
+    "codegen",
+    "ruoyi"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "bin": {
+    "bizkit-codegen": "./dist/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

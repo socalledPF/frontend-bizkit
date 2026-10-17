@@ -1,0 +1,704 @@
+import { defineComponent, h, ref, type VNode } from 'vue'
+import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineSchema } from '@bizkit/core'
+import {
+  BizButton,
+  BizCrudPage,
+  BizDescriptions,
+  BizModalForm,
+  BizProForm,
+  BizProList,
+  BizProTable,
+  BizProvider,
+  BizQueryForm,
+  createBizKit,
+  useForm,
+  useList,
+  useTable,
+  type BizKitOptions,
+  type UIAdapter
+} from '@bizkit/vue'
+import { namesOf } from './a11y'
+
+/** Library-specific gestures for composite components; table and list gestures by platform. */
+export interface ProDriver {
+  /** PC: go to a page of the table. */
+  changePage?(wrapper: VueWrapper, page: number): Promise<void>
+  /** Mobile: the list reached its end and asks for more. */
+  loadMore?(wrapper: VueWrapper): Promise<void>
+  /** Mobile: the user pulled the list down to refresh. */
+  pullRefresh?(wrapper: VueWrapper): Promise<void>
+  /** Whether the form item rendered for `prop` shows the library's required mark. */
+  isMarkedRequired(wrapper: VueWrapper, prop: string): boolean
+}
+
+interface User {
+  id: number
+  name: string
+  status: string
+  age: number | null
+  joined: string
+}
+
+const schema = defineSchema<User>([
+  { prop: 'id', label: 'ID', form: false, detail: false },
+  { prop: 'name', label: 'Name', rules: [{ required: true }], query: true },
+  {
+    prop: 'status',
+    label: 'Status',
+    valueType: 'select',
+    dict: 'status',
+    defaultValue: '1',
+    query: true
+  },
+  { prop: 'age', label: 'Age', valueType: 'number', query: true, form: { tooltip: 'In years' } },
+  { prop: 'joined', label: 'Joined', valueType: 'date', query: true, form: false }
+])
+
+const rows: User[] = [
+  { id: 1, name: 'Ada', status: '1', age: 36, joined: '2026-01-02' },
+  { id: 2, name: 'Grace', status: '0', age: null, joined: '2026-02-03' }
+]
+
+const flush = () => new Promise((resolve) => setTimeout(resolve))
+
+const button = (name: string, root: Element = document.body) => {
+  const found = [...root.querySelectorAll('button')].find(
+    (element) => element.textContent?.trim() === name
+  )
+  if (!found) throw new Error(`No button named "${name}"`)
+  return new DOMWrapper(found)
+}
+const hasButton = (name: string) =>
+  [...document.body.querySelectorAll('button')].some((el) => el.textContent?.trim() === name)
+const countButtons = (name: string) =>
+  [...document.body.querySelectorAll('button')].filter((el) => el.textContent?.trim() === name)
+    .length
+
+/** The accessible name of a dialog: aria-label, or the text of what aria-labelledby points to. */
+const dialogName = (dialog: Element | null | undefined) => {
+  const labelledBy = dialog?.getAttribute('aria-labelledby')
+  return (
+    dialog?.getAttribute('aria-label') ??
+    (labelledBy ? document.getElementById(labelledBy)?.textContent?.trim() : undefined)
+  )
+}
+const dialogNamed = (name: string) => {
+  const found = [...document.body.querySelectorAll('[role="dialog"]')].find(
+    (dialog) => dialogName(dialog) === name
+  )
+  if (!found) throw new Error(`No dialog named "${name}"`)
+  return found
+}
+
+/**
+ * Composite components (forms, tables, dialogs) asserted through what users read, in the
+ * same English locale on every adapter. Table tests only apply to PC adapters.
+ */
+export function runProConformance(createAdapter: () => UIAdapter, driver: ProDriver) {
+  const adapter = createAdapter()
+  const mounted: VueWrapper[] = []
+
+  function mountWith<S>(
+    setup: () => { state: S; render: () => VNode },
+    options: Partial<BizKitOptions> = {}
+  ) {
+    let state!: S
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const result = setup()
+          state = result.state
+          return result.render
+        }
+      }),
+      {
+        attachTo: document.body,
+        global: {
+          plugins: [
+            createBizKit({
+              adapter: createAdapter(),
+              locale: { locale: 'en-US' },
+              dict: async () => [
+                { label: 'Active', value: '1', tone: 'success' },
+                { label: 'Disabled', value: '0', tone: 'danger' }
+              ],
+              ...options
+            })
+          ]
+        }
+      }
+    )
+    mounted.push(wrapper)
+    return { wrapper, state }
+  }
+
+  /** The input or textarea whose accessible name is `name` (aria-label or aria-labelledby). */
+  const input = (wrapper: VueWrapper | DOMWrapper<Element>, name: string) =>
+    wrapper.findAll('input, textarea').find((el) => namesOf(el.element).includes(name)) ??
+    wrapper.find('[data-bizkit-missing]')
+
+  afterEach(() => {
+    mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+    document.body.innerHTML = ''
+  })
+
+  describe(`pro conformance: ${adapter.name}`, () => {
+    it('implements every composite component of its platform', () => {
+      const expected = ['Button', 'Provider', 'ProForm', 'QueryForm', 'ModalForm', 'Descriptions']
+      expected.push(adapter.platform === 'pc' ? 'ProTable' : 'ProList')
+      expect(expected.filter((name) => !adapter.components?.[name as never])).toEqual([])
+    })
+
+    it('Provider renders its content', () => {
+      const { wrapper } = mountWith(() => ({
+        state: null,
+        render: () => h(BizProvider, null, { default: () => h('p', 'inside') })
+      }))
+
+      expect(wrapper.text()).toBe('inside')
+    })
+
+    describe('Button', () => {
+      function mountButton(props: Record<string, unknown> = {}) {
+        const onClick = vi.fn()
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () => h(BizButton, { onClick, ...props }, () => 'Save')
+        }))
+        return { onClick, element: wrapper.find('button') }
+      }
+      // Dispatch directly: test-utils skips trigger() on disabled elements, which would make
+      // the assertions below pass for any implementation.
+      const press = (element: DOMWrapper<Element>) =>
+        element.element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+      it('renders a native button named by its label that emits click', () => {
+        const { element, onClick } = mountButton()
+
+        expect(element.text()).toBe('Save')
+        expect(element.attributes('type')).toBe('button')
+        press(element)
+        expect(onClick).toHaveBeenCalledTimes(1)
+        expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+      })
+
+      it('passes the native type for form buttons', () => {
+        expect(mountButton({ nativeType: 'submit' }).element.attributes('type')).toBe('submit')
+      })
+
+      it.each(['disabled', 'loading'])('ignores clicks while %s and keeps its label', (state) => {
+        const { element, onClick } = mountButton({ [state]: true })
+
+        press(element)
+        expect(onClick).not.toHaveBeenCalled()
+        expect(element.text()).toContain('Save')
+      })
+
+      it('exposes the disabled state to assistive technology', () => {
+        const { element } = mountButton({ disabled: true })
+        const native = element.element as HTMLButtonElement
+
+        expect(native.disabled || native.getAttribute('aria-disabled') === 'true').toBe(true)
+      })
+    })
+
+    describe('ProForm', () => {
+      function mountForm(props: Record<string, unknown> = {}, slots = {}) {
+        return mountWith(() => {
+          const form = useForm({ schema, initialValues: { id: 7, name: 'Ada' } })
+          return { state: form, render: () => h(BizProForm, { form, ...props }, slots) }
+        })
+      }
+
+      it('renders a labelled control per form field with tooltips', async () => {
+        const { wrapper } = mountForm()
+        await flush()
+
+        for (const label of ['Name', 'Status', 'Age']) expect(wrapper.text()).toContain(label)
+        expect(wrapper.text()).not.toContain('Joined')
+        expect(wrapper.text()).toContain('In years')
+        expect((input(wrapper, 'Name').element as HTMLInputElement).value).toBe('Ada')
+      })
+
+      it('writes input back to the form and shows validation errors', async () => {
+        const { wrapper, state: form } = mountForm()
+
+        await input(wrapper, 'Name').setValue('')
+        expect(form.model.name).toBe('')
+        expect(await form.validate()).toBe(false)
+        // Libraries may debounce or animate error messages.
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Name is required'))
+
+        await input(wrapper, 'Name').setValue('Bob')
+        await vi.waitFor(() => expect(wrapper.text()).not.toContain('Name is required'))
+      })
+
+      it('marks required fields, except in readonly mode', async () => {
+        const editable = mountForm()
+        const readonly = mountForm({ readonly: true })
+
+        expect(driver.isMarkedRequired(editable.wrapper, 'name')).toBe(true)
+        expect(driver.isMarkedRequired(editable.wrapper, 'age')).toBe(false)
+        expect(driver.isMarkedRequired(readonly.wrapper, 'name')).toBe(false)
+      })
+
+      it('renders display text in readonly mode', async () => {
+        const { wrapper } = mountForm({ readonly: true })
+        await flush()
+
+        expect(wrapper.find('input').exists()).toBe(false)
+        expect(wrapper.text()).toContain('Active')
+        expect(wrapper.text()).not.toContain('In years')
+      })
+
+      it('lets a field slot replace the control', async () => {
+        const { wrapper, state: form } = mountForm(
+          {},
+          {
+            'field-name': ({ value, setValue }: { value: string; setValue: (v: string) => void }) =>
+              h(
+                'button',
+                { type: 'button', onClick: () => setValue(`${value}!`) },
+                `custom ${value}`
+              )
+          }
+        )
+        await wrapper.find('button').trigger('click')
+
+        expect(form.model.name).toBe('Ada!')
+        expect(wrapper.text()).toContain('custom Ada!')
+      })
+    })
+
+    describe('QueryForm', () => {
+      function mountQuery(props: Record<string, unknown> = {}) {
+        const onSearch = vi.fn()
+        const onReset = vi.fn()
+        const result = mountWith(() => {
+          const form = useForm({ schema, view: 'query' })
+          return {
+            state: form,
+            render: () => h(BizQueryForm, { form, onSearch, onReset, ...props })
+          }
+        })
+        return { ...result, onSearch, onReset }
+      }
+
+      it('searches with the non-empty values and resets to the initial ones', async () => {
+        const { wrapper, state: form, onSearch, onReset } = mountQuery()
+
+        await input(wrapper, 'Name').setValue('Ada')
+        await button('Search').trigger('click')
+        expect(onSearch).toHaveBeenLastCalledWith({ name: 'Ada' })
+
+        await button('Reset').trigger('click')
+        expect(form.model.name).toBeUndefined()
+        expect(onReset).toHaveBeenLastCalledWith({})
+      })
+
+      it('searches when the form is submitted, e.g. by Enter', async () => {
+        const { wrapper, onSearch } = mountQuery()
+
+        await wrapper.find('form').trigger('submit')
+        expect(onSearch).toHaveBeenCalledWith({})
+      })
+
+      it('collapses extra fields behind an expand toggle', async () => {
+        const { wrapper } = mountQuery({ columns: 2 })
+
+        expect(input(wrapper, 'Name').exists()).toBe(true)
+        expect(input(wrapper, 'Age').exists()).toBe(false)
+        await button('Expand').trigger('click')
+        expect(input(wrapper, 'Age').exists()).toBe(true)
+        expect(hasButton('Collapse')).toBe(true)
+        expect(hasButton('Expand')).toBe(false)
+      })
+
+      it('shows no toggle when every field fits', () => {
+        mountQuery({ columns: 8 })
+
+        expect(hasButton('Expand')).toBe(false)
+      })
+    })
+
+    describe('Descriptions', () => {
+      it('renders label and display value pairs of the detail view', async () => {
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () =>
+            h(
+              BizDescriptions,
+              { schema, data: rows[0], title: 'Profile' },
+              { 'item-age': ({ value }: { value: number }) => `${value} yrs` }
+            )
+        }))
+        await flush()
+
+        for (const text of ['Profile', 'Name', 'Ada', 'Active', '36 yrs', '2026-01-02']) {
+          expect(wrapper.text()).toContain(text)
+        }
+        expect(wrapper.text()).not.toContain('ID')
+      })
+    })
+
+    describe('ModalForm', () => {
+      function mountModal(props: Record<string, unknown> = {}) {
+        const open = ref(true)
+        const submit = vi.fn()
+        const onSuccess = vi.fn()
+        const result = mountWith(() => {
+          const form = useForm({ schema, initialValues: { name: 'Ada' } })
+          return {
+            state: form,
+            render: () =>
+              h(BizModalForm, {
+                form,
+                open: open.value,
+                title: 'Edit user',
+                submit,
+                onSuccess,
+                'onUpdate:open': (value: boolean) => (open.value = value),
+                ...props
+              })
+          }
+        })
+        return { ...result, open, submit, onSuccess }
+      }
+
+      it('renders nothing while closed', async () => {
+        mountModal({ open: false })
+        await flush()
+
+        expect(document.body.textContent).not.toContain('Edit user')
+      })
+
+      it('submits the validated payload, reports success and closes', async () => {
+        const { open, submit, onSuccess } = mountModal()
+        await flush()
+        expect(document.body.textContent).toContain('Edit user')
+
+        await button('Submit').trigger('click')
+        await flush()
+
+        const payload = { name: 'Ada', status: '1', age: undefined }
+        expect(submit).toHaveBeenCalledWith(payload)
+        expect(onSuccess).toHaveBeenCalledWith(payload)
+        expect(open.value).toBe(false)
+      })
+
+      it('stays open on validation errors or a failing submit', async () => {
+        const { state: form, open, submit } = mountModal()
+        await flush()
+
+        form.setValue('name', '')
+        await button('Submit').trigger('click')
+        await flush()
+        expect(submit).not.toHaveBeenCalled()
+        await vi.waitFor(() => expect(document.body.textContent).toContain('Name is required'))
+
+        form.setValue('name', 'Ada')
+        submit.mockRejectedValueOnce(new Error('409'))
+        await button('Submit').trigger('click')
+        await flush()
+        expect(open.value).toBe(true)
+      })
+
+      it('exposes the title as the accessible name of the dialog', async () => {
+        mountModal()
+        await flush()
+
+        expect(dialogName(document.body.querySelector('[role="dialog"]'))).toBe('Edit user')
+      })
+
+      it('closes from the cancel button', async () => {
+        const { open } = mountModal()
+        await flush()
+        await button('Cancel').trigger('click')
+        expect(open.value).toBe(false)
+      })
+
+      it('offers only Close when readonly', async () => {
+        mountModal({ readonly: true })
+        await flush()
+        expect(hasButton('Close')).toBe(true)
+        expect(hasButton('Submit')).toBe(false)
+      })
+    })
+
+    describe.runIf(adapter.platform === 'mobile')('ProList', () => {
+      function mountList(
+        options: { pages?: User[][]; failures?: number } = {},
+        slots = {},
+        props: Record<string, unknown> = {}
+      ) {
+        const pages = options.pages ?? [[rows[0]], [rows[1]]]
+        let failures = options.failures ?? 0
+        const request = vi.fn(async ({ pageNum }: Record<string, unknown>) => {
+          if (failures > 0) {
+            failures--
+            throw new Error('500')
+          }
+          return { rows: pages[Number(pageNum) - 1] ?? [], total: pages.flat().length }
+        })
+        const result = mountWith(() => {
+          const list = useList<User>({ request, pageSize: 1 })
+          return {
+            state: list,
+            render: () => h(BizProList, { list, schema, titleProp: 'name', ...props }, slots)
+          }
+        })
+        return { ...result, request }
+      }
+
+      const pagesRequested = (request: { mock: { calls: Array<[Record<string, unknown>]> } }) =>
+        request.mock.calls.map(([params]) => params.pageNum)
+
+      it('renders a card per row with a title and labelled values', async () => {
+        const { wrapper } = mountList()
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Ada'))
+        for (const text of ['Status', 'Active', 'Joined', '2026-01-02']) {
+          expect(wrapper.text()).toContain(text)
+        }
+      })
+
+      it('loads more pages until finished', async () => {
+        const { wrapper, request } = mountList()
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Ada'))
+
+        await driver.loadMore!(wrapper)
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Grace'))
+        await vi.waitFor(() => expect(wrapper.text()).toContain('No more data'))
+        expect(pagesRequested(request)).toEqual([1, 2])
+      })
+
+      it('reloads the first page on pull to refresh', async () => {
+        const { wrapper, request } = mountList()
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Ada'))
+
+        await driver.pullRefresh!(wrapper)
+        await vi.waitFor(() => expect(pagesRequested(request)).toEqual([1, 1]))
+        expect(wrapper.text()).toContain('Ada')
+      })
+
+      it('retries when the error text is tapped', async () => {
+        const { wrapper } = mountList({ failures: 1 })
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Failed to load, tap to retry'))
+
+        // The innermost element carrying the text is the one users tap.
+        const error = wrapper
+          .findAll('div, p, span')
+          .filter((el) => el.text() === 'Failed to load, tap to retry')
+          .at(-1)
+        await error!.trigger('click')
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Ada'))
+      })
+
+      it('shows the empty text without rows', async () => {
+        const { wrapper } = mountList({ pages: [[]] })
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('No data'))
+        expect(wrapper.text()).not.toContain('No more data')
+      })
+
+      it('renders cell and actions slots', async () => {
+        const { wrapper } = mountList(
+          { pages: [rows] },
+          {
+            'cell-name': ({ value }: { value: string }) => value.toUpperCase(),
+            actions: ({ row }: { row: User }) => h('button', `Edit ${row.id}`)
+          }
+        )
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('GRACE'))
+        expect(hasButton('Edit 1')).toBe(true)
+        expect(hasButton('Edit 2')).toBe(true)
+      })
+    })
+
+    describe.runIf(adapter.platform === 'pc')('ProTable', () => {
+      function mountTable(slots = {}, props: Record<string, unknown> = {}) {
+        const request = vi.fn(async ({ pageNum }: Record<string, unknown>) => ({
+          rows: pageNum === 1 ? rows : [],
+          total: 42
+        }))
+        const result = mountWith(() => {
+          const table = useTable<User>({ request })
+          return { state: table, render: () => h(BizProTable, { table, schema, ...props }, slots) }
+        })
+        return { ...result, request }
+      }
+
+      it('renders headers and formatted cells for the table view', async () => {
+        const { wrapper } = mountTable()
+        await flush()
+
+        for (const text of [
+          'ID',
+          'Name',
+          'Status',
+          'Joined',
+          'Ada',
+          'Grace',
+          'Active',
+          'Disabled'
+        ]) {
+          expect(wrapper.text()).toContain(text)
+        }
+      })
+
+      it('renders cell and actions slots', async () => {
+        const { wrapper } = mountTable({
+          'cell-name': ({ value }: { value: string }) => value.toUpperCase(),
+          actions: ({ row }: { row: User }) => h('button', `Edit ${row.id}`)
+        })
+        await flush()
+
+        expect(wrapper.text()).toContain('ADA')
+        expect(wrapper.text()).toContain('Actions')
+        expect(hasButton('Edit 2')).toBe(true)
+      })
+
+      it('shows the total from the kit locale, or no pagination when disabled', async () => {
+        const paged = mountTable()
+        const plain = mountTable({}, { pagination: false })
+        await flush()
+
+        expect(paged.wrapper.text()).toContain('42 in total')
+        expect(plain.wrapper.text()).not.toContain('42 in total')
+      })
+
+      it.each([
+        ['a key name', 'id'],
+        ['a key function', (row: User) => `user-${row.id}`]
+      ])('reports selected rows with %s', async (_, rowKey) => {
+        const onSelectionChange = vi.fn()
+        const { wrapper } = mountTable({}, { selection: true, rowKey, onSelectionChange })
+        await flush()
+
+        const boxes = wrapper.findAll('tbody input[type="checkbox"], tbody [role="checkbox"]')
+        expect(boxes).toHaveLength(2)
+        await boxes[1].trigger('click')
+        expect(onSelectionChange).toHaveBeenLastCalledWith([rows[1]])
+      })
+
+      it('pages through the controller and shows the empty text', async () => {
+        const { wrapper, request } = mountTable()
+        await flush()
+
+        await driver.changePage!(wrapper, 2)
+        await flush()
+        expect(request).toHaveBeenLastCalledWith(
+          expect.objectContaining({ pageNum: 2 }),
+          expect.anything()
+        )
+        expect(wrapper.text()).toContain('No data')
+      })
+    })
+    describe('CrudPage', () => {
+      function mountCrud() {
+        const message = vi.fn()
+        const confirm = vi.fn(async () => true)
+        const api = {
+          list: vi.fn(async () => ({ rows, total: rows.length })),
+          create: vi.fn(async () => undefined),
+          update: vi.fn(async () => undefined),
+          remove: vi.fn(async () => undefined),
+          import: vi.fn(async () => ({ message: 'Imported 2 users' }))
+        }
+        const result = mountWith(
+          () => ({ state: null, render: () => h(BizCrudPage, { schema, api, entity: 'user' }) }),
+          { feedback: { message, confirm } }
+        )
+        return { ...result, api, message, confirm }
+      }
+
+      async function loaded() {
+        const page = mountCrud()
+        await vi.waitFor(() => expect(page.wrapper.text()).toContain('Grace'))
+        return page
+      }
+
+      async function submitDialog(name: string, submitText = 'Submit') {
+        await button(submitText, dialogNamed(name)).trigger('click')
+        await flush()
+      }
+
+      it('lists the records with the toolbar and row actions', async () => {
+        await loaded()
+
+        expect(hasButton('Create')).toBe(true)
+        expect(hasButton('Import')).toBe(true)
+        expect(hasButton('Delete selected')).toBe(adapter.platform === 'pc')
+        for (const action of ['View', 'Edit', 'Delete']) expect(countButtons(action)).toBe(2)
+      })
+
+      it('creates a record from the dialog and reloads', async () => {
+        const { api, message } = await loaded()
+
+        await button('Create').trigger('click')
+        await flush()
+        await input(new DOMWrapper(dialogNamed('New user')), 'Name').setValue('Lin')
+        await submitDialog('New user')
+
+        expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Lin' }))
+        expect(message).toHaveBeenCalledWith({ type: 'success', content: 'Created' })
+        await vi.waitFor(() => expect(api.list).toHaveBeenCalledTimes(2))
+      })
+
+      it('edits a record prefilled from its row', async () => {
+        const { api } = await loaded()
+
+        await button('Edit').trigger('click')
+        await flush()
+        const name = input(new DOMWrapper(dialogNamed('Edit user')), 'Name')
+        expect((name.element as HTMLInputElement).value).toBe('Ada')
+        await submitDialog('Edit user')
+
+        expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ id: 1, name: 'Ada' }))
+      })
+
+      it('shows a read-only detail dialog', async () => {
+        await loaded()
+
+        await button('View').trigger('click')
+        await flush()
+        const detail = dialogNamed('user details')
+        expect(detail.textContent).toContain('Active')
+        expect(detail.querySelector('input')).toBeNull()
+      })
+
+      it('deletes a record after confirmation', async () => {
+        const { api, confirm, message } = await loaded()
+
+        await button('Delete').trigger('click')
+        await flush()
+
+        expect(confirm).toHaveBeenCalledWith(
+          expect.objectContaining({ content: 'Delete user "Ada"?' })
+        )
+        expect(api.remove).toHaveBeenCalledWith([rows[0]])
+        expect(message).toHaveBeenCalledWith({ type: 'success', content: 'Deleted' })
+      })
+
+      it('imports a picked spreadsheet with the options', async () => {
+        const { api, message } = await loaded()
+
+        await button('Import').trigger('click')
+        await flush()
+        const dialog = new DOMWrapper(dialogNamed('Import data'))
+        const file = new File(['x'], 'users.xlsx')
+        const picker = dialog.find('input[type="file"]')
+        Object.defineProperty(picker.element, 'files', { value: [file], configurable: true })
+        await picker.trigger('change')
+        await vi.waitFor(() => expect(dialog.text()).toContain('users.xlsx'))
+        await submitDialog('Import data', 'Import')
+
+        expect(api.import).toHaveBeenCalledWith(file, { updateSupport: false })
+        expect(message).toHaveBeenCalledWith({ type: 'success', content: 'Imported 2 users' })
+      })
+    })
+  })
+}

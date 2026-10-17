@@ -1,0 +1,19 @@
+{
+  "name": "@bizkit-internal/playground-naive",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bizkit-internal/playground-shared": "workspace:*",
+    "@bizkit/naive": "workspace:*",
+    "@bizkit/vue": "workspace:*",
+    "naive-ui": "^2.45.3",
+    "vue": "^3.5.41"
+  }
+}

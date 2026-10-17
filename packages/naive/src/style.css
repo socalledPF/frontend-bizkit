@@ -1,0 +1,145 @@
+.bk-field-readonly {
+  display: inline-block;
+  min-height: 1.5em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bk-field-block.bk-field-block {
+  width: 100%;
+}
+
+.bk-stepper-icon {
+  width: 1em;
+  height: 1em;
+}
+
+.bk-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.bk-form-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bk-form-columns, 1), minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.bk-form-control {
+  width: 100%;
+}
+
+.bk-form-tip {
+  margin-top: 4px;
+  color: var(--n-feedback-text-color, #999);
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.bk-query-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--bk-query-columns, 4), minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Auto-placed into the last column of the current row, or the next row when full. */
+.bk-query-actions {
+  display: flex;
+  grid-column-end: -1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bk-pro-table__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bk-pro-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.bk-pro-table__pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.bk-value-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.bk-modal-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bk-upload__input {
+  display: none;
+}
+
+.bk-upload__list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bk-upload__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  line-height: 1.6;
+}
+
+.bk-upload__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bk-upload__progress {
+  flex: 1 1 120px;
+}
+
+.bk-upload__error {
+  color: var(--bk-color-danger, #dc2626);
+  font-size: 12px;
+}
+
+.bk-upload--picture .bk-upload__list {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.bk-upload--picture .bk-upload__item {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.bk-upload__thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 4px;
+}

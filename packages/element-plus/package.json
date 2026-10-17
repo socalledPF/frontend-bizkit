@@ -1,0 +1,54 @@
+{
+  "name": "@bizkit/element-plus",
+  "version": "0.0.0",
+  "description": "Element Plus adapter and PC views for bizkit.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "vue",
+    "element-plus",
+    "pc"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../scripts/fix-dts-specifiers.mjs dist",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bizkit/core": "workspace:*",
+    "@bizkit/shared": "workspace:*",
+    "@bizkit/theme": "workspace:*",
+    "@bizkit/vue": "workspace:*"
+  },
+  "peerDependencies": {
+    "element-plus": "^2.9.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@bizkit-internal/conformance": "workspace:*",
+    "element-plus": "^2.14.7",
+    "vue": "^3.5.41"
+  }
+}

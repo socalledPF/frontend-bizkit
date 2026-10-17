@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "@bizkit/shared": ["packages/shared/src/index.ts"],
+      "@bizkit/utils": ["packages/utils/src/index.ts"],
+      "@bizkit/request": ["packages/request/src/index.ts"],
+      "@bizkit/core": ["packages/core/src/index.ts"],
+      "@bizkit/theme": ["packages/theme/src/index.ts"],
+      "@bizkit/vue": ["packages/vue/src/index.ts"],
+      "@bizkit/element-plus": ["packages/element-plus/src/index.ts"],
+      "@bizkit/naive": ["packages/naive/src/index.ts"],
+      "@bizkit/vant": ["packages/vant/src/index.ts"],
+      "@bizkit/adapter-ruoyi": ["packages/adapter-ruoyi/src/index.ts"]
+    },
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "types": ["vitest/globals"]
+  }
+}

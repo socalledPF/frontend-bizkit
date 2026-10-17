@@ -1,0 +1,165 @@
+import type { PropType } from 'vue'
+import type { FieldOption, FieldSchema, MaybePromise, Recordable } from '@bizkit/shared'
+import type { FormController } from './useForm'
+import type { ListController } from './useList'
+import type { TableController } from './useTable'
+
+/**
+ * The props every registered field component accepts, on every adapter. Adapters declare
+ * them with `defineProps(fieldComponentProps)` so the contract cannot drift per UI library.
+ */
+export const fieldComponentProps = {
+  // `type: null` accepts any value: its shape depends on the valueType, not on the contract.
+  modelValue: { type: null, default: undefined },
+  options: { type: Array as PropType<FieldOption[]>, default: () => [] },
+  placeholder: { type: String, default: undefined },
+  /** Accessible name of the native control; each adapter wires it the way its library allows. */
+  label: { type: String, default: undefined },
+  disabled: { type: Boolean, default: false },
+  /** Options are still loading; option-backed controls show a loading state. */
+  loading: { type: Boolean, default: false },
+  /** Non-editable presentation (text for inputs); reused by detail and view modes. */
+  readonly: { type: Boolean, default: false },
+  /** Passed through untouched to the native UI component. */
+  fieldProps: { type: Object as PropType<Recordable>, default: () => ({}) }
+} as const
+
+export const fieldComponentEmits = {
+  'update:modelValue': (_value: unknown) => true
+}
+
+export interface FieldComponentProps {
+  modelValue?: unknown
+  options?: FieldOption[]
+  placeholder?: string
+  label?: string
+  disabled?: boolean
+  loading?: boolean
+  readonly?: boolean
+  fieldProps?: Recordable
+}
+
+/**
+ * The adapter's native button, so UI-agnostic composites (CRUD page, import dialog) can
+ * render actions. Clicks are not emitted while disabled or loading; loading keeps the label.
+ */
+export const buttonProps = {
+  type: { type: String as PropType<'default' | 'primary' | 'danger'>, default: 'default' },
+  /** `text` renders a link-like button, e.g. for row actions. */
+  variant: { type: String as PropType<'solid' | 'text'>, default: 'solid' },
+  size: { type: String as PropType<'default' | 'small'>, default: 'default' },
+  loading: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  nativeType: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
+  /** Full width, e.g. in mobile sheets. */
+  block: { type: Boolean, default: false }
+} as const
+
+export const buttonEmits = {
+  click: (_event: MouseEvent) => true
+}
+
+type AnyForm = FormController<any>
+type AnySchema = FieldSchema<any>[]
+type LabelWidth = PropType<string | number>
+
+/**
+ * Schema form bound to a `useForm` controller. Slots: `field-<prop>` replaces a control and
+ * receives field, model, value and setValue; `actions` renders below the fields.
+ */
+export const proFormProps = {
+  form: { type: Object as PropType<AnyForm>, required: true },
+  columns: { type: Number, default: 1 },
+  labelWidth: { type: [String, Number] as LabelWidth, default: undefined },
+  labelPosition: { type: String as PropType<'left' | 'right' | 'top'>, default: 'right' },
+  readonly: { type: Boolean, default: false }
+} as const
+
+/** Search form bound to a `useForm({ view: 'query' })` controller. */
+export const queryFormProps = {
+  form: { type: Object as PropType<AnyForm>, required: true },
+  columns: { type: Number, default: 4 },
+  collapsedRows: { type: Number, default: 1 },
+  labelWidth: { type: [String, Number] as LabelWidth, default: undefined },
+  loading: { type: Boolean, default: false }
+} as const
+
+export const queryFormEmits = {
+  /** Payload without empty values. */
+  search: (_payload: Recordable) => true,
+  /** Fired after the form returned to its initial values. */
+  reset: (_payload: Recordable) => true
+}
+
+/**
+ * Paginated table bound to a `useTable` controller. Slots: `cell-<prop>` receives row, value,
+ * field and index; `actions` receives row and index and adds an actions column; `toolbar`
+ * sits above the table.
+ */
+export const proTableProps = {
+  table: { type: Object as PropType<TableController<any>>, required: true },
+  schema: { type: Array as PropType<AnySchema>, required: true },
+  rowKey: {
+    type: [String, Function] as PropType<string | ((row: Recordable) => string | number)>,
+    default: 'id'
+  },
+  selection: { type: Boolean, default: false },
+  pagination: { type: Boolean, default: true },
+  pageSizes: { type: Array as PropType<number[]>, default: () => [10, 20, 50, 100] },
+  actionsWidth: { type: [String, Number] as LabelWidth, default: 160 }
+} as const
+
+/**
+ * Infinite card list for mobile, bound to a `useList` controller: pull to refresh, load more
+ * on scroll. Slots: `item` replaces a card's body and receives row and index; `cell-<prop>`
+ * receives row, value, field and index; `actions` receives row and index; `toolbar` sits above.
+ */
+export const proListProps = {
+  list: { type: Object as PropType<ListController<any>>, required: true },
+  schema: { type: Array as PropType<AnySchema>, required: true },
+  rowKey: {
+    type: [String, Function] as PropType<string | ((row: Recordable) => string | number)>,
+    default: 'id'
+  },
+  /** Field shown as each card's title; defaults to the first field of the list view. */
+  titleProp: { type: String, default: undefined }
+} as const
+
+export const proTableEmits = {
+  'selection-change': (_rows: Recordable[]) => true
+}
+
+/** Read-only detail view of one record. Slot `item-<prop>` receives value, field and data. */
+export const descriptionsProps = {
+  schema: { type: Array as PropType<AnySchema>, required: true },
+  // `object` so interfaces without an index signature (e.g. `User`) are accepted.
+  data: { type: Object as PropType<object>, required: true },
+  columns: { type: Number, default: 2 },
+  title: { type: String, default: undefined },
+  labelWidth: { type: [String, Number] as LabelWidth, default: undefined }
+} as const
+
+/**
+ * A form in a dialog (a bottom sheet on mobile). `submit` receives the validated payload;
+ * the dialog closes when it resolves and stays open when it throws.
+ */
+export const modalFormProps = {
+  open: { type: Boolean, default: false },
+  title: { type: String, default: undefined },
+  form: { type: Object as PropType<AnyForm>, required: true },
+  submit: {
+    type: Function as PropType<(payload: Recordable) => MaybePromise<unknown>>,
+    default: undefined
+  },
+  readonly: { type: Boolean, default: false },
+  width: { type: [String, Number] as LabelWidth, default: 560 },
+  columns: { type: Number, default: 1 },
+  labelWidth: { type: [String, Number] as LabelWidth, default: undefined },
+  submitText: { type: String, default: undefined },
+  cancelText: { type: String, default: undefined }
+} as const
+
+export const modalFormEmits = {
+  'update:open': (_open: boolean) => true,
+  success: (_payload: Recordable) => true
+}

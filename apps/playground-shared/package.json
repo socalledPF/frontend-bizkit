@@ -1,0 +1,24 @@
+{
+  "name": "@bizkit-internal/playground-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UI-agnostic demo pages; every playground renders them on its own adapter.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bizkit/core": "workspace:*",
+    "@bizkit/shared": "workspace:*",
+    "@bizkit/vue": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vue": "^3.5.41"
+  }
+}

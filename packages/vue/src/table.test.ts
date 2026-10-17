@@ -1,0 +1,246 @@
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineSchema } from '@bizkit/core'
+import {
+  createBizKit,
+  defineAdapter,
+  resolvePageResult,
+  useQueryLayout,
+  useSchemaView,
+  useTable
+} from './index'
+
+const flush = () => new Promise((resolve) => setTimeout(resolve))
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('resolvePageResult', () => {
+  it('understands arrays, RuoYi rows, list pages and nested data', () => {
+    expect(resolvePageResult([1, 2])).toMatchObject({ list: [1, 2], total: 2 })
+    expect(resolvePageResult({ code: 200, rows: [1], total: 9 })).toMatchObject({
+      list: [1],
+      total: 9
+    })
+    expect(resolvePageResult({ data: { list: [1, 2], total: '5' } })).toMatchObject({
+      list: [1, 2],
+      total: 5
+    })
+    expect(resolvePageResult({ data: [3] })).toMatchObject({ list: [3], total: 1 })
+    expect(
+      resolvePageResult({ items: [4], count: 7 }, { list: 'items', total: 'count' })
+    ).toMatchObject({
+      list: [4],
+      total: 7
+    })
+    expect(resolvePageResult(null)).toMatchObject({ list: [], total: 0 })
+  })
+})
+
+describe('useTable', () => {
+  it('loads immediately with params and paging keys, then pages and searches', async () => {
+    const request = vi.fn(async (params: Record<string, unknown>) => ({
+      rows: [{ id: params.pageNum }],
+      total: 42
+    }))
+    const keyword = ref('a')
+    const table = useTable({ request, params: () => ({ keyword: keyword.value }), pageSize: 20 })
+
+    expect(table.loading).toBe(true)
+    await flush()
+    expect(request).toHaveBeenLastCalledWith(
+      { keyword: 'a', pageNum: 1, pageSize: 20 },
+      { signal: expect.any(AbortSignal) }
+    )
+    expect(table).toMatchObject({ list: [{ id: 1 }], total: 42, loading: false })
+
+    await table.setPage(3)
+    expect(table.list).toEqual([{ id: 3 }])
+    await table.setPageSize(50)
+    expect(table).toMatchObject({ pageNum: 1, pageSize: 50 })
+    await table.setPage(2)
+    keyword.value = 'b'
+    await table.search()
+    expect(request).toHaveBeenLastCalledWith(
+      { keyword: 'b', pageNum: 1, pageSize: 50 },
+      expect.anything()
+    )
+    await table.refresh()
+    expect(request).toHaveBeenCalledTimes(6)
+  })
+
+  it('aborts and ignores superseded requests', async () => {
+    const signals: AbortSignal[] = []
+    const resolvers: Array<(value: unknown) => void> = []
+    const table = useTable({
+      immediate: false,
+      request: (_params, { signal }) => {
+        signals.push(signal!)
+        return new Promise((resolve) => resolvers.push(resolve))
+      }
+    })
+
+    const first = table.load()
+    const second = table.load()
+    resolvers[1]({ rows: ['new'], total: 1 })
+    resolvers[0]({ rows: ['old'], total: 1 })
+
+    expect(await first).toBeUndefined()
+    expect(await second).toMatchObject({ list: ['new'] })
+    expect(signals[0].aborted).toBe(true)
+    expect(table.list).toEqual(['new'])
+    table.load()
+    table.cancel()
+    expect(table.loading).toBe(false)
+  })
+
+  it('captures failures without rejecting and optionally clears data', async () => {
+    const onError = vi.fn()
+    let fail = false
+    const request = async () => {
+      if (fail) throw new Error('500')
+      return [1, 2]
+    }
+    const kept = useTable({ request, onError })
+    const cleared = useTable({ request, keepDataOnError: false })
+    await flush()
+
+    fail = true
+    expect(await kept.refresh()).toBeUndefined()
+    await cleared.refresh()
+
+    expect(kept).toMatchObject({ list: [1, 2], loading: false })
+    expect((kept.error as Error).message).toBe('500')
+    expect(onError).toHaveBeenCalledWith(kept.error)
+    expect(cleared).toMatchObject({ list: [], total: 0 })
+  })
+
+  it('uses a custom response adapter and page parameter names', async () => {
+    const request = vi.fn(async () => 'raw')
+    const table = useTable({
+      request,
+      fieldMap: { pageNum: 'current', pageSize: 'size' },
+      responseAdapter: () => ({ list: ['x'], total: 1 })
+    })
+    await flush()
+
+    expect(request).toHaveBeenCalledWith({ current: 1, size: 10 }, expect.anything())
+    expect(table.list).toEqual(['x'])
+  })
+})
+
+describe('useSchemaView', () => {
+  it('projects visible fields and formats cells with options and formats', async () => {
+    interface Row {
+      name: string
+      status: string
+      amount: number
+      secret: string
+    }
+    const schema = defineSchema<Row>([
+      { prop: 'name', label: 'Name' },
+      { prop: 'status', label: 'Status', dict: 'status' },
+      { prop: 'amount', label: 'Amount', table: { format: 'money' }, detail: false },
+      { prop: 'secret', label: 'Secret', visible: false }
+    ])
+    let view!: ReturnType<typeof useSchemaView<Row, 'table'>>
+    mount(
+      defineComponent({
+        setup() {
+          view = useSchemaView(() => schema, 'table')
+          return () => h('div')
+        }
+      }),
+      {
+        global: {
+          plugins: [
+            createBizKit({
+              adapter: defineAdapter({
+                name: 'stub',
+                contract: 4,
+                platform: 'pc',
+                fields: {},
+                feedback: { message: vi.fn(), confirm: vi.fn() }
+              }),
+              dict: async () => [{ label: 'On', value: '1', tone: 'success' }]
+            })
+          ]
+        }
+      }
+    )
+    await flush()
+    const row = { name: 'Ada', status: '1', amount: 1200, secret: 'x' }
+
+    expect(view.fields.value.map((field) => field.prop)).toEqual(['name', 'status', 'amount'])
+    expect(view.fields.value.map((field) => view.display(field, row))).toEqual([
+      [{ text: 'Ada' }],
+      [{ text: 'On', tone: 'success' }],
+      [{ text: '1,200.00' }]
+    ])
+  })
+})
+
+describe('useQueryLayout', () => {
+  function layout(fieldCount: number, columns = 3, spans: number[] = []) {
+    let result!: ReturnType<typeof useQueryLayout<{ span: number }>>
+    const fields = Array.from({ length: fieldCount }, (_, index) => ({ span: spans[index] ?? 1 }))
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const el = ref<HTMLElement>()
+          result = useQueryLayout(el, () => fields, {
+            columns: () => columns,
+            collapsedRows: () => 1
+          })
+          return () => h('div', { ref: el })
+        }
+      })
+    )
+    return { result, wrapper }
+  }
+
+  it('keeps one row plus the actions while collapsed and expands on toggle', () => {
+    const { result } = layout(5)
+
+    expect(result.columns.value).toBe(3)
+    expect(result.collapsible.value).toBe(true)
+    expect(result.visible.value).toHaveLength(2)
+    result.toggle()
+    expect(result.visible.value).toHaveLength(5)
+    expect(layout(2).result.collapsible.value).toBe(false)
+    expect(layout(3, 3, [2, 1, 1]).result.visible.value).toHaveLength(1)
+    // A single column still shows the first field, with the actions on the next row.
+    expect(layout(3, 1).result.visible.value).toHaveLength(1)
+  })
+
+  it('drops columns as the container narrows and disconnects on unmount', async () => {
+    let callback!: ResizeObserverCallback
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          callback = cb
+        }
+        observe() {}
+        disconnect = disconnect
+      }
+    )
+    const { result, wrapper } = layout(5, 4)
+
+    const resize = async (width: number) => {
+      callback([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver)
+      await new Promise(requestAnimationFrame)
+      await nextTick()
+    }
+    await resize(600)
+    expect(result.columns.value).toBe(2)
+    expect(result.spanOf({ span: 9 })).toBe(2)
+    await resize(100)
+    expect(result.columns.value).toBe(1)
+    wrapper.unmount()
+    expect(disconnect).toHaveBeenCalled()
+  })
+})
