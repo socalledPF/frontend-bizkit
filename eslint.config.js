@@ -102,6 +102,38 @@ export default [
     )
   },
   {
+    files: ['packages/charts-core/src/**/*.ts'],
+    rules: restrict(
+      [
+        ...uiLibraries,
+        ...uiPackages,
+        'vue',
+        'echarts',
+        'echarts/*',
+        '@bizkit/core',
+        '@bizkit/vue',
+        '@bizkit/theme',
+        '@bizkit/request',
+        '@bizkit/charts'
+      ],
+      '@bizkit/charts-core is framework-free and builds only on @bizkit/shared and @bizkit/utils.'
+    )
+  },
+  {
+    files: ['packages/charts/src/**/*.{ts,vue}'],
+    rules: restrict(
+      [...uiLibraries, ...uiPackages],
+      'Charts render on every adapter; reach UI components through the @bizkit/vue registry.'
+    )
+  },
+  {
+    files: ['packages/screen/src/**/*.{ts,vue}'],
+    rules: restrict(
+      [...uiLibraries, ...uiPackages, '@bizkit/vue'],
+      'Screens run without UI adapters; build on @bizkit/charts and plain DOM.'
+    )
+  },
+  {
     files: ['packages/element-plus/src/**/*.{ts,vue}'],
     rules: restrict(
       ['naive-ui', 'naive-ui/*', 'vant', 'vant/*', '@bizkit/naive', '@bizkit/vant'],

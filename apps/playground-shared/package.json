@@ -11,6 +11,8 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@bizkit/charts": "workspace:*",
+    "@bizkit/charts-core": "workspace:*",
     "@bizkit/core": "workspace:*",
     "@bizkit/shared": "workspace:*",
     "@bizkit/vue": "workspace:*"

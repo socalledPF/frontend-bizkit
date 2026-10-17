@@ -7,6 +7,12 @@
 // @public
 export function applyCssVars(vars: CssVars, target?: HTMLElement): () => void;
 
+// @public
+export const chartColors: {
+    readonly light: readonly ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
+    readonly dark: readonly ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"];
+};
+
 // @public (undocumented)
 export type CssVars = Record<`--${string}`, string>;
 
@@ -18,6 +24,14 @@ export const darkTokens: ThemeTokens;
 
 // @public (undocumented)
 export function defineTheme(overrides?: Partial<ThemeTokens>, base?: ThemeTokens): ThemeTokens;
+
+// @public (undocumented)
+export interface EChartsThemeOptions {
+    colors?: readonly string[];
+}
+
+// @public
+export function isDarkTheme(tokens: ThemeTokens): boolean;
 
 // @public (undocumented)
 export const lighten: (color: string, weight: number) => string;
@@ -32,6 +46,9 @@ export function mix(color: string, target: string, weight: number): string;
 //
 // @public (undocumented)
 export function parseHex(color: string): Rgb;
+
+// @public
+export const screenTokens: ThemeTokens;
 
 // @public (undocumented)
 export interface ThemeTokens {
@@ -64,6 +81,114 @@ export function toCssText(selector: string, vars: CssVars): string;
 
 // @public
 export function toCssVars(tokens: ThemeTokens): CssVars;
+
+// @public
+export function toEChartsTheme(tokens: ThemeTokens, options?: EChartsThemeOptions): {
+    color: string[];
+    backgroundColor: string;
+    darkMode: boolean;
+    textStyle: {
+        color: string;
+        fontFamily: string;
+    };
+    title: {
+        textStyle: {
+            color: string;
+        };
+        subtextStyle: {
+            color: string;
+        };
+    };
+    legend: {
+        textStyle: {
+            color: string;
+        };
+    };
+    tooltip: {
+        backgroundColor: string;
+        borderColor: string;
+        borderWidth: number;
+        textStyle: {
+            color: string;
+        };
+    };
+    categoryAxis: {
+        splitLine: {
+            show: boolean;
+        };
+        axisLine: {
+            lineStyle: {
+                color: string;
+            };
+        };
+        axisTick: {
+            show: boolean;
+        };
+        axisLabel: {
+            color: string;
+        };
+        nameTextStyle: {
+            color: string;
+        };
+    };
+    valueAxis: {
+        axisLine: {
+            show: boolean;
+        };
+        axisTick: {
+            show: boolean;
+        };
+        axisLabel: {
+            color: string;
+        };
+        nameTextStyle: {
+            color: string;
+        };
+        splitLine: {
+            lineStyle: {
+                color: string;
+                width: number;
+                type: string;
+            };
+        };
+    };
+    line: {
+        lineStyle: {
+            width: number;
+        };
+        symbol: string;
+        symbolSize: number;
+        itemStyle: {
+            borderWidth: number;
+            borderColor: string;
+        };
+    };
+    bar: {
+        itemStyle: {
+            borderColor: string;
+        };
+    };
+    pie: {
+        itemStyle: {
+            borderWidth: number;
+            borderColor: string;
+        };
+    };
+    gauge: {
+        title: {
+            color: string;
+        };
+        detail: {
+            color: string;
+        };
+    };
+    dataZoom: {
+        borderColor: string;
+        textStyle: {
+            color: string;
+        };
+    };
+};
 
 // @public
 export function toElementPlusVars(tokens: ThemeTokens): CssVars;

@@ -454,3 +454,82 @@ for (const { adapter, url, records, check } of quickPages) {
     }
   })
 }
+
+// The statistics page uses @bizkit/charts; only its table twin comes from the adapter.
+const statsPages = [
+  {
+    adapter: 'element-plus',
+    url: 'http://127.0.0.1:4181',
+    rows: (panel: Locator) => panel.locator('.bk-pro-table tbody tr')
+  },
+  {
+    adapter: 'naive',
+    url: 'http://127.0.0.1:4182',
+    rows: (panel: Locator) => panel.locator('.bk-pro-table tbody tr')
+  },
+  {
+    adapter: 'vant',
+    url: 'http://127.0.0.1:4183',
+    rows: (panel: Locator) => panel.locator('.bk-pro-list__item')
+  }
+] as const
+
+for (const { adapter, url, rows } of statsPages) {
+  test.describe(`${adapter} statistics page`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`${url}/#stats`)
+      await expect(page.getByRole('heading', { name: '经营统计' })).toBeVisible()
+      await expect(page.locator('.bk-metric')).toHaveCount(4)
+    })
+
+    const panel = (page: Page, name: string) => page.getByRole('region', { name })
+
+    test('shows metric cards and draws every chart accessibly', async ({ page }) => {
+      // Scrolls three charts into view and runs axe; a cold dev server needs the headroom.
+      test.slow()
+      const revenue = page.locator('.bk-metric').filter({ hasText: '销售额' })
+      await expect(revenue).toContainText('¥34.8万')
+      await expect(revenue).toContainText('+13.6%')
+      await expect(page.getByRole('progressbar', { name: '销售额 完成率' })).toHaveAttribute(
+        'aria-valuenow',
+        '97'
+      )
+      await expect(page.locator('.bk-metric').filter({ hasText: '退款率' })).toContainText('偏高')
+
+      for (const [name, label] of [
+        ['访客趋势', '访客趋势折线图'],
+        ['区域销售额', '区域销售额排行'],
+        ['渠道订单占比', '渠道订单占比环形图']
+      ]) {
+        const chart = panel(page, name)
+        await chart.scrollIntoViewIfNeeded()
+        await expect(chart.locator('canvas').first()).toBeVisible()
+        await expect(chart.getByRole('img', { name: label })).toBeVisible()
+      }
+      await expectNoHorizontalOverflow(page)
+      await expectAccessible(page)
+    })
+
+    test('switches the period and reads the data as a table', async ({ page }) => {
+      const trend = panel(page, '访客趋势')
+      await trend.getByRole('button', { name: '表格' }).click()
+      await expect(rows(trend)).toHaveCount(7)
+      await expect(rows(trend).last()).toContainText('10-17')
+
+      const longer = page.getByRole('button', { name: '近 30 天' })
+      await longer.click()
+      await expect(longer).toHaveAttribute('aria-pressed', 'true')
+      await expect(rows(trend)).toHaveCount(30)
+      await expect(page.locator('.bk-metric').first()).toContainText('较前 30 天')
+
+      await trend.getByRole('button', { name: '图表' }).click()
+      await expect(trend.locator('canvas').first()).toBeVisible()
+    })
+
+    test('downloads a chart as an image', async ({ page }) => {
+      const download = page.waitForEvent('download')
+      await panel(page, '访客趋势').getByRole('button', { name: '下载图片' }).click()
+      expect((await download).suggestedFilename()).toBe('访客趋势.png')
+    })
+  })
+}

@@ -17,7 +17,27 @@ const layers = {
   '@bizkit/request': ['@bizkit/shared', '@bizkit/utils'],
   '@bizkit/adapter-ruoyi': ['@bizkit/shared', '@bizkit/request'],
   '@bizkit/core': ['@bizkit/shared', '@bizkit/utils'],
-  '@bizkit/vue': ['@bizkit/shared', '@bizkit/core', '@bizkit/theme', '@bizkit/utils', 'vue']
+  '@bizkit/vue': ['@bizkit/shared', '@bizkit/core', '@bizkit/theme', '@bizkit/utils', 'vue'],
+  '@bizkit/charts-core': ['@bizkit/shared', '@bizkit/utils'],
+  // echarts is not a kit or UI package, so it needs no entry here.
+  '@bizkit/charts': [
+    '@bizkit/shared',
+    '@bizkit/utils',
+    '@bizkit/core',
+    '@bizkit/theme',
+    '@bizkit/vue',
+    '@bizkit/charts-core',
+    'vue'
+  ],
+  // Screens never reach a UI adapter, not even through @bizkit/vue directly.
+  '@bizkit/screen': [
+    '@bizkit/shared',
+    '@bizkit/utils',
+    '@bizkit/theme',
+    '@bizkit/charts',
+    '@bizkit/charts-core',
+    'vue'
+  ]
 }
 // Node CLIs that emit code as strings; check:scaffold compiles what they emit, so only their
 // manifests are checked here: they must not depend on any runtime package.

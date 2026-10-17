@@ -3,10 +3,11 @@ import { ref } from 'vue'
 import { BizProvider, useBizKit } from '@bizkit/vue'
 import DemoPage from './DemoPage.vue'
 import QuickCrudPage from './QuickCrudPage.vue'
+import StatsPage from './StatsPage.vue'
 import UserCrudPage from './UserCrudPage.vue'
 import UserListPage from './UserListPage.vue'
 
-type Tab = 'fields' | 'crud' | 'page'
+type Tab = 'fields' | 'crud' | 'page' | 'stats'
 
 const kit = useBizKit()
 // PC adapters render users in a table, mobile adapters in an infinite list.
@@ -15,7 +16,9 @@ const crudAvailable = Boolean(kit.resolveComponent(mobile ? 'ProList' : 'ProTabl
 const hasProvider = Boolean(kit.resolveComponent('Provider'))
 const requested = location.hash.slice(1) as Tab
 const tab = ref<Tab>(
-  (requested === 'crud' || requested === 'page') && crudAvailable ? requested : 'fields'
+  requested === 'stats' || ((requested === 'crud' || requested === 'page') && crudAvailable)
+    ? requested
+    : 'fields'
 )
 
 function select(next: Tab) {
@@ -59,10 +62,19 @@ function select(next: Tab) {
           >
             一键页面
           </button>
+          <button
+            type="button"
+            class="pg-button"
+            :aria-pressed="tab === 'stats'"
+            @click="select('stats')"
+          >
+            统计
+          </button>
         </nav>
       </header>
       <DemoPage v-if="tab === 'fields'" />
       <QuickCrudPage v-else-if="tab === 'page'" />
+      <StatsPage v-else-if="tab === 'stats'" />
       <UserListPage v-else-if="mobile" />
       <UserCrudPage v-else />
     </main>

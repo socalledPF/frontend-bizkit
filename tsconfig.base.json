@@ -15,7 +15,10 @@
       "@bizkit/element-plus": ["packages/element-plus/src/index.ts"],
       "@bizkit/naive": ["packages/naive/src/index.ts"],
       "@bizkit/vant": ["packages/vant/src/index.ts"],
-      "@bizkit/adapter-ruoyi": ["packages/adapter-ruoyi/src/index.ts"]
+      "@bizkit/adapter-ruoyi": ["packages/adapter-ruoyi/src/index.ts"],
+      "@bizkit/charts-core": ["packages/charts-core/src/index.ts"],
+      "@bizkit/charts": ["packages/charts/src/index.ts"],
+      "@bizkit/screen": ["packages/screen/src/index.ts"]
     },
     "strict": true,
     "skipLibCheck": true,

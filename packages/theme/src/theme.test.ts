@@ -2,15 +2,19 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyCssVars,
+  chartColors,
   darken,
   darkTokens,
+  isDarkTheme,
   defineTheme,
   lighten,
   lightTokens,
+  screenTokens,
   mix,
   parseHex,
   toCssText,
   toCssVars,
+  toEChartsTheme,
   toElementPlusVars,
   toNaiveOverrides,
   toVantVars
@@ -71,5 +75,35 @@ describe('bridges', () => {
     restore()
     expect(root.style.getPropertyValue('--a')).toBe('old')
     expect(root.style.getPropertyValue('--b')).toBe('')
+  })
+})
+
+describe('charts', () => {
+  it('picks the validated palette for the surface and derives inks from tokens', () => {
+    const light = toEChartsTheme(lightTokens)
+    const dark = toEChartsTheme(darkTokens)
+
+    expect(isDarkTheme(lightTokens)).toBe(false)
+    expect(isDarkTheme(darkTokens)).toBe(true)
+    expect(light.color).toEqual([...chartColors.light])
+    expect(light.darkMode).toBe(false)
+    expect(dark.darkMode).toBe(true)
+    expect(dark.color).toEqual([...chartColors.dark])
+    expect(dark.tooltip.backgroundColor).toBe(darkTokens.colorBgContainer)
+    expect(light.valueAxis.splitLine.lineStyle).toEqual({
+      color: '#e8eaed',
+      width: 1,
+      type: 'solid'
+    })
+    expect(light.line.itemStyle.borderColor).toBe(lightTokens.colorBgContainer)
+  })
+
+  it('treats the screen tokens as a dark surface', () => {
+    expect(isDarkTheme(screenTokens)).toBe(true)
+    expect(toEChartsTheme(screenTokens).color).toEqual([...chartColors.dark])
+  })
+
+  it('accepts a custom palette', () => {
+    expect(toEChartsTheme(lightTokens, { colors: ['#111111'] }).color).toEqual(['#111111'])
   })
 })

@@ -8,6 +8,7 @@ import {
   findTreeNode,
   formatDate,
   formatMoney,
+  formatCompact,
   formatPercent,
   getFileExt,
   getFileNameFromHeader,
@@ -57,6 +58,13 @@ describe('@bizkit/utils', () => {
     expect(formatPercent(0.126, { precision: 1 })).toBe('12.6%')
     expect(formatPercent('', { nullText: '--' })).toBe('--')
     expect(formatPercent('invalid', { nullText: 'N/A' })).toBe('N/A')
+    expect(formatCompact(12_900)).toBe('1.3万')
+    expect(formatCompact(-250_000_000, { precision: 2 })).toBe('-2.5亿')
+    expect(formatCompact(12_900, { locale: 'en-US' })).toBe('12.9K')
+    expect(formatCompact(3_200_000_000, { locale: 'en-US' })).toBe('3.2B')
+    expect(formatCompact(999.5, { locale: 'en-US', precision: 0 })).toBe('1,000')
+    expect(formatCompact(null, { nullText: '--' })).toBe('--')
+    expect(formatCompact('x', { nullText: '--' })).toBe('--')
   })
 
   it('converts list and tree structures', () => {

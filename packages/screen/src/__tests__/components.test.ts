@@ -1,0 +1,429 @@
+import { defineComponent, h, nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { registerMap } from 'echarts/core'
+import { BizChart } from '@bizkit/charts'
+import { defineMetrics } from '@bizkit/charts-core'
+import { chartColors, screenTokens } from '@bizkit/theme'
+import {
+  BizCarousel,
+  BizClock,
+  BizCountUp,
+  BizGauge,
+  BizGeoMap,
+  BizRealtimeBadge,
+  BizScreen,
+  BizScreenLayout,
+  BizScreenPanel,
+  BizScrollBoard,
+  setGeoJsonLoader
+} from '../index'
+import { charts } from './fake-echarts'
+
+const metrics = defineMetrics({
+  orders: { label: '订单量', unit: '单' },
+  load: {
+    label: '负载',
+    format: 'percent',
+    thresholds: [
+      { from: 0, tone: 'success' },
+      { from: 0.9, tone: 'danger', label: '过载' }
+    ]
+  }
+})
+const last = () => charts.at(-1)!
+
+function reduceMotion(reduce: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: () => ({ matches: reduce })
+  })
+}
+
+afterEach(() => {
+  charts.splice(0)
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  reduceMotion(false)
+  document.body.innerHTML = ''
+})
+
+describe('BizScreen', () => {
+  function measure(width: number, height: number) {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(height)
+  }
+
+  it('scales the design canvas, themes its charts and sharpens them on large screens', async () => {
+    measure(3840, 2160)
+    const wrapper = mount(BizScreen, { slots: { default: () => h(BizChart, { option: {} }) } })
+    await nextTick()
+    const stage = wrapper.get('.bk-screen__stage')
+
+    expect(stage.attributes('data-scale')).toBe('2.0000')
+    expect(stage.attributes('style')).toContain('width: 1920px')
+    expect(stage.attributes('style')).toContain('translate(0px, 0px) scale(2, 2)')
+    expect(wrapper.attributes('style')).toContain(`--bk-color-bg-page: ${screenTokens.colorBgPage}`)
+    expect(wrapper.attributes('style')).toContain('overflow-y: hidden')
+    expect(last().options).toEqual({ renderer: 'canvas', devicePixelRatio: 2 })
+    expect(last().theme.color).toEqual([...chartColors.dark])
+  })
+
+  it('lets one axis scroll in width mode and exposes the layout to its slot', async () => {
+    measure(960, 400)
+    let scale = 0
+    const wrapper = mount(BizScreen, {
+      props: { mode: 'width', width: 1920, height: 1080 },
+      slots: {
+        default: (props: { layout: { scaleX: number } }) => {
+          scale = props.layout.scaleX
+          return 'content'
+        }
+      }
+    })
+    await nextTick()
+
+    expect(scale).toBe(0.5)
+    expect(wrapper.attributes('style')).toContain('overflow-y: auto')
+    expect(wrapper.get('.bk-screen__spacer').attributes('style')).toBe(
+      'width: 960px; height: 540px;'
+    )
+  })
+
+  it('toggles full screen on its own element', async () => {
+    let element: Element | null = null
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => element })
+    Object.defineProperty(document, 'exitFullscreen', {
+      configurable: true,
+      value: vi.fn(async () => {
+        element = null
+        document.dispatchEvent(new Event('fullscreenchange'))
+      })
+    })
+    Element.prototype.requestFullscreen = vi.fn(async function (this: Element) {
+      element = this
+      document.dispatchEvent(new Event('fullscreenchange'))
+    })
+    let fullscreen = false
+    const wrapper = mount(BizScreen, {
+      slots: {
+        default: (props: { fullscreen: boolean }) => {
+          fullscreen = props.fullscreen
+          return 'x'
+        }
+      }
+    })
+    const screen = wrapper.vm as unknown as { toggleFullscreen(): void }
+
+    screen.toggleFullscreen()
+    await nextTick()
+    await nextTick()
+    expect(fullscreen).toBe(true)
+    screen.toggleFullscreen()
+    await nextTick()
+    await nextTick()
+    expect(fullscreen).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('BizScreenLayout and BizScreenPanel', () => {
+  it('places the slots in named grid areas, adding rows only for used slots', () => {
+    const wrapper = mount(BizScreenLayout, {
+      props: { columns: '1fr 1fr 1fr', gap: 8 },
+      slots: { header: () => 'Title', left: () => 'L', center: () => 'C', right: () => 'R' }
+    })
+    const style = wrapper.attributes('style')
+
+    expect(style).toContain('grid-template-columns: 1fr 1fr 1fr')
+    expect(style).toContain('grid-template-rows: 96px minmax(0, 1fr)')
+    expect(style).toContain('grid-template-areas: "header header header" "left center right"')
+    expect(wrapper.get('header').text()).toBe('Title')
+    expect(wrapper.find('footer').exists()).toBe(false)
+
+    const full = mount(BizScreenLayout, { slots: { footer: () => 'F' } })
+    expect(full.attributes('style')).toContain('"left center right" "footer footer footer"')
+  })
+
+  it('names the panel by its title and draws the chosen frame', () => {
+    const corner = mount(BizScreenPanel, {
+      props: { title: '实时订单', grow: 2 },
+      slots: { default: () => 'body', extra: () => 'more' }
+    })
+    expect(corner.attributes('aria-labelledby')).toBe(corner.get('h2').attributes('id'))
+    expect(corner.findAll('.bk-screen-panel__corner')).toHaveLength(4)
+    expect(corner.attributes('style')).toContain('flex-grow: 2')
+    expect(corner.text()).toContain('more')
+
+    const line = mount(BizScreenPanel, { props: { variant: 'line' } })
+    expect(line.find('.bk-screen-panel__corner').exists()).toBe(false)
+    expect(line.find('header').exists()).toBe(false)
+    expect(line.attributes('aria-labelledby')).toBeUndefined()
+  })
+})
+
+describe('BizCountUp', () => {
+  it('counts toward each new value while assistive technology reads the final one', async () => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date']
+    })
+    const wrapper = mount(BizCountUp, { props: { value: 1000, metric: metrics.orders } })
+    const shown = () => wrapper.get('[aria-hidden="true"]').text()
+
+    expect(wrapper.get('.bk-visually-hidden').text()).toBe('1,000单')
+    vi.advanceTimersByTime(600)
+    await nextTick()
+    expect(Number(shown().replace(/\D/g, ''))).toBeGreaterThan(500)
+    expect(Number(shown().replace(/\D/g, ''))).toBeLessThan(1000)
+    vi.advanceTimersByTime(700)
+    await nextTick()
+    expect(shown()).toBe('1,000单')
+
+    await wrapper.setProps({ value: 1200, tiles: true })
+    vi.advanceTimersByTime(1300)
+    await nextTick()
+    expect(wrapper.findAll('.bk-count-up__tile').map((tile) => tile.text())).toEqual([
+      '1',
+      '2',
+      '0',
+      '0'
+    ])
+    expect(wrapper.findAll('.bk-count-up__mark').map((mark) => mark.text())).toEqual([',', '单'])
+
+    await wrapper.setProps({ value: null })
+    expect(shown()).toBe('-')
+  })
+
+  it('jumps straight to the value when the viewer prefers reduced motion', () => {
+    reduceMotion(true)
+    const wrapper = mount(BizCountUp, { props: { value: 42 } })
+    expect(wrapper.get('[aria-hidden="true"]').text()).toBe('42')
+  })
+})
+
+describe('BizScrollBoard', () => {
+  const rows = Array.from({ length: 8 }, (_, index) => ({
+    id: `n${index}`,
+    name: `站点${index}`,
+    orders: index * 1000
+  }))
+  const columns = [
+    { key: 'name', label: '站点' },
+    { key: 'orders', label: '订单', metric: metrics.orders, width: '120px' }
+  ]
+  const indexes = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('[role="row"][data-index]').map((row) => Number(row.attributes('data-index')))
+
+  it('renders only the visible window and steps through the rows, pausing on hover', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(BizScrollBoard, {
+      props: { columns, rows, rowKey: 'id', visibleRows: 3, interval: 1000, rank: true }
+    })
+
+    expect(indexes(wrapper)).toEqual([0, 1, 2, 3])
+    expect(wrapper.attributes('style')).toContain('--bk-columns: 64px 1fr 120px')
+    expect(wrapper.findAll('[role="columnheader"]').map((cell) => cell.text())).toEqual([
+      '排名',
+      '站点',
+      '订单'
+    ])
+    expect(wrapper.findAll('.bk-scroll-board__rank.is-top')).toHaveLength(3)
+    const cells = wrapper.findAll('[role="row"][data-index="2"] [role="cell"]')
+    expect(cells.at(-1)!.text()).toBe('2,000单')
+    expect(cells.at(-1)!.attributes('style')).toContain('text-align: right')
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(wrapper.get('.bk-scroll-board__track').classes()).toContain('is-sliding')
+    await vi.advanceTimersByTimeAsync(480)
+    expect(indexes(wrapper)).toEqual([1, 2, 3, 4])
+
+    await wrapper.trigger('mouseenter')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(indexes(wrapper)).toEqual([1, 2, 3, 4])
+    await wrapper.trigger('mouseleave')
+    await vi.advanceTimersByTimeAsync(1480)
+    expect(indexes(wrapper)).toEqual([2, 3, 4, 5])
+
+    await wrapper.setProps({ rows: rows.slice(0, 2) })
+    expect(indexes(wrapper)).toEqual([0, 1])
+    wrapper.unmount()
+  })
+
+  it('steps without sliding under reduced motion and wraps around', async () => {
+    vi.useFakeTimers()
+    reduceMotion(true)
+    const wrapper = mount(BizScrollBoard, {
+      props: { columns, rows: rows.slice(0, 3), visibleRows: 2, interval: 500 }
+    })
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(indexes(wrapper)).toEqual([0, 1, 2])
+    expect(wrapper.find('.is-sliding').exists()).toBe(false)
+    expect(wrapper.findAll('[role="row"][data-index="0"] [role="cell"]')[0].text()).toBe('站点0')
+  })
+})
+
+describe('BizCarousel', () => {
+  it('rotates its children, switches from the dots and pauses on hover', async () => {
+    vi.useFakeTimers()
+    reduceMotion(true)
+    const wrapper = mount(BizCarousel, {
+      props: { interval: 1000, label: '排行' },
+      slots: { default: () => ['A', 'B', 'C'].map((name) => h('p', name)) }
+    })
+    const shown = () => wrapper.get('.bk-carousel__item').text()
+
+    expect(wrapper.attributes('aria-label')).toBe('排行')
+    expect(shown()).toBe('A')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(shown()).toBe('B')
+    const dots = wrapper.findAll('.bk-carousel__dot')
+    expect(dots.map((dot) => dot.attributes('aria-label'))).toEqual([
+      '第 1 页',
+      '第 2 页',
+      '第 3 页'
+    ])
+    expect(dots[1].attributes('aria-current')).toBe('true')
+
+    await dots[2].trigger('click')
+    expect(shown()).toBe('C')
+    await wrapper.trigger('mouseenter')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(shown()).toBe('C')
+    await wrapper.trigger('mouseleave')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(shown()).toBe('A')
+    wrapper.unmount()
+  })
+
+  it('shows a single child without dots', () => {
+    const wrapper = mount(BizCarousel, { slots: { default: () => h('p', 'only') } })
+    expect(wrapper.find('.bk-carousel__dots').exists()).toBe(false)
+    expect(wrapper.text()).toBe('only')
+  })
+})
+
+describe('BizClock and BizRealtimeBadge', () => {
+  it('ticks on the second with the weekday in the locale', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 9, 17, 9, 30, 15, 400))
+    const wrapper = mount(BizClock)
+    await nextTick()
+
+    expect(wrapper.text()).toBe('2026-10-17 09:30:15星期六')
+    expect(wrapper.get('time').attributes('datetime')).toBe(
+      new Date(2026, 9, 17, 9, 30, 15, 400).toISOString()
+    )
+    await vi.advanceTimersByTimeAsync(600)
+    expect(wrapper.text()).toContain('09:30:16')
+
+    const plain = mount(BizClock, { props: { format: 'HH:mm', week: false } })
+    await nextTick()
+    expect(plain.text()).toBe('09:30')
+  })
+
+  it('names the connection state and when data last arrived', () => {
+    const badge = (props: InstanceType<typeof BizRealtimeBadge>['$props']) =>
+      mount(BizRealtimeBadge, { props })
+    const live = badge({ status: 'open', updatedAt: new Date(2026, 9, 17, 9, 5, 0).getTime() })
+
+    expect(live.classes()).toContain('is-success')
+    expect(live.get('[role="status"]').text()).toBe('实时')
+    expect(live.text()).toContain('更新于 09:05:00')
+    expect(badge({ status: 'open', stale: true }).text()).toBe('数据延迟')
+    expect(badge({ status: 'reconnecting' }).classes()).toContain('is-warning')
+    expect(badge({ status: 'closed' }).classes()).toContain('is-danger')
+  })
+})
+
+describe('BizGauge', () => {
+  it('fills with the status color, with the status written beside it', () => {
+    const wrapper = mount(BizGauge, {
+      props: { value: 0.95, metric: metrics.load }
+    })
+    const [series] = last().setOption.mock.calls[0][0].series
+
+    expect(series).toMatchObject({ max: 1, itemStyle: { color: '#dc2626' } })
+    expect(wrapper.get('.bk-gauge__status').text()).toBe('过载')
+    expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe('负载')
+
+    const calm = mount(BizGauge, { props: { value: 30, ariaLabel: 'CPU' } })
+    expect(last().setOption.mock.calls[0][0].series[0].itemStyle.color).toBe('#2563eb')
+    expect(calm.find('.bk-gauge__status').exists()).toBe(false)
+  })
+})
+
+describe('BizGeoMap', () => {
+  const feature = (name: string) => ({
+    type: 'FeatureCollection',
+    features: [{ properties: { name } }]
+  })
+  const flush = () => new Promise((resolve) => setTimeout(resolve))
+
+  it('loads the map once, colors regions by value and drills into a region and back', async () => {
+    const loader = vi.fn(async (name: string) => (name === '园区' ? undefined : feature(name)))
+    const Host = defineComponent({
+      data: () => ({ map: '全国' }),
+      render() {
+        return h(BizGeoMap, {
+          map: this.map,
+          'onUpdate:map': (value: string) => (this.map = value),
+          data: [
+            { name: '华东', value: 120 },
+            { name: '华北', value: 80 }
+          ],
+          metric: metrics.orders,
+          loader,
+          drillDown: true,
+          ariaLabel: '订单分布'
+        })
+      }
+    })
+    const wrapper = mount(Host)
+    await flush()
+
+    expect(registerMap).toHaveBeenCalledWith('全国', feature('全国'))
+    const option = last().setOption.mock.calls.at(-1)![0]
+    expect(option.series[0]).toMatchObject({
+      type: 'map',
+      map: '全国',
+      data: [
+        { name: '华东', value: 120 },
+        { name: '华北', value: 80 }
+      ]
+    })
+    expect(option.visualMap).toMatchObject({ min: 0, max: 120 })
+    expect(option.tooltip.formatter({ name: '<华东>', value: 120 })).toBe('&#60;华东&#62;: 120单')
+    expect(option.visualMap.text).toEqual(['120单', '0单'])
+
+    last().emit('click', { name: '华东' })
+    await flush()
+    expect((wrapper.vm as unknown as { map: string }).map).toBe('华东')
+    expect(wrapper.findComponent(BizGeoMap).emitted('drill')).toEqual([['华东']])
+    expect(wrapper.text()).toContain('全国 / 华东')
+
+    last().emit('click', { name: '园区' })
+    await flush()
+    expect((wrapper.vm as unknown as { map: string }).map).toBe('华东')
+
+    await wrapper.get('.bk-screen-button').trigger('click')
+    await flush()
+    expect((wrapper.vm as unknown as { map: string }).map).toBe('全国')
+    expect(wrapper.find('.bk-screen-button').exists()).toBe(false)
+    expect(loader.mock.calls.filter(([name]) => name === '全国')).toHaveLength(1)
+  })
+
+  it('reports a map that cannot be loaded, and uses the shared loader by default', async () => {
+    setGeoJsonLoader(async () => {
+      throw new Error('404')
+    })
+    const failed = mount(BizGeoMap, { props: { map: '缺失', data: [] } })
+    await flush()
+    expect(failed.get('[role="alert"]').text()).toBe('地图数据加载失败')
+
+    setGeoJsonLoader(undefined)
+    const missing = mount(BizGeoMap, { props: { map: '无加载器', data: [], height: 300 } })
+    await flush()
+    expect(missing.attributes('style')).toBe('height: 300px;')
+    expect(missing.text()).toBe('地图数据加载失败')
+  })
+})

@@ -16,17 +16,18 @@ frontend-kit 冻结新功能、只修缺陷。业务项目可以**按页面逐�
 
 ## 包
 
-| frontend-kit                                    | bizkit                                         |
-| ----------------------------------------------- | ---------------------------------------------- |
-| `@amusite/shared`、`utils`、`request`           | `@bizkit/shared`、`utils`、`request`           |
-| `@amusite/business-core`                        | 类型在 `@bizkit/shared`，逻辑在 `@bizkit/core` |
-| `@amusite/vue-core`                             | `@bizkit/vue`                                  |
-| `@amusite/vue3-element-plus-business`           | `@bizkit/vue` + `@bizkit/element-plus`         |
-| `@amusite/ruoyi-adapter`                        | `@bizkit/adapter-ruoyi`                        |
-| `@amusite/styles`                               | `@bizkit/theme`                                |
-| `create-amusite-admin`                          | `create-bizkit`                                |
-| `@amusite/vue2-element-business`                | 不迁移（bizkit 不支持 Vue 2）                  |
-| `@amusite/charts-core`、`vue3-echarts-business` | 暂无对应，继续使用                             |
+| frontend-kit                          | bizkit                                         |
+| ------------------------------------- | ---------------------------------------------- |
+| `@amusite/shared`、`utils`、`request` | `@bizkit/shared`、`utils`、`request`           |
+| `@amusite/business-core`              | 类型在 `@bizkit/shared`，逻辑在 `@bizkit/core` |
+| `@amusite/vue-core`                   | `@bizkit/vue`                                  |
+| `@amusite/vue3-element-plus-business` | `@bizkit/vue` + `@bizkit/element-plus`         |
+| `@amusite/ruoyi-adapter`              | `@bizkit/adapter-ruoyi`                        |
+| `@amusite/styles`                     | `@bizkit/theme`                                |
+| `create-amusite-admin`                | `create-bizkit`                                |
+| `@amusite/vue2-element-business`      | 不迁移（bizkit 不支持 Vue 2）                  |
+| `@amusite/charts-core`                | `@bizkit/charts-core`                          |
+| `@amusite/vue3-echarts-business`      | `@bizkit/charts`                               |
 
 ## 注册
 
@@ -98,6 +99,22 @@ app.use(
 | `createRuoyiImportRequest`      | `ruoyiImport`（另有 `ruoyiImportTemplate`）   |
 | `createRuoyiExportRequest`      | `ruoyiExport`                                 |
 | `createRuoyiPermissionProvider` | `ruoyiPermission`                             |
+
+## 图表
+
+| frontend-kit                                        | bizkit                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| `Chart`                                             | `BizChart`                                                                  |
+| `TrendChart`（`series[].yAxisIndex` 双轴）          | `BizTrendChart`：只有一根数值轴，量纲不同的指标拆成两张图                   |
+| `RankChart`                                         | `BizRankChart`                                                              |
+| `MetricCard`（`prefix`、`unit`、`precision`）       | `BizMetricCard`：格式改由 `defineMetrics` 的指标定义提供                    |
+| `ChartPanel`                                        | `BizChartPanel`：表格视图需要传入 `table`（`trendTable` / `rankTable`）     |
+| `useChartRequest`（`pollingInterval`、`transform`） | `useChartData`（`polling`；返回值是响应式对象，转换写在 `request` 里）      |
+| `formatChartValue`、`formatCompactNumber`           | `formatMetric`、`@bizkit/utils` 的 `formatCompact`                          |
+| `calculateGrowthRate`、`calculateCompletionRate`    | `growthRate`、`completionRate`：返回**比例**（0.125），不再是百分数（12.5） |
+| `topNWithOthers`                                    | 同名；传入 `othersLabel` 时才合并其余项                                     |
+
+不安装 kit 也能使用图表组件；`BizChartPanel` 的按钮和表格视图由当前适配器渲染，需要 `createBizKit`。详见[图表](./charts)。
 
 ## 建议步骤
 

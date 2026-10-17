@@ -26,6 +26,9 @@
 | `@bizkit/element-plus`  | Element Plus 适配器（PC）：字段 + 复合组件                                          |
 | `@bizkit/naive`         | Naive UI 适配器（PC）：字段 + 复合组件                                              |
 | `@bizkit/vant`          | Vant 4 适配器（移动端）：字段 + 复合组件（列表、底部弹层）                          |
+| `@bizkit/charts-core`   | 指标定义、格式化与 ECharts option 构建（纯 TS）                                     |
+| `@bizkit/charts`        | ECharts 图表组件：指标卡、趋势、排行、图表面板，三端通用                            |
+| `@bizkit/screen`        | 可视化大屏：缩放舞台、布局、实时数据、大屏组件与地图，不依赖 UI 适配器              |
 | `create-bizkit`         | 脚手架：按 UI 库与后端预设生成项目                                                  |
 | `@bizkit/codegen`       | 从 OpenAPI 生成 schema、API 与页面（`bizkit-codegen`）                              |
 
@@ -57,6 +60,7 @@ pnpm install --frozen-lockfile
 pnpm dev:element-plus   # http://localhost:4181
 pnpm dev:naive          # http://localhost:4182
 pnpm dev:vant           # http://localhost:4183
+pnpm dev:screen         # http://localhost:4184（大屏，不使用 UI 库）
 pnpm dev:docs
 
 pnpm verify             # 完整门禁（不要用 pnpm ci：pnpm 11 内置的 ci 是干净安装）

@@ -1,5 +1,6 @@
 import type { FieldOption, PermissionOptions, Recordable, UploadRequest } from '@bizkit/shared'
 import type { User } from './schema'
+import { buildStats, type StatsPeriod } from './stats'
 
 const dicts: Record<string, FieldOption[]> = {
   sys_user_sex: [
@@ -98,6 +99,7 @@ export const mockApi = {
     const csv = `\uFEFF${[header, ...lines].join('\n')}`
     return delay({ data: new Blob([csv], { type: 'text/csv' }), fileName: '用户数据.csv' })
   },
+  stats: (period: StatsPeriod) => delay(buildStats(period), 300),
   /** Demo only: reports what a real backend would import from the sheet. */
   import(file: File, { updateSupport }: { updateSupport: boolean }) {
     return delay({

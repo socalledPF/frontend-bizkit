@@ -44,6 +44,7 @@ function resolvePeers(fixture) {
     return {
       vue: resolve(rootDir, 'packages/vue/node_modules/vue'),
       axios: resolve(rootDir, 'packages/request/node_modules/axios'),
+      echarts: resolve(rootDir, 'packages/charts/node_modules/echarts'),
       [fixture.library]: resolve(
         rootDir,
         `packages/${fixture.name}/node_modules/${fixture.library}`
@@ -55,6 +56,7 @@ function resolvePeers(fixture) {
   const dependencies = {
     vue: process.env.BIZKIT_TEST_VUE_VERSION || 'latest',
     axios: '^1.7.0',
+    echarts: '^6.0.0',
     [fixture.library]: process.env.BIZKIT_TEST_UI_VERSION || 'latest'
   }
   writeFileSync(join(directory, 'package.json'), JSON.stringify({ private: true, dependencies }))
@@ -91,6 +93,7 @@ import { createModel, defineSchema } from '@bizkit/core'
 import { BUILTIN_VALUE_TYPES } from '@bizkit/shared'
 import { createRequest } from '@bizkit/request'
 import { formatMoney } from '@bizkit/utils'
+import { defineMetrics, formatMetric } from '@bizkit/charts-core'
 import { toElementPlusVars } from '@bizkit/theme'
 import { ruoyiDictLoader, ruoyiPermission, ruoyiRequestAdapter, ruoyiUploader } from '@bizkit/adapter-ruoyi'
 import { ${fixture.adapter} } from '${adapterPackage}'
@@ -112,6 +115,7 @@ const checks = [
   model.name === 'x',
   typeof createRequest().get === 'function',
   formatMoney(1234) === '1,234.00',
+  formatMetric(defineMetrics({ sales: { label: 'Sales', unit: '单' } }).sales, 12900) === '1.3万单',
   toElementPlusVars(kit.theme)['--el-color-primary'] === '#123456'
 ]
 if (checks.includes(false)) throw new Error('ESM consumer failed for ${adapterPackage}: ' + checks)
@@ -136,6 +140,9 @@ import { defineSchema } from '@bizkit/core'
 import type { FieldSchema } from '@bizkit/shared'
 import { createRequest, type RequestClient } from '@bizkit/request'
 import type { ThemeTokens } from '@bizkit/theme'
+import { BizTrendChart, useChartData, type ChartDataController } from '@bizkit/charts'
+import { createTrendOption, type MetricInput } from '@bizkit/charts-core'
+import { createRealtimeHub, layoutStage, type RealtimeTopic } from '@bizkit/screen'
 import { ${fixture.adapter} } from '${adapterPackage}'
 
 interface User { id: number; name: string; enabled: boolean }
@@ -150,7 +157,13 @@ const theme: Partial<ThemeTokens> = { colorPrimary: '#000000' }
 const makeForm = (): FormController<User> => useForm<User>({ schema })
 const makeTable = (): TableController<User> =>
   useTable<User>({ request: (params, { signal }) => client.get('/users', { params, signal }) })
-void [createBizKit({ adapter, theme }), schema, props, makeForm, makeTable]
+const metric: MetricInput = { label: 'Sales', format: 'money' }
+const makeChart = (): ChartDataController<number[]> => useChartData({ request: async () => [1, 2] })
+const option = createTrendOption({ data: [], dimension: 'day', series: [{ key: 'sales' }] })
+const hub = createRealtimeHub<{ topic: string; data: number }>({ type: 'websocket', url: 'wss://x' })
+const follow = (): RealtimeTopic<number> => hub.useTopic<number>('orders')
+const stage = layoutStage({ width: 3840, height: 2160 }, { width: 1920, height: 1080 }, 'fit')
+void [createBizKit({ adapter, theme }), schema, props, makeForm, makeTable, BizTrendChart, metric, makeChart, option, follow, stage]
 `
   )
   writeFileSync(
@@ -181,9 +194,14 @@ void [createBizKit({ adapter, theme }), schema, props, makeForm, makeTable]
 import { createApp, h } from 'vue'
 ${fixture.css ? `import '${fixture.css}'` : ''}
 import '${adapterPackage}/style.css'
+import '@bizkit/charts/style.css'
+import '@bizkit/screen/style.css'
 import { BizField, BizProvider, createBizKit } from '@bizkit/vue'
+import { BizTrendChart } from '@bizkit/charts'
+import { BizScreen } from '@bizkit/screen'
 import { ${fixture.adapter} } from '${adapterPackage}'
-const field = () => h(BizField, { valueType: 'text', readonly: true })
+const chart = h(BizTrendChart, { data: [{ day: 'Mon', sales: 1 }], dimension: 'day', series: [{ key: 'sales' }] })
+const field = () => [h(BizField, { valueType: 'text', readonly: true }), chart, h(BizScreen, null, () => 'screen')]
 const kit = createBizKit({ adapter: ${fixture.adapter}() })
 const root = kit.resolveComponent('Provider') ? () => h(BizProvider, null, { default: field }) : field
 createApp({ render: root }).use(kit).mount('#app')
@@ -201,6 +219,12 @@ createApp({ render: root }).use(kit).mount('#app')
     .join('\n')
   if (!css.includes('.bk-field-readonly')) {
     throw new Error(`${adapterPackage}/style.css did not reach the consumer bundle`)
+  }
+  if (!css.includes('.bk-chart')) {
+    throw new Error('@bizkit/charts/style.css did not reach the consumer bundle')
+  }
+  if (!css.includes('.bk-screen')) {
+    throw new Error('@bizkit/screen/style.css did not reach the consumer bundle')
   }
   console.log(`Validated isolated ${fixture.name} consumer.`)
 }

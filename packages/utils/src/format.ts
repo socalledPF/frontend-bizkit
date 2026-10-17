@@ -88,3 +88,49 @@ export function formatPercent(
 
   return `${(amount * 100).toFixed(precision)}%`
 }
+
+export interface CompactFormatOptions {
+  /** `zh-*` uses 万 and 亿; other locales use K, M and B. Defaults to `zh-CN`. */
+  locale?: string
+  /** Maximum fraction digits; trailing zeros are dropped. */
+  precision?: number
+  nullText?: string
+}
+
+const compactScales = {
+  zh: [
+    { value: 1e8, suffix: '亿' },
+    { value: 1e4, suffix: '万' }
+  ],
+  en: [
+    { value: 1e9, suffix: 'B' },
+    { value: 1e6, suffix: 'M' },
+    { value: 1e3, suffix: 'K' }
+  ]
+}
+
+/** Abbreviates large numbers for axes and stat tiles: 12,900 → `1.29万` or `12.9K`. */
+export function formatCompact(
+  value: string | number | null | undefined,
+  options: CompactFormatOptions = {}
+): string {
+  const { locale = 'zh-CN', precision = 1, nullText = '' } = options
+
+  if (value == null || value === '') {
+    return nullText
+  }
+
+  const amount = Number(value)
+
+  if (!Number.isFinite(amount)) {
+    return nullText
+  }
+
+  const scales = locale.toLowerCase().startsWith('zh') ? compactScales.zh : compactScales.en
+  const scale = scales.find((item) => Math.abs(amount) >= item.value)
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: precision }).format(
+    scale ? amount / scale.value : amount
+  )
+
+  return scale ? `${number}${scale.suffix}` : number
+}

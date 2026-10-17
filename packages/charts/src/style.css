@@ -1,0 +1,199 @@
+/* Colors come from the --bk-* theme variables; the fallbacks are the light tokens. */
+.bk-chart {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.bk-chart__canvas {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.2s;
+}
+
+/* Reloads keep the previous chart in place, dimmed, instead of flashing a placeholder. */
+.bk-chart--busy .bk-chart__canvas {
+  opacity: 0.45;
+}
+
+.bk-chart__state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 13px;
+}
+
+.bk-chart__state--error {
+  color: var(--bk-color-danger, #dc2626);
+}
+
+.bk-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  color: var(--bk-color-text, #1f2937);
+  background: var(--bk-color-bg-container, #ffffff);
+  border: 1px solid var(--bk-color-border, #d1d5db);
+  border-radius: var(--bk-border-radius, 6px);
+}
+
+.bk-metric--busy .bk-metric__value {
+  opacity: 0.45;
+}
+
+.bk-metric__label {
+  margin: 0;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.bk-metric__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bk-metric__status {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+}
+
+.bk-metric__delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 13px;
+}
+
+.bk-metric__period {
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 12px;
+}
+
+.bk-metric__error {
+  margin: 0;
+  color: var(--bk-color-danger, #dc2626);
+  font-size: 13px;
+}
+
+.is-success {
+  color: var(--bk-color-success, #16a34a);
+}
+
+.is-warning {
+  color: var(--bk-color-warning, #d97706);
+}
+
+.is-danger {
+  color: var(--bk-color-danger, #dc2626);
+}
+
+.bk-metric__target {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* The track is a lighter step of the fill's own hue. */
+.bk-metric__progress {
+  height: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bk-color-primary, #2563eb) 16%, transparent);
+  border-radius: 3px;
+}
+
+.bk-metric__progress > span {
+  display: block;
+  height: 100%;
+  background: var(--bk-color-primary, #2563eb);
+  border-radius: 3px;
+}
+
+.bk-chart-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  color: var(--bk-color-text, #1f2937);
+  background: var(--bk-color-bg-container, #ffffff);
+  border: 1px solid var(--bk-color-border, #d1d5db);
+  border-radius: var(--bk-border-radius, 6px);
+}
+
+.bk-chart-panel:fullscreen {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 0;
+}
+
+.bk-chart-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.bk-chart-panel__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bk-chart-panel__description {
+  margin: 4px 0 0;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 13px;
+}
+
+.bk-chart-panel__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.bk-chart-panel__updated {
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 12px;
+}
+
+.bk-chart-panel:fullscreen .bk-chart-panel__body,
+.bk-chart-panel:fullscreen .bk-chart-panel__chart,
+.bk-chart-panel:fullscreen .bk-chart {
+  flex: 1;
+  height: 100% !important;
+}
+
+.bk-chart-panel:fullscreen .bk-chart-panel__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.bk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

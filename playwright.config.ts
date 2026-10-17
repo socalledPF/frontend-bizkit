@@ -4,7 +4,8 @@ const localChrome = process.platform === 'darwin' ? { channel: 'chrome' as const
 const playgrounds = [
   ['element-plus', 4181],
   ['naive', 4182],
-  ['vant', 4183]
+  ['vant', 4183],
+  ['screen', 4184]
 ] as const
 
 export default defineConfig({

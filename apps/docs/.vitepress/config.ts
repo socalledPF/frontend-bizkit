@@ -19,6 +19,8 @@ export default defineConfig({
             { text: '快速开始', link: '/guide/quick-start' },
             { text: 'Schema 与增删改查', link: '/guide/schema-crud' },
             { text: '一键页面', link: '/guide/crud-page' },
+            { text: '图表', link: '/guide/charts' },
+            { text: '可视化大屏', link: '/guide/screen' },
             { text: '脚手架与代码生成', link: '/guide/tooling' },
             { text: '宿主能力', link: '/guide/host-capabilities' },
             { text: '对接 RuoYi', link: '/guide/ruoyi' },
@@ -34,7 +36,8 @@ export default defineConfig({
             { text: 'ADR-0001 分层与适配器', link: '/guide/adr-0001-adapter-architecture' },
             { text: 'ADR-0002 移动端列表', link: '/guide/adr-0002-mobile-list' },
             { text: 'ADR-0003 上传字段', link: '/guide/adr-0003-upload-field' },
-            { text: 'ADR-0004 按钮与页面级组件', link: '/guide/adr-0004-button-and-pages' }
+            { text: 'ADR-0004 按钮与页面级组件', link: '/guide/adr-0004-button-and-pages' },
+            { text: 'ADR-0005 图表与大屏', link: '/guide/adr-0005-charts-and-screen' }
           ]
         },
         {

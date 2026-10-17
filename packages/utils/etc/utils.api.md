@@ -11,6 +11,14 @@ export interface CancelableFunction {
 }
 
 // @public (undocumented)
+export interface CompactFormatOptions {
+    locale?: string;
+    // (undocumented)
+    nullText?: string;
+    precision?: number;
+}
+
+// @public (undocumented)
 export function copyText(text: string): Promise<void>;
 
 // @public (undocumented)
@@ -37,6 +45,9 @@ export interface DownloadBlobOptions {
 
 // @public (undocumented)
 export function findTreeNode<T extends Record<string, unknown>>(tree: T[], predicate: (node: T) => boolean, options?: Pick<TreeOptions, 'childrenKey'>): T | undefined;
+
+// @public
+export function formatCompact(value: string | number | null | undefined, options?: CompactFormatOptions): string;
 
 // @public (undocumented)
 export function formatDate(input: DateInput, pattern?: string): string;

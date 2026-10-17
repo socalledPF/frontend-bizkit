@@ -13,6 +13,10 @@ const budgets = {
   theme: { js: 3 * KiB },
   core: { js: 6 * KiB },
   vue: { js: 12 * KiB },
+  'charts-core': { js: 5 * KiB },
+  // echarts is a peer dependency and not counted.
+  charts: { js: 8 * KiB, css: 2 * KiB },
+  screen: { js: 10 * KiB, css: 3 * KiB },
   'element-plus': { js: 12 * KiB, css: 2 * KiB },
   naive: { js: 12 * KiB, css: 2 * KiB },
   vant: { js: 12 * KiB, css: 2 * KiB }

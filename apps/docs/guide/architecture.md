@@ -12,7 +12,7 @@
 
 ## 架构图
 
-![bizkit 整体架构：业务应用、L4 UI 适配器、L3 @bizkit/vue、L2 @bizkit/core、L1 基础包，以及右侧的工程工具、一致性测试、L0 后端适配和工程门禁](./assets/architecture.svg)
+![bizkit 整体架构：业务应用、L4 UI 适配器、L3 @bizkit/vue、L2 @bizkit/core、L1 基础包；左侧的大屏、图表与图表内核；右侧的工程工具、一致性测试、L0 后端适配和工程门禁](./assets/architecture.svg)
 
 读图要点：
 
@@ -20,7 +20,8 @@
 2. **反转发生在 L4 与 L3 之间**：适配器依赖 `@bizkit/vue` 并实现契约；`Biz*` 组件在运行时从注册表取出当前适配器的实现。页面只依赖 `@bizkit/vue`，换 UI 库只需换 `createBizKit({ adapter })` 这一行。
 3. **页面级组件不需要适配器额外实现**：`BizCrudPage`、`BizImportDialog` 只由注册表里的组件组合，任何满足契约 v4 的适配器都能渲染。
 4. **后端差异收敛在 L0**：`@bizkit/adapter-ruoyi` 只依赖 `shared` 与 `request`，通过 `createBizKit` 的宿主能力（字典、上传、权限）注入；换后端只换这一层。
-5. **右侧是三端不走样的保证**：三个适配器跑同一套一致性测试和 e2e；脚手架与代码生成的产物也在 `pnpm verify` 中实际安装、类型检查并构建。
+5. **图表与大屏在左侧，不经过 UI 适配器**：`@bizkit/screen` → `@bizkit/charts` → `@bizkit/charts-core`，ECharts 与 UI 库无关；只有图表面板的按钮和表格视图通过注册表借用当前适配器。大屏页面可以完全不安装 UI 库（[ADR-0005](./adr-0005-charts-and-screen)）。
+6. **右侧是三端不走样的保证**：三个适配器跑同一套一致性测试和 e2e；脚手架与代码生成的产物也在 `pnpm verify` 中实际安装、类型检查并构建。
 
 ## 设计原则
 
@@ -34,17 +35,19 @@
 
 ## 分层
 
-| 层   | 包                                                        | 职责                                                                             |
-| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| L1   | `@bizkit/shared`                                          | 协议与类型：`FieldSchema`、`ValueType`、`FieldRule`、分页契约                    |
-| L1   | `@bizkit/utils`                                           | 格式化、树、文件、节流防抖                                                       |
-| L1   | `@bizkit/theme`                                           | 主题 token、色阶计算、到各 UI 库的桥接                                           |
-| L1   | `@bizkit/request`                                         | axios 客户端：token、业务码、刷新、下载、生命周期钩子                            |
-| L2   | `@bizkit/core`                                            | headless 内核（纯 TS）：视图分面、校验、展示格式、载荷构建、国际化               |
-| L3   | `@bizkit/vue`                                             | `createBizKit`、`useForm`、`useTable`、字段与组件契约、注册表、页面级组件        |
-| L4   | `@bizkit/element-plus` / `@bizkit/naive` / `@bizkit/vant` | 字段控件、复合组件（PC：表格；移动端：列表与底部弹层）、反馈服务、语言与主题桥接 |
-| L0   | `@bizkit/adapter-ruoyi`                                   | 后端约定：请求、字典、上传、导入导出、权限；实现 `@bizkit/shared` 中的宿主接口   |
-| 工具 | `create-bizkit` / `@bizkit/codegen`                       | 脚手架；从 OpenAPI 生成 schema、API 与页面。只在开发时使用，不进入运行时         |
+| 层   | 包                                                        | 职责                                                                                                         |
+| ---- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| L1   | `@bizkit/shared`                                          | 协议与类型：`FieldSchema`、`ValueType`、`FieldRule`、分页契约                                                |
+| L1   | `@bizkit/utils`                                           | 格式化、树、文件、节流防抖                                                                                   |
+| L1   | `@bizkit/theme`                                           | 主题 token、色阶计算、到各 UI 库的桥接                                                                       |
+| L1   | `@bizkit/request`                                         | axios 客户端：token、业务码、刷新、下载、生命周期钩子                                                        |
+| L2   | `@bizkit/core`                                            | headless 内核（纯 TS）：视图分面、校验、展示格式、载荷构建、国际化                                           |
+| L3   | `@bizkit/vue`                                             | `createBizKit`、`useForm`、`useTable`、字段与组件契约、注册表、页面级组件                                    |
+| L4   | `@bizkit/element-plus` / `@bizkit/naive` / `@bizkit/vant` | 字段控件、复合组件（PC：表格；移动端：列表与底部弹层）、反馈服务、语言与主题桥接                             |
+| 图表 | `@bizkit/charts-core` / `@bizkit/charts`                  | 指标定义与 option 构建（纯 TS）；ECharts 组件。不经过适配器契约，见 [ADR-0005](./adr-0005-charts-and-screen) |
+| 大屏 | `@bizkit/screen`                                          | 缩放舞台、布局与面板、实时数据、大屏组件与地图；不依赖任何 UI 适配器                                         |
+| L0   | `@bizkit/adapter-ruoyi`                                   | 后端约定：请求、字典、上传、导入导出、权限；实现 `@bizkit/shared` 中的宿主接口                               |
+| 工具 | `create-bizkit` / `@bizkit/codegen`                       | 脚手架；从 OpenAPI 生成 schema、API 与页面。只在开发时使用，不进入运行时                                     |
 
 ## 关键机制
 

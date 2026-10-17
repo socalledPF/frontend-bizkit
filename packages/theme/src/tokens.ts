@@ -40,6 +40,25 @@ export const darkTokens: ThemeTokens = {
   colorBgContainer: '#111827'
 }
 
+/**
+ * Dark navy tokens for display screens (control rooms, meeting-room walls). Series colors come
+ * from the dark chart palette, validated on `colorBgContainer`.
+ */
+export const screenTokens: ThemeTokens = {
+  ...darkTokens,
+  colorPrimary: '#3d8bff',
+  colorSuccess: '#22c55e',
+  colorWarning: '#f5a524',
+  colorDanger: '#f05252',
+  colorInfo: '#7c8db5',
+  colorText: '#e6eefc',
+  colorTextSecondary: '#8ea3c4',
+  colorBorder: '#1e3a64',
+  colorBgPage: '#040b1a',
+  colorBgContainer: '#0a1730',
+  fontSize: 16
+}
+
 export function defineTheme(
   overrides: Partial<ThemeTokens> = {},
   base: ThemeTokens = lightTokens

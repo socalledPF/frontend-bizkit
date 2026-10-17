@@ -1,0 +1,56 @@
+{
+  "name": "@bizkit/charts",
+  "version": "0.0.0",
+  "description": "ECharts components for bizkit: themed charts, metric cards and chart panels on any adapter.",
+  "license": "UNLICENSED",
+  "keywords": [
+    "bizkit",
+    "vue",
+    "charts",
+    "echarts",
+    "dashboard"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && node ../../scripts/fix-dts-specifiers.mjs dist",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bizkit/charts-core": "workspace:*",
+    "@bizkit/core": "workspace:*",
+    "@bizkit/shared": "workspace:*",
+    "@bizkit/theme": "workspace:*",
+    "@bizkit/utils": "workspace:*",
+    "@bizkit/vue": "workspace:*"
+  },
+  "peerDependencies": {
+    "echarts": "^6.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "echarts": "^6.1.0",
+    "vue": "^3.5.41"
+  }
+}
