@@ -8,6 +8,10 @@
 > 对象生成整页；提供权限、导出导入、RuoYi 适配、脚手架（`create-bizkit`）与 OpenAPI 代码生成
 > （`bizkit-codegen`）；适配器契约为 v4（`apps/docs/guide/contract.md`）。
 
+![bizkit 整体架构](apps/docs/guide/assets/architecture.svg)
+
+读图说明见 [`apps/docs/guide/architecture.md`](apps/docs/guide/architecture.md#架构图)。
+
 ## 分层
 
 | 包                      | 职责                                                                                |

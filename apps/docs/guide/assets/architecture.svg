@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif">
+  <title>bizkit 整体架构</title>
+  <desc>业务应用依赖 UI 适配器（Element Plus、Naive UI、Vant）与 @bizkit/vue；适配器实现契约 v4，@bizkit/vue 的 Biz* 组件在运行时按注册表渲染适配器组件；@bizkit/vue 依赖 headless 内核 @bizkit/core，内核依赖 shared、utils、theme、request。右侧为工程工具、一致性测试、后端适配与工程门禁。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t { fill: #334155; font-size: 12.5px; }
+      .s { fill: #334155; font-size: 12px; }
+      .m { fill: #64748b; font-size: 12px; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .b { font-weight: 600; }
+      .line { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .dash { stroke-dasharray: 5 4; }
+      .pill { fill: #ffffff; font-size: 11px; font-weight: 600; }
+      .cap { fill: #64748b; font-size: 11px; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="899" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0f172a">bizkit 整体架构</text>
+  <text x="40" y="76" class="m" font-size="13">一份 schema 驱动查询、表格（列表）、表单、详情；业务逻辑写一次，在 Element Plus、Naive UI（PC）和 Vant 4（移动端）上原样运行</text>
+
+  <!-- Layer tags -->
+  <rect x="44" y="130" width="44" height="22" rx="11" fill="#64748b"/>
+  <text x="66" y="145" class="pill" text-anchor="middle">应用</text>
+  <rect x="44" y="295" width="44" height="22" rx="11" fill="#10b981"/>
+  <text x="66" y="310" class="pill" text-anchor="middle">L4</text>
+  <text x="66" y="333" class="cap" text-anchor="middle">UI 适配</text>
+  <rect x="44" y="495" width="44" height="22" rx="11" fill="#3b82f6"/>
+  <text x="66" y="510" class="pill" text-anchor="middle">L3</text>
+  <text x="66" y="533" class="cap" text-anchor="middle">Vue 绑定</text>
+  <rect x="44" y="635" width="44" height="22" rx="11" fill="#8b5cf6"/>
+  <text x="66" y="650" class="pill" text-anchor="middle">L2</text>
+  <text x="66" y="673" class="cap" text-anchor="middle">内核</text>
+  <rect x="44" y="745" width="44" height="22" rx="11" fill="#f97316"/>
+  <text x="66" y="760" class="pill" text-anchor="middle">L1</text>
+  <text x="66" y="783" class="cap" text-anchor="middle">基础</text>
+
+  <!-- Business application -->
+  <rect x="100" y="96" width="760" height="90" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="120" y="124" font-size="15" class="b" fill="#0f172a">业务应用</text>
+  <text x="196" y="124" class="m">页面只依赖 @bizkit/vue，不直接引用任何 UI 库</text>
+  <text x="120" y="150" class="t"><tspan class="code" fill="#1e40af">&lt;BizCrudPage :schema :api /&gt;</tspan><tspan dx="6">一键页面</tspan><tspan dx="14" fill="#64748b">或</tspan><tspan dx="14" class="code" fill="#1e40af">useForm / useTable + Biz*</tspan><tspan dx="6">组件自由组合</tspan></text>
+  <text x="120" y="172" class="m code">app.use(createBizKit({ adapter, dict, upload, permission, theme, locale }))</text>
+
+  <!-- App -> adapters -->
+  <line x1="300" y1="188" x2="300" y2="223" class="line" marker-end="url(#arrow)"/>
+  <text x="312" y="210" class="m">选择适配器：<tspan class="code">elementPlusAdapter() · naiveAdapter() · vantAdapter()</tspan></text>
+
+  <!-- L4 adapters -->
+  <g>
+    <rect x="100" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="114" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/element-plus</text>
+    <rect x="286" y="235" width="40" height="20" rx="10" fill="#10b981"/>
+    <text x="306" y="249" class="pill" text-anchor="middle">PC</text>
+    <line x1="100" y1="262" x2="340" y2="262" stroke="#a7f3d0"/>
+    <text x="114" y="284" class="s">字段 ×10 · Button</text>
+    <text x="114" y="304" class="s">ProForm · QueryForm · ProTable</text>
+    <text x="114" y="324" class="s">Descriptions · ModalForm</text>
+    <text x="114" y="344" class="s">反馈服务 · 主题与语言桥接</text>
+    <rect x="114" y="356" width="146" height="20" rx="4" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="122" y="370" font-size="11.5" class="code" fill="#065f46">peer: element-plus</text>
+  </g>
+  <g>
+    <rect x="360" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="374" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/naive</text>
+    <rect x="546" y="235" width="40" height="20" rx="10" fill="#10b981"/>
+    <text x="566" y="249" class="pill" text-anchor="middle">PC</text>
+    <line x1="360" y1="262" x2="600" y2="262" stroke="#a7f3d0"/>
+    <text x="374" y="284" class="s">字段 ×10 · Button</text>
+    <text x="374" y="304" class="s">ProForm · QueryForm · ProTable</text>
+    <text x="374" y="324" class="s">Descriptions · ModalForm</text>
+    <text x="374" y="344" class="s">反馈（离散 API）· 主题与语言桥接</text>
+    <rect x="374" y="356" width="118" height="20" rx="4" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="382" y="370" font-size="11.5" class="code" fill="#065f46">peer: naive-ui</text>
+  </g>
+  <g>
+    <rect x="620" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="634" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/vant</text>
+    <rect x="794" y="235" width="52" height="20" rx="10" fill="#10b981"/>
+    <text x="820" y="249" class="pill" text-anchor="middle">移动端</text>
+    <line x1="620" y1="262" x2="860" y2="262" stroke="#a7f3d0"/>
+    <text x="634" y="284" class="s">字段 ×10（弹层选择器）· Button</text>
+    <text x="634" y="304" class="s">ProForm · QueryForm · ProList</text>
+    <text x="634" y="324" class="s">Descriptions · 底部弹层表单</text>
+    <text x="634" y="344" class="s">反馈服务 · 主题与语言桥接</text>
+    <rect x="634" y="356" width="88" height="20" rx="4" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="642" y="370" font-size="11.5" class="code" fill="#065f46">peer: vant</text>
+  </g>
+
+  <!-- Adapters <-> vue -->
+  <line x1="300" y1="388" x2="300" y2="423" class="line" marker-end="url(#arrow)"/>
+  <text x="312" y="410" class="m">实现契约 v4：字段 · Button · 复合组件 · 反馈</text>
+  <line x1="660" y1="423" x2="660" y2="389" class="line dash" marker-end="url(#arrow)"/>
+  <text x="672" y="410" class="m">Biz* 运行时按注册表渲染</text>
+
+  <!-- L3 vue -->
+  <rect x="100" y="426" width="760" height="160" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="120" y="452" font-size="15" class="code b" fill="#1e40af">@bizkit/vue</text>
+  <text x="232" y="452" class="m">Vue 绑定层 · 不引用任何 UI 库</text>
+  <line x1="100" y1="464" x2="860" y2="464" stroke="#bfdbfe"/>
+  <text x="120" y="488" class="t b" fill="#1e40af">页面级组件</text>
+  <text x="214" y="488" class="t"><tspan class="code">BizCrudPage · BizImportDialog</tspan><tspan fill="#64748b">（由注册表组件组合，天然跨 UI 库）</tspan></text>
+  <text x="120" y="512" class="t b" fill="#1e40af">Biz* 组件</text>
+  <text x="214" y="512" class="t code">BizProForm · BizQueryForm · BizProTable / BizProList · BizModalForm · BizButton · …</text>
+  <text x="120" y="536" class="t b" fill="#1e40af">控制器</text>
+  <text x="214" y="536" class="t code">useForm · useTable · useList · useUpload · useDownload · usePermission</text>
+  <text x="120" y="560" class="t b" fill="#1e40af">运行时</text>
+  <text x="214" y="560" class="t"><tspan class="code">createBizKit</tspan> · 字段与组件注册表 · 字典缓存 · 反馈服务 · 适配器契约 v4</text>
+
+  <!-- vue -> core -->
+  <line x1="480" y1="588" x2="480" y2="613" class="line" marker-end="url(#arrow)"/>
+
+  <!-- L2 core -->
+  <rect x="100" y="616" width="760" height="70" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="120" y="642" font-size="15" class="code b" fill="#5b21b6">@bizkit/core</text>
+  <text x="236" y="642" class="m">headless 内核 · 纯 TypeScript，无 Vue</text>
+  <text x="120" y="668" class="t">视图分面 · 校验引擎 · 联动与异步选项 · 展示格式 · 载荷构建 · 权限判定 · 国际化（zh-CN / en-US）</text>
+
+  <!-- core -> L1 -->
+  <line x1="480" y1="688" x2="480" y2="713" class="line" marker-end="url(#arrow)"/>
+
+  <!-- L1 foundations -->
+  <g>
+    <rect x="100" y="716" width="172" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="114" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/shared</text>
+    <text x="114" y="766" class="s">协议与类型</text>
+    <text x="114" y="786" class="s"><tspan class="code">FieldSchema</tspan> · 宿主接口</text>
+  </g>
+  <g>
+    <rect x="296" y="716" width="172" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="310" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/utils</text>
+    <text x="310" y="766" class="s">格式化 · 树 · 文件</text>
+    <text x="310" y="786" class="s">时间 · 节流防抖</text>
+  </g>
+  <g>
+    <rect x="492" y="716" width="172" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="506" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/theme</text>
+    <text x="506" y="766" class="s">token → <tspan class="code">--bk-*</tspan> 变量</text>
+    <text x="506" y="786" class="s">三端主题桥接</text>
+  </g>
+  <g>
+    <rect x="688" y="716" width="172" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="702" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/request</text>
+    <text x="702" y="766" class="s">axios 请求客户端</text>
+    <text x="702" y="786" class="s">token · 业务码 · 下载</text>
+  </g>
+
+  <!-- Right column: tools -->
+  <rect x="890" y="96" width="270" height="90" rx="10" fill="#fdf2f8" stroke="#f9a8d4"/>
+  <text x="906" y="120" font-size="14" class="b" fill="#9d174d">工程工具</text>
+  <text x="906" y="146" class="s"><tspan class="code b" fill="#9d174d">create-bizkit</tspan><tspan dx="10">按 UI 库生成项目</tspan></text>
+  <text x="906" y="170" class="s"><tspan class="code b" fill="#9d174d">@bizkit/codegen</tspan><tspan dx="10">OpenAPI → 页面</tspan></text>
+  <line x1="888" y1="146" x2="863" y2="146" class="line dash" marker-end="url(#arrow)"/>
+  <text x="875" y="138" class="cap" text-anchor="middle">生成</text>
+
+  <!-- Right column: conformance -->
+  <rect x="890" y="226" width="270" height="160" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="906" y="250" font-size="14" class="b" fill="#0f172a">一致性测试</text>
+  <text x="906" y="274" class="s">三个适配器跑同一套用例：</text>
+  <text x="906" y="294" class="s code">runAdapterConformance</text>
+  <text x="906" y="312" class="s code">runProConformance</text>
+  <text x="906" y="338" class="s">e2e + axe：同一份用例覆盖</text>
+  <text x="906" y="358" class="s">三个 playground，桌面与手机视口</text>
+  <line x1="888" y1="306" x2="863" y2="306" class="line dash" marker-end="url(#arrow)"/>
+  <text x="875" y="298" class="cap" text-anchor="middle">验证</text>
+
+  <!-- Right column: backend adapter -->
+  <rect x="890" y="426" width="270" height="160" rx="10" fill="#fefce8" stroke="#fde047"/>
+  <rect x="906" y="436" width="34" height="20" rx="10" fill="#ca8a04"/>
+  <text x="923" y="450" class="pill" text-anchor="middle">L0</text>
+  <text x="948" y="451" font-size="14" class="b" fill="#854d0e">后端适配</text>
+  <text x="1010" y="451" class="m">可替换</text>
+  <text x="906" y="478" font-size="13" class="code b" fill="#854d0e">@bizkit/adapter-ruoyi</text>
+  <text x="906" y="502" class="s">请求 · 字典 · 上传 · 权限</text>
+  <text x="906" y="522" class="s">导出 · 导入 · 日期范围</text>
+  <text x="906" y="548" class="m">只依赖 shared + request，</text>
+  <text x="906" y="566" class="m">实现 shared 中的宿主接口</text>
+  <line x1="888" y1="560" x2="863" y2="560" class="line dash" marker-end="url(#arrow)"/>
+  <text x="875" y="552" class="cap" text-anchor="middle">注入</text>
+
+  <!-- Right column: gates -->
+  <rect x="890" y="616" width="270" height="190" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="906" y="640" font-size="14" class="b" fill="#0f172a">工程门禁 <tspan class="m code" font-weight="400">pnpm verify</tspan></text>
+  <text x="906" y="666" class="s code">check:boundaries</text>
+  <text x="1036" y="666" class="m">分层边界（产物）</text>
+  <text x="906" y="688" class="s code">check:consumers</text>
+  <text x="1036" y="688" class="m">隔离安装与构建</text>
+  <text x="906" y="710" class="s code">check:scaffold</text>
+  <text x="1036" y="710" class="m">生成项目可构建</text>
+  <text x="906" y="732" class="s code">check:size</text>
+  <text x="1036" y="732" class="m">体积预算</text>
+  <text x="906" y="754" class="s code">api:check</text>
+  <text x="1036" y="754" class="m">API 快照</text>
+  <text x="906" y="776" class="s code">publint · attw</text>
+  <text x="1036" y="776" class="m">发布包检查</text>
+
+  <!-- Legend -->
+  <line x1="100" y1="846" x2="138" y2="846" class="line" marker-end="url(#arrow)"/>
+  <text x="148" y="850" class="m">依赖方向：只能自上而下</text>
+  <line x1="320" y1="846" x2="358" y2="846" class="line dash" marker-end="url(#arrow)"/>
+  <text x="368" y="850" class="m">运行时渲染 / 注入、代码生成、测试验证</text>
+  <text x="100" y="876" class="m">core 与 vue 不引用任何 UI 库，适配器之间互不引用：ESLint 规则检查源码，<tspan class="code">check:boundaries</tspan> 检查构建产物</text>
+</svg>
