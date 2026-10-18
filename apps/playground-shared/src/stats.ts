@@ -79,7 +79,16 @@ export function buildStats(period: StatsPeriod): Stats {
         previous: Math.round((sum(newVisitors) + sum(returningVisitors)) * 0.95),
         trend: newVisitors.map((value, index) => value + returningVisitors[index])
       },
-      { key: 'refundRate', value: 0.062, previous: 0.048, trend: [] }
+      {
+        key: 'refundRate',
+        value: 0.062,
+        previous: 0.048,
+        // A drift upward, kept off the generator so the other figures stay as they were.
+        trend: Array.from(
+          { length: days },
+          (_, index) => 0.048 + (0.014 * index) / (days - 1) + 0.003 * Math.sin(index * 1.7)
+        )
+      }
     ],
     visitors: newVisitors.map((value, index) => ({
       day: day(days - 1 - index),

@@ -197,6 +197,14 @@ describe('BizScreenLayout and BizScreenPanel', () => {
 
     const full = mount(BizScreenLayout, { slots: { footer: () => 'F' } })
     expect(full.attributes('style')).toContain('"left center right" "footer footer footer"')
+
+    const strip = mount(BizScreenLayout, {
+      props: { top: '128px' },
+      slots: { header: () => 'Title', top: () => 'KPI' }
+    })
+    expect(strip.attributes('style')).toContain('grid-template-rows: 96px 128px minmax(0, 1fr)')
+    expect(strip.attributes('style')).toContain('"header header header" "top top top"')
+    expect(strip.get('[style*="grid-area: top"]').text()).toBe('KPI')
   })
 
   it('cuts the corners of a notch frame from the measured size', async () => {
@@ -282,6 +290,7 @@ describe('BizCountUp', () => {
     vi.advanceTimersByTime(700)
     await nextTick()
     expect(shown()).toBe('1,000单')
+    expect(wrapper.get('.bk-count-up__unit').text()).toBe('单')
 
     await wrapper.setProps({ value: 1200, tiles: true })
     vi.advanceTimersByTime(1300)
@@ -351,6 +360,17 @@ describe('BizScrollBoard', () => {
     await wrapper.setProps({ rows: rows.slice(0, 2) })
     expect(indexes(wrapper)).toEqual([0, 1])
     wrapper.unmount()
+  })
+
+  it('lets a slot render the cells of a column', () => {
+    const wrapper = mount(BizScrollBoard, {
+      props: { columns, rows: rows.slice(0, 2) },
+      slots: {
+        'cell-orders': ({ row, text }: { row: Record<string, unknown>; text: string }) =>
+          h('mark', `${String(row.id)}:${text}`)
+      }
+    })
+    expect(wrapper.findAll('mark').map((mark) => mark.text())).toEqual(['n0:0单', 'n1:1,000单'])
   })
 
   it('steps without sliding under reduced motion and wraps around', async () => {
@@ -514,6 +534,52 @@ describe('BizGeoMap', () => {
     expect((wrapper.vm as unknown as { map: string }).map).toBe('全国')
     expect(wrapper.find('.bk-screen-button').exists()).toBe(false)
     expect(loader.mock.calls.filter(([name]) => name === '全国')).toHaveLength(1)
+  })
+
+  it('labels the regions and pulses points over them, which do not drill', async () => {
+    const loader = vi.fn(async (name: string) => feature(name))
+    const Host = defineComponent({
+      data: () => ({ map: '全国' }),
+      render() {
+        return h(BizGeoMap, {
+          map: this.map,
+          'onUpdate:map': (value: string) => (this.map = value),
+          data: [{ name: '华东', value: 120 }],
+          metric: metrics.orders,
+          loader,
+          drillDown: true,
+          labels: true,
+          points: [{ name: '旗舰店', coord: [120.1, 30.2] }]
+        })
+      }
+    })
+    const wrapper = mount(Host)
+    await flush()
+
+    const option = last().setOption.mock.calls.at(-1)![0]
+    expect(option.geo).toMatchObject({ map: '全国', silent: true })
+    expect(option.visualMap).toMatchObject({ orient: 'horizontal', seriesIndex: 0 })
+    expect(option.series[0].label.formatter({ name: '华{东}', value: 120 })).toBe(
+      '{name|华东}\n{value|120单}'
+    )
+    expect(option.series[1]).toMatchObject({
+      type: 'effectScatter',
+      coordinateSystem: 'geo',
+      data: [{ name: '旗舰店', value: [120.1, 30.2] }]
+    })
+
+    last().emit('click', { name: '旗舰店', seriesType: 'effectScatter' })
+    await flush()
+    expect((wrapper.vm as unknown as { map: string }).map).toBe('全国')
+    expect(loader).not.toHaveBeenCalledWith('旗舰店')
+
+    // Under reduced motion the points hold still.
+    reduceMotion(true)
+    mount(BizGeoMap, {
+      props: { map: '全国', data: [], loader, points: [{ name: '旗舰店', coord: [0, 0] }] }
+    })
+    await flush()
+    expect(last().setOption.mock.calls.at(-1)![0].series[1].type).toBe('scatter')
   })
 
   it('reports a map that cannot be loaded, and uses the shared loader by default', async () => {

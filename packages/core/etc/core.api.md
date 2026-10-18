@@ -186,6 +186,7 @@ export const zhCN: {
     readonly 'common.search': "查询";
     readonly 'common.expand': "展开";
     readonly 'common.collapse': "收起";
+    readonly 'query.more': "更多条件";
     readonly 'common.create': "新增";
     readonly 'common.edit': "编辑";
     readonly 'common.view': "查看";
@@ -249,6 +250,7 @@ export const zhCN: {
     readonly 'chart.down': "下降";
     readonly 'chart.flat': "持平";
     readonly 'chart.completion': "完成率";
+    readonly 'chart.target': "目标 {value}";
     readonly 'screen.live': "实时";
     readonly 'screen.connecting': "连接中";
     readonly 'screen.reconnecting': "重连中";

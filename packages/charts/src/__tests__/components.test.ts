@@ -258,15 +258,20 @@ describe('BizMetricCard', () => {
 
     expect(wrapper.get('h3').text()).toBe('Revenue')
     expect(wrapper.get('.bk-metric__value').text()).toBe('$1,250.00')
-    const delta = wrapper.get('.bk-metric__delta')
-    expect(delta.classes()).toContain('is-success')
-    expect(delta.text()).toBe('▲up +25.0% vs last week')
+    expect(wrapper.find('.bk-metric__unit').exists()).toBe(false)
+    const change = wrapper.get('.bk-metric__change')
+    expect(change.classes()).toContain('is-success')
+    expect(change.text()).toBe('up +25.0%')
+    expect(wrapper.get('.bk-metric__delta .bk-metric__period').text()).toBe('vs last week')
     const progress = wrapper.get('[role="progressbar"]')
     expect(progress.attributes()).toMatchObject({
       'aria-label': 'Revenue Completion',
       'aria-valuenow': '50'
     })
-    expect(wrapper.text()).toContain('Completion 50%')
+    expect(wrapper.findAll('.bk-metric__goal span').map((span) => span.text())).toEqual([
+      'Target $2,500.00',
+      '50%'
+    ])
     expect(last().setOption).toHaveBeenCalled()
   })
 
@@ -278,7 +283,11 @@ describe('BizMetricCard', () => {
 
     expect(wrapper.get('h3').text()).toBe('Refunds')
     expect(wrapper.get('.bk-metric__status').text()).toBe('High')
-    expect(wrapper.get('.bk-metric__delta').classes()).toContain('is-danger')
+    expect(wrapper.get('.bk-metric__status').classes()).toContain('is-danger')
+    // The unit is split off the figure so it can be set smaller.
+    expect(wrapper.get('.bk-metric__value').text()).toBe('8.0%')
+    expect(wrapper.get('.bk-metric__unit').text()).toBe('%')
+    expect(wrapper.get('.bk-metric__change').classes()).toContain('is-danger')
     expect(wrapper.find('[role="progressbar"]').exists()).toBe(false)
     expect(charts).toHaveLength(0)
   })
@@ -346,8 +355,11 @@ describe('BizChartPanel', () => {
       global: { plugins: [kit({}, platform)] }
     })
   }
+  // Text buttons are named by their text, icon buttons by aria-label.
   const button = (wrapper: ReturnType<typeof mountPanel>, name: string) =>
-    wrapper.findAll('button').find((item) => item.text() === name)
+    wrapper
+      .findAll('button')
+      .find((item) => (item.text() || item.attributes('aria-label')) === name)
 
   it('switches to the table twin built by the adapter and back', async () => {
     const wrapper = mountPanel()
@@ -355,8 +367,10 @@ describe('BizChartPanel', () => {
       wrapper.get('h3').attributes('id')
     )
 
+    expect(button(wrapper, 'Chart')!.attributes('aria-pressed')).toBe('true')
     await button(wrapper, 'Table')!.trigger('click')
     await flush()
+    expect(button(wrapper, 'Table')!.attributes('aria-pressed')).toBe('true')
     expect(wrapper.findAll('th').map((th) => th.text())).toEqual(['Day', 'Revenue'])
     expect(wrapper.findAll('td').map((td) => td.text())).toEqual(['Mon', '1200', 'Tue', '1500'])
     expect(button(wrapper, 'Download image')).toBeUndefined()

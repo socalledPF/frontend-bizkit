@@ -6,7 +6,9 @@
   word-break: break-word;
 }
 
+/* Border-box: the date range editor is content-box and would overflow by its padding. */
 .bk-field-block.bk-field-block {
+  box-sizing: border-box;
   width: 100%;
 }
 
@@ -40,6 +42,28 @@
 
 .bk-query-actions .el-button + .el-button {
   margin-left: 0;
+}
+
+.bk-query-toggle__icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.bk-query-toggle[aria-expanded='true'] .bk-query-toggle__icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-query-toggle__icon {
+    transition: none;
+  }
 }
 
 .bk-pro-table__toolbar {

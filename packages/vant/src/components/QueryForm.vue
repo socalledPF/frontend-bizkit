@@ -9,10 +9,14 @@ const emit = defineEmits(queryFormEmits)
 const { t } = useBizKit()
 const root = ref<HTMLElement>()
 // Fields stack in one column, but collapsing follows the same responsive rules as on PC.
-const { visible, collapsible, expanded, toggle } = useQueryLayout(root, () => props.form.fields, {
-  columns: () => props.columns,
-  collapsedRows: () => props.collapsedRows
-})
+const { visible, collapsible, expanded, hiddenCount, toggle } = useQueryLayout(
+  root,
+  () => props.form.fields,
+  {
+    columns: () => props.columns,
+    collapsedRows: () => props.collapsedRows
+  }
+)
 
 function search() {
   emit('search', props.form.getPayload({ omitEmpty: true }))
@@ -38,9 +42,20 @@ function reset() {
         </template>
       </FormItems>
       <div class="bk-mobile-actions">
-        <Button v-if="collapsible" size="small" native-type="button" @click="toggle">
-          {{ t(expanded ? 'common.collapse' : 'common.expand') }}
-        </Button>
+        <!-- A phone shows one field at a time, so the toggle says how many more there are. -->
+        <button
+          v-if="collapsible"
+          type="button"
+          class="bk-query-toggle"
+          :aria-expanded="expanded"
+          @click="toggle"
+        >
+          {{ expanded ? t('common.collapse') : t('query.more') }}
+          <span v-if="hiddenCount" class="bk-query-toggle__count">{{ hiddenCount }}</span>
+          <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
         <Button size="small" native-type="button" @click="reset">{{ t('common.reset') }}</Button>
         <Button
           type="primary"

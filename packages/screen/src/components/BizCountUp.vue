@@ -46,6 +46,11 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 const format = (value: unknown) => formatMetric(props.metric, value, { locale: t.locale })
 const text = computed(() => format(shown.value))
 const characters = computed(() => [...text.value].map((char) => ({ char, digit: /\d/.test(char) })))
+// "¥422.6万" → "¥422.6" + "万", so the unit can be set smaller than the figure.
+const parts = computed(() => {
+  const match = /^(.*\d)(\D*)$/.exec(text.value)
+  return match ? { figure: match[1], unit: match[2] } : { figure: text.value, unit: '' }
+})
 </script>
 
 <template>
@@ -59,7 +64,10 @@ const characters = computed(() => [...text.value].map((char) => ({ char, digit: 
           >{{ item.char }}</span
         >
       </template>
-      <template v-else>{{ text }}</template>
+      <template v-else
+        >{{ parts.figure
+        }}<span v-if="parts.unit" class="bk-count-up__unit">{{ parts.unit }}</span></template
+      >
     </span>
     <span class="bk-visually-hidden">{{ format(value) }}</span>
   </span>

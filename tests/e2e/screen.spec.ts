@@ -34,7 +34,7 @@ for (const [width, height] of resolutions) {
       expect(overflow).toEqual([0, 0])
 
       // Canvases are drawn at the scaled size, so a 4K wall gets 4K pixels.
-      const trend = page.getByRole('region', { name: '今日订单趋势' }).locator('canvas')
+      const trend = page.getByRole('region', { name: '近 24 小时订单' }).locator('canvas')
       await expect(trend).toBeVisible()
       const ratio = await trend.evaluate(
         (canvas: HTMLCanvasElement) => canvas.width / canvas.getBoundingClientRect().width
@@ -53,9 +53,12 @@ test.describe('screen content', () => {
     const kpi = page.getByRole('region', { name: '核心指标' })
     await expect(kpi.locator('.bk-count-up__tile').first()).toBeVisible()
     await expect(kpi.locator('.bk-visually-hidden').first()).toHaveText(/^[\d,]+单$/)
-    for (const name of ['今日订单趋势', '区域销售分布', '系统负载', '区域排行']) {
+    for (const name of ['近 24 小时订单', '区域销售分布', '系统负载']) {
       await expect(page.getByRole('region', { name }).locator('canvas').first()).toBeVisible()
     }
+    await expect(
+      page.getByRole('list', { name: '区域销售额排行' }).getByRole('listitem')
+    ).toHaveCount(6)
     await expect(page.getByText('地图数据加载失败')).toHaveCount(0)
 
     await testInfo.attach('screen-1920x1080', {
@@ -77,7 +80,7 @@ test.describe('screen content', () => {
   test('scrolls the order board and switches the ranking carousel', async ({ page }) => {
     await page.goto(url)
     const board = page.getByRole('table', { name: '实时订单' })
-    await expect(board.locator('[data-index]')).toHaveCount(5)
+    await expect(board.locator('[data-index]')).toHaveCount(8)
     await expect
       .poll(() => board.locator('[data-index]').first().getAttribute('data-index'), {
         timeout: 8000

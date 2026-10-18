@@ -95,7 +95,7 @@ for (const { adapter, url } of playgrounds) {
     test('switches every field to read-only display text', async ({ page }) => {
       await page.getByRole('textbox', { name: '姓名' }).fill('Ada')
       await page.getByTestId('field-gender').getByText('男').click()
-      await page.getByRole('checkbox', { name: '只读模式' }).check()
+      await page.getByRole('switch', { name: '只读模式' }).check()
 
       await expect(page.getByRole('textbox')).toHaveCount(0)
       await expect(page.getByTestId('field-name')).toContainText('Ada')
@@ -220,6 +220,8 @@ for (const { adapter, url, pageButton } of crudPlaygrounds) {
     })
 
     test('creates a user after fixing validation errors', async ({ page }) => {
+      // Three submits and an axe scan of the open dialog take ~25s on a cold Naive dev server.
+      test.slow()
       await page.getByRole('button', { name: '新增用户' }).click()
       const dialog = page.getByRole('dialog', { name: '新增用户' })
       await dialog.getByRole('button', { name: '提交' }).click()
@@ -294,6 +296,19 @@ test.describe('vant user list page', () => {
     }
     await page.mouse.wheel(0, 20_000)
     await expect(page.getByText('没有更多了')).toBeVisible()
+  })
+
+  test('folds the other conditions behind a toggle that counts them', async ({ page }) => {
+    // The count depends on how many fields fit before the toggle at this width.
+    const toggle = page.getByRole('button', { name: /更多条件/ })
+    await expect(toggle).toHaveText(/更多条件\s*\d+/)
+    await expect(page.getByRole('textbox', { name: '邮箱' })).toHaveCount(0)
+    await toggle.click()
+    await expect(page.getByRole('textbox', { name: '邮箱' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '收起' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
   })
 
   test('searches by name', async ({ page }) => {

@@ -207,9 +207,12 @@ describe('useQueryLayout', () => {
     expect(result.columns.value).toBe(3)
     expect(result.collapsible.value).toBe(true)
     expect(result.visible.value).toHaveLength(2)
+    expect(result.hiddenCount.value).toBe(3)
     result.toggle()
     expect(result.visible.value).toHaveLength(5)
+    expect(result.hiddenCount.value).toBe(0)
     expect(layout(2).result.collapsible.value).toBe(false)
+    expect(layout(2).result.hiddenCount.value).toBe(0)
     expect(layout(3, 3, [2, 1, 1]).result.visible.value).toHaveLength(1)
     // A single column still shows the first field, with the actions on the next row.
     expect(layout(3, 1).result.visible.value).toHaveLength(1)

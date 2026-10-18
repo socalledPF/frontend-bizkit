@@ -7,6 +7,8 @@ const props = withDefaults(
     columns?: string
     /** Height of the header row. */
     header?: string
+    /** Height of the row under the header that spans all columns, e.g. a KPI strip. */
+    top?: string
     /** Height of the footer row, when the footer slot is used. */
     footer?: string
     /** Space between areas, in pixels. */
@@ -14,14 +16,20 @@ const props = withDefaults(
     /** Space around the layout, in pixels. */
     padding?: number
   }>(),
-  { columns: '1fr 2fr 1fr', header: '96px', footer: '240px', gap: 16, padding: 24 }
+  { columns: '1fr 2fr 1fr', header: '96px', top: '120px', footer: '240px', gap: 16, padding: 24 }
 )
 
 const slots = useSlots()
 const style = computed(() => {
-  const rows = [slots.header && props.header, 'minmax(0, 1fr)', slots.footer && props.footer]
+  const rows = [
+    slots.header && props.header,
+    slots.top && props.top,
+    'minmax(0, 1fr)',
+    slots.footer && props.footer
+  ]
   const areas = [
     slots.header && '"header header header"',
+    slots.top && '"top top top"',
     '"left center right"',
     slots.footer && '"footer footer footer"'
   ]
@@ -40,6 +48,9 @@ const style = computed(() => {
     <header v-if="$slots.header" class="bk-screen-layout__area" style="grid-area: header">
       <slot name="header" />
     </header>
+    <div v-if="$slots.top" class="bk-screen-layout__area" style="grid-area: top">
+      <slot name="top" />
+    </div>
     <div class="bk-screen-layout__area" style="grid-area: left">
       <slot name="left" />
     </div>

@@ -10,7 +10,6 @@ import {
 } from 'vue'
 import type { ChartTable } from '@bizkit/charts-core'
 import { formatDate } from '@bizkit/utils'
-import { BizButton } from '@bizkit/vue'
 import { useChartEnv } from '../context'
 import { CHART_PANEL_KEY, type ChartHandle } from '../panel'
 import ChartTableView from './ChartTableView.vue'
@@ -90,39 +89,76 @@ onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFulls
       </div>
       <div class="bk-chart-panel__tools">
         <span v-if="updated" class="bk-chart-panel__updated">{{ updated }}</span>
-        <BizButton
-          v-if="table"
-          variant="text"
-          size="small"
-          @click="view = view === 'chart' ? 'table' : 'chart'"
-        >
-          {{ view === 'chart' ? t('chart.tableView') : t('chart.chartView') }}
-        </BizButton>
-        <BizButton
+        <div v-if="table" class="bk-chart-panel__views">
+          <button
+            type="button"
+            class="bk-chart-panel__view"
+            :aria-pressed="view === 'chart'"
+            @click="view = 'chart'"
+          >
+            {{ t('chart.chartView') }}
+          </button>
+          <button
+            type="button"
+            class="bk-chart-panel__view"
+            :aria-pressed="view === 'table'"
+            @click="view = 'table'"
+          >
+            {{ t('chart.tableView') }}
+          </button>
+        </div>
+        <button
           v-if="refreshable"
-          variant="text"
-          size="small"
-          :loading="loading"
+          type="button"
+          class="bk-chart-panel__tool"
+          :class="{ 'is-loading': loading }"
+          :aria-label="t('chart.refresh')"
+          :title="t('chart.refresh')"
+          :disabled="loading"
           @click="emit('refresh')"
         >
-          {{ t('chart.refresh') }}
-        </BizButton>
-        <BizButton
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 15.7-6L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.7 6L3 16" />
+            <path d="M8 16H3v5" />
+          </svg>
+        </button>
+        <button
           v-if="downloadable && view === 'chart'"
-          variant="text"
-          size="small"
+          type="button"
+          class="bk-chart-panel__tool"
+          :aria-label="t('chart.download')"
+          :title="t('chart.download')"
           @click="download"
         >
-          {{ t('chart.download') }}
-        </BizButton>
-        <BizButton
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>
+        </button>
+        <button
           v-if="fullscreen && canFullscreen"
-          variant="text"
-          size="small"
+          type="button"
+          class="bk-chart-panel__tool"
+          :aria-label="expanded ? t('chart.exitFullscreen') : t('chart.fullscreen')"
+          :title="expanded ? t('chart.exitFullscreen') : t('chart.fullscreen')"
           @click="toggleFullscreen"
         >
-          {{ expanded ? t('chart.exitFullscreen') : t('chart.fullscreen') }}
-        </BizButton>
+          <svg v-if="expanded" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+            <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          </svg>
+        </button>
       </div>
     </header>
     <div class="bk-chart-panel__body">

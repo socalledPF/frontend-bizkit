@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue'
-import { MapChart } from 'echarts/charts'
-import { VisualMapComponent } from 'echarts/components'
+import { EffectScatterChart, MapChart, ScatterChart } from 'echarts/charts'
+import { GeoComponent, VisualMapComponent } from 'echarts/components'
 import { BizChart, registerCharts, useChartEnv } from '@bizkit/charts'
 import { formatMetric, type MetricInput, type RankItem } from '@bizkit/charts-core'
-import { mix } from '@bizkit/theme'
+import { chartColors, isDarkTheme, mix } from '@bizkit/theme'
 import { loadMap, type GeoJsonLoader } from '../maps'
+import { reducedMotion } from '../motion'
+import type { MapPoint } from '../types'
 
 const props = withDefaults(
   defineProps<{
@@ -17,15 +19,27 @@ const props = withDefaults(
     height?: number | string
     /** Clicking a region opens its own map when the loader has one. */
     drillDown?: boolean
+    /** Writes each region's name and value on the map. */
+    labels?: boolean
+    /** Spots drawn over the regions, e.g. stores with new orders; they pulse unless motion is reduced. */
+    points?: readonly MapPoint[]
     ariaLabel?: string
   }>(),
-  { metric: undefined, loader: undefined, height: '100%', drillDown: false, ariaLabel: undefined }
+  {
+    metric: undefined,
+    loader: undefined,
+    height: '100%',
+    drillDown: false,
+    labels: false,
+    points: () => [],
+    ariaLabel: undefined
+  }
 )
 const emit = defineEmits<{ drill: [name: string] }>()
 /** The map shown; drilling down and back update it, so bind it to load each level's data. */
 const map = defineModel<string>('map', { required: true })
 
-registerCharts(MapChart, VisualMapComponent)
+registerCharts(MapChart, EffectScatterChart, ScatterChart, GeoComponent, VisualMapComponent)
 
 const { t, tokens } = useChartEnv()
 const trail = shallowRef([map.value])
@@ -55,6 +69,9 @@ const escape = (value: unknown) =>
   String(value ?? '').replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`)
 const format = (value: unknown) => formatMetric(props.metric, value, { locale: t.locale })
 
+// Rich-text labels treat braces and bars as markup.
+const plain = (value: string) => value.replace(/[{}|]/g, '')
+
 // Magnitude uses one hue from the surface up to the primary color, with its scale shown.
 const option = computed(() => {
   if (!ready.value) return {}
@@ -62,6 +79,10 @@ const option = computed(() => {
     tokens.value
   const values = props.data.map((item) => item.value).filter(Number.isFinite)
   const max = Math.max(1, ...values)
+  // Points take a categorical hue that stands apart from the blue regions; status colors stay
+  // reserved for status.
+  const pointColor = chartColors[isDarkTheme(tokens.value) ? 'dark' : 'light'][3]
+  const pulse = !reducedMotion()
   return {
     aria: { enabled: true, decal: { show: false } },
     tooltip: {
@@ -71,37 +92,84 @@ const option = computed(() => {
     },
     visualMap: {
       type: 'continuous',
+      seriesIndex: 0,
       min: 0,
       max,
+      orient: 'horizontal',
       left: 16,
       bottom: 16,
-      itemHeight: 120,
+      itemWidth: 10,
+      itemHeight: 160,
       calculable: false,
       text: [format(max), format(0)],
       inRange: { color: [mix(colorPrimary, colorBgContainer, 0.82), colorPrimary] },
       textStyle: { color: colorTextSecondary }
     },
+    // An invisible copy of the map gives the points their coordinates; both use the default
+    // layout, so they line up with the regions.
+    geo: props.points.length
+      ? {
+          map: ready.value,
+          roam: false,
+          silent: true,
+          label: { show: false },
+          itemStyle: { areaColor: 'transparent', borderWidth: 0 },
+          emphasis: { disabled: true },
+          tooltip: { show: false }
+        }
+      : undefined,
     series: [
       {
         type: 'map',
         map: ready.value,
         roam: false,
         data: props.data.map(({ name, value }) => ({ name, value })),
-        label: { show: false },
+        label: props.labels
+          ? {
+              show: true,
+              formatter: ({ name, value }: { name: string; value: unknown }) =>
+                `{name|${plain(name)}}\n{value|${plain(format(value))}}`,
+              textBorderColor: colorBgContainer,
+              textBorderWidth: 2,
+              rich: {
+                name: { color: colorText, fontSize: 15, fontWeight: 600, lineHeight: 20 },
+                value: { color: colorText, fontSize: 12, lineHeight: 16 }
+              }
+            }
+          : { show: false },
         selectedMode: false,
-        itemStyle: { areaColor: mix(colorBorder, colorBgContainer, 0.5), borderColor: colorBorder },
+        itemStyle: {
+          areaColor: mix(colorBorder, colorBgContainer, 0.5),
+          borderColor: colorBgContainer,
+          borderWidth: 1.5
+        },
         emphasis: {
           label: { show: true, color: colorText },
-          itemStyle: { areaColor: colorPrimary }
+          itemStyle: {
+            areaColor: mix(colorPrimary, colorText, 0.25),
+            borderColor: colorText,
+            borderWidth: 1.5
+          }
         }
+      },
+      props.points.length && {
+        type: pulse ? 'effectScatter' : 'scatter',
+        coordinateSystem: 'geo',
+        data: props.points.map(({ name, coord }) => ({ name, value: [...coord] })),
+        symbolSize: 8,
+        rippleEffect: { scale: 3.5, brushType: 'stroke', period: 3 },
+        itemStyle: { color: pointColor },
+        tooltip: { formatter: ({ name }: { name: string }) => escape(name) },
+        z: 3
       }
-    ]
+    ].filter(Boolean)
   }
 })
 
 async function drill(params: unknown) {
-  const name = (params as { name?: string }).name
-  if (!props.drillDown || !name || loading.value) return
+  const { name, seriesType } = params as { name?: string; seriesType?: string }
+  // Only regions drill down; a click on a point is not a map name.
+  if (!props.drillDown || !name || loading.value || (seriesType && seriesType !== 'map')) return
   try {
     if (!(await loadMap(name, props.loader))) return
   } catch {

@@ -30,21 +30,38 @@
   color: var(--bk-color-danger, #dc2626);
 }
 
+/* Cards sit on hairlines lighter than control borders. */
+.bk-metric,
+.bk-chart-panel {
+  --bk-card-border: color-mix(
+    in srgb,
+    var(--bk-color-border, #d1d5db) 65%,
+    var(--bk-color-bg-container, #ffffff)
+  );
+}
+
 .bk-metric {
   display: flex;
   flex-direction: column;
   gap: 6px;
   box-sizing: border-box;
   min-width: 0;
-  padding: 16px;
+  padding: 16px 18px 14px;
   color: var(--bk-color-text, #1f2937);
   background: var(--bk-color-bg-container, #ffffff);
-  border: 1px solid var(--bk-color-border, #d1d5db);
-  border-radius: var(--bk-border-radius, 6px);
+  border: 1px solid var(--bk-card-border);
+  border-radius: 8px;
 }
 
 .bk-metric--busy .bk-metric__value {
   opacity: 0.45;
+}
+
+.bk-metric__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .bk-metric__label {
@@ -55,32 +72,81 @@
 }
 
 .bk-metric__value {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
   margin: 0;
   font-size: 28px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.bk-metric__unit {
+  margin-left: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Status and change colors are mixed toward the text color, which keeps small text legible on
+   light and dark surfaces alike; the tint behind them is the tone itself. */
+.bk-metric__status,
+.bk-metric__change {
+  --bk-tone: var(--bk-color-text-secondary, #6b7280);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  color: color-mix(in srgb, var(--bk-tone) 78%, var(--bk-color-text, #1f2937));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--bk-tone) 11%, transparent);
+  border-radius: 4px;
 }
 
 .bk-metric__status {
-  padding: 0 6px;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 20px;
-  border: 1px solid currentColor;
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--bk-tone) 30%, transparent);
+}
+
+.bk-metric__status svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bk-metric__change svg {
+  width: 9px;
+  height: 9px;
+  fill: currentColor;
+}
+
+.bk-metric__status.is-success,
+.bk-metric__change.is-success {
+  --bk-tone: var(--bk-color-success, #16a34a);
+}
+
+.bk-metric__status.is-warning,
+.bk-metric__change.is-warning {
+  --bk-tone: var(--bk-color-warning, #d97706);
+}
+
+.bk-metric__status.is-danger,
+.bk-metric__change.is-danger {
+  --bk-tone: var(--bk-color-danger, #dc2626);
 }
 
 .bk-metric__delta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
-  color: var(--bk-color-text-secondary, #6b7280);
-  font-size: 13px;
 }
 
 .bk-metric__period {
@@ -110,6 +176,20 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-top: 6px;
+}
+
+.bk-metric__goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-metric__goal > :last-child {
+  color: var(--bk-color-text, #1f2937);
 }
 
 /* The track is a lighter step of the fill's own hue. */
@@ -127,14 +207,18 @@
   border-radius: 3px;
 }
 
+.bk-metric__trend {
+  margin-top: 4px;
+}
+
 .bk-chart-panel {
   box-sizing: border-box;
   min-width: 0;
-  padding: 16px;
+  padding: 14px 16px 16px 20px;
   color: var(--bk-color-text, #1f2937);
   background: var(--bk-color-bg-container, #ffffff);
-  border: 1px solid var(--bk-color-border, #d1d5db);
-  border-radius: var(--bk-border-radius, 6px);
+  border: 1px solid var(--bk-card-border);
+  border-radius: 8px;
 }
 
 .bk-chart-panel:fullscreen {
@@ -157,10 +241,11 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  line-height: 28px;
 }
 
 .bk-chart-panel__description {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--bk-color-text-secondary, #6b7280);
   font-size: 13px;
 }
@@ -169,12 +254,106 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 4px 8px;
 }
 
 .bk-chart-panel__updated {
   color: var(--bk-color-text-secondary, #6b7280);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-chart-panel__views {
+  display: inline-flex;
+  padding: 2px;
+  background: color-mix(in srgb, var(--bk-color-text, #1f2937) 6%, transparent);
+  border-radius: 6px;
+}
+
+.bk-chart-panel__view {
+  padding: 2px 10px;
+  color: var(--bk-color-text-secondary, #6b7280);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.bk-chart-panel__view[aria-pressed='true'] {
+  color: var(--bk-color-text, #1f2937);
+  font-weight: 500;
+  background: var(--bk-color-bg-container, #ffffff);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+}
+
+.bk-chart-panel__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--bk-color-text-secondary, #6b7280);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bk-chart-panel__tool:hover:not(:disabled) {
+  color: var(--bk-color-text, #1f2937);
+  background: color-mix(in srgb, var(--bk-color-text, #1f2937) 6%, transparent);
+}
+
+.bk-chart-panel__tool:disabled {
+  cursor: default;
+}
+
+.bk-chart-panel__tool svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bk-chart-panel__tool.is-loading svg {
+  animation: bk-chart-spin 1s linear infinite;
+}
+
+.bk-chart-panel__view:focus-visible,
+.bk-chart-panel__tool:focus-visible {
+  outline: 2px solid var(--bk-color-primary, #2563eb);
+  outline-offset: 1px;
+}
+
+/* Fingers need bigger targets than the pointer the toolbar was drawn for. */
+@media (pointer: coarse) {
+  .bk-chart-panel__tool {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bk-chart-panel__view {
+    padding: 6px 12px;
+  }
+}
+
+@keyframes bk-chart-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-chart-panel__tool.is-loading svg {
+    animation: none;
+  }
 }
 
 .bk-chart-panel:fullscreen .bk-chart-panel__body,

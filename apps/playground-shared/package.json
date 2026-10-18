@@ -15,6 +15,7 @@
     "@bizkit/charts-core": "workspace:*",
     "@bizkit/core": "workspace:*",
     "@bizkit/shared": "workspace:*",
+    "@bizkit/theme": "workspace:*",
     "@bizkit/vue": "workspace:*"
   },
   "peerDependencies": {

@@ -318,7 +318,20 @@
 
 .bk-count-up {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
+}
+
+/* The unit reads as a label of the figure, not part of it. */
+.bk-count-up__unit {
+  margin-left: 0.12em;
+  color: color-mix(
+    in srgb,
+    var(--bk-color-text, #e6eefc) 75%,
+    var(--bk-color-text-secondary, #8ea3c4)
+  );
+  font-size: 0.45em;
+  font-weight: 500;
 }
 
 .bk-count-up__tile {
@@ -326,9 +339,11 @@
   min-width: 0.72em;
   margin: 0 0.04em;
   padding: 0.08em 0.1em;
-  font-variant-numeric: tabular-nums;
   text-align: center;
-  background: color-mix(in srgb, var(--bk-color-primary, #3d8bff) 18%, transparent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--bk-color-primary, #3d8bff) 20%, var(--bk-color-bg-container, #0a1730)),
+    color-mix(in srgb, var(--bk-color-primary, #3d8bff) 6%, var(--bk-color-bg-container, #0a1730))
+  );
   border: 1px solid color-mix(in srgb, var(--bk-color-primary, #3d8bff) 45%, transparent);
   border-radius: 4px;
 }

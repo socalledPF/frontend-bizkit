@@ -155,6 +155,12 @@ export function layoutStage(viewport: Size, design: Size, mode: ScaleMode): Stag
 // @public
 export function loadMap(name: string, loader?: GeoJsonLoader | undefined): Promise<boolean>;
 
+// @public
+export interface MapPoint {
+    coord: readonly [number, number];
+    name: string;
+}
+
 // @public (undocumented)
 export interface PollSource<T> {
     interval: number;

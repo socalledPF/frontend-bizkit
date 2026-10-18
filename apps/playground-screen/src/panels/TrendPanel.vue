@@ -10,14 +10,28 @@ const series: TrendSeries[] = [{ key: 'placed', area: true }, { key: 'paid' }]
 </script>
 
 <template>
-  <BizScreenPanel title="今日订单趋势" variant="bar">
+  <BizScreenPanel title="近 24 小时订单" variant="bar" class="trend" :grow="0">
+    <template #extra>
+      <span class="trend-unit">单位：单</span>
+    </template>
     <BizTrendChart
       :data="trend.data ?? []"
       dimension="hour"
       :series="series"
       :metrics="screenMetrics"
       :loading="!trend.data"
-      aria-label="今日每小时下单与支付订单"
+      aria-label="近 24 小时每小时下单与支付订单"
     />
   </BizScreenPanel>
 </template>
+
+<style scoped>
+.trend {
+  flex: 0 0 340px;
+}
+
+.trend-unit {
+  color: var(--bk-color-text-secondary);
+  font-size: 14px;
+}
+</style>

@@ -72,6 +72,9 @@ const button = (name: string, root: Element = document.body) => {
 }
 const hasButton = (name: string) =>
   [...document.body.querySelectorAll('button')].some((el) => el.textContent?.trim() === name)
+// Adapters word the query toggle differently (Vant counts the folded fields), so find it by state.
+const queryToggle = () =>
+  document.body.querySelector<HTMLButtonElement>('.bk-query-form button[aria-expanded]')
 const countButtons = (name: string) =>
   [...document.body.querySelectorAll('button')].filter((el) => el.textContent?.trim() === name)
     .length
@@ -310,16 +313,17 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
 
         expect(input(wrapper, 'Name').exists()).toBe(true)
         expect(input(wrapper, 'Age').exists()).toBe(false)
-        await button('Expand').trigger('click')
+        expect(queryToggle()?.getAttribute('aria-expanded')).toBe('false')
+        await new DOMWrapper(queryToggle()!).trigger('click')
         expect(input(wrapper, 'Age').exists()).toBe(true)
+        expect(queryToggle()?.getAttribute('aria-expanded')).toBe('true')
         expect(hasButton('Collapse')).toBe(true)
-        expect(hasButton('Expand')).toBe(false)
       })
 
       it('shows no toggle when every field fits', () => {
         mountQuery({ columns: 8 })
 
-        expect(hasButton('Expand')).toBe(false)
+        expect(queryToggle()).toBeNull()
       })
     })
 

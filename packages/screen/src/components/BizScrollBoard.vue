@@ -133,7 +133,11 @@ onBeforeUnmount(() => {
             :key="column.key"
             role="cell"
             :style="{ textAlign: alignOf(column) }"
-            >{{ cell(column, item.row) }}</span
+            ><slot
+              :name="`cell-${column.key}`"
+              v-bind="{ row: item.row, index: item.index, text: cell(column, item.row) }"
+              >{{ cell(column, item.row) }}</slot
+            ></span
           >
         </div>
       </div>

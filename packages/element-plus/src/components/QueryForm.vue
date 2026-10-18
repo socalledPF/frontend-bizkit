@@ -64,8 +64,18 @@ function reset() {
             {{ t('common.search') }}
           </ElButton>
           <ElButton @click="reset">{{ t('common.reset') }}</ElButton>
-          <ElButton v-if="collapsible" link type="primary" @click="toggle">
+          <ElButton
+            v-if="collapsible"
+            link
+            type="primary"
+            class="bk-query-toggle"
+            :aria-expanded="expanded"
+            @click="toggle"
+          >
             {{ t(expanded ? 'common.collapse' : 'common.expand') }}
+            <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </ElButton>
         </div>
       </div>

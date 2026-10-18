@@ -17,12 +17,12 @@ import '@bizkit/screen/style.css'
 
 ```vue
 <BizScreen v-slot="{ fullscreen, toggleFullscreen }">
-  <BizScreenLayout columns="1fr 2fr 1fr" header="88px" footer="280px">
+  <BizScreenLayout columns="448px minmax(0, 1fr) 448px" header="84px" top="128px">
     <template #header>…</template>
+    <template #top>…</template>
     <template #left>…</template>
     <template #center>…</template>
     <template #right>…</template>
-    <template #footer>…</template>
   </BizScreenLayout>
 </BizScreen>
 ```
@@ -42,7 +42,7 @@ import '@bizkit/screen/style.css'
 
 ## 布局与面板
 
-`BizScreenLayout` 是一个具名区域网格：`header`、`left`、`center`、`right`、`footer`。`columns` 设置三列宽度，`header`、`footer` 设置行高，未使用的插槽不占行。每个区域是纵向 flex 容器，放入多个面板时按 `grow` 分配高度。
+`BizScreenLayout` 是一个具名区域网格：`header`、`top`、`left`、`center`、`right`、`footer`。`top` 是标题栏下横跨三列的一行，适合放核心指标条；`columns` 设置三列宽度，`header`、`top`、`footer` 设置行高，未使用的插槽不占行。每个区域是纵向 flex 容器，放入多个面板时按 `grow` 分配高度。
 
 `BizScreenHeader` 是大屏顶部的标题栏：居中的标题牌带斜肩、渐变底色和发光下划线，两侧的细线延伸到边缘，并以与面板四角相同的折角收尾，和下方面板的边框相互呼应。`#left`、`#right` 插槽放说明、时钟、连接状态等，`title-width` 设置标题牌宽度（默认 640）。边框按实际尺寸绘制，任何宽度下斜角都不变形。
 
@@ -112,14 +112,14 @@ const kpi = live.useTopic<Kpi>('kpi', { staleAfter: 6000 })
 
 ## 组件
 
-| 组件             | 说明                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| `BizCountUp`     | 数值变化时从旧值滚动到新值；`tiles` 把每位数字画在独立格子里。读屏软件直接读到最终值            |
-| `BizScrollBoard` | 滚动表格 / 排行榜：只渲染可见行，悬停或聚焦时暂停；`rank` 加排名列并突出前三名                  |
-| `BizCarousel`    | 轮流显示子元素，例如在同一区域交替展示排行和占比；可点击圆点切换，悬停时暂停                    |
-| `BizClock`       | 按秒对齐刷新的时钟，带星期                                                                      |
-| `BizGauge`       | 仪表盘：颜色取指标的状态区间（`thresholds`），状态文字写在下方                                  |
-| `BizGeoMap`      | 地图：按数值从浅到深着色并显示刻度；`drill-down` 点击区域进入下一级，`v-model:map` 跟随当前地图 |
+| 组件             | 说明                                                                                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BizCountUp`     | 数值变化时从旧值滚动到新值，单位字号小于数字；`tiles` 把每位数字画在独立格子里。读屏软件直接读到最终值                                                                                                |
+| `BizScrollBoard` | 滚动表格 / 排行榜：只渲染可见行，悬停或聚焦时暂停；`rank` 加排名列并突出前三名；`#cell-<key>` 插槽自定义单元格（收到 `row`、`index` 和格式化后的 `text`）                                             |
+| `BizCarousel`    | 轮流显示子元素，例如在同一区域交替展示排行和占比；可点击圆点切换，悬停时暂停                                                                                                                          |
+| `BizClock`       | 按秒对齐刷新的时钟，带星期                                                                                                                                                                            |
+| `BizGauge`       | 仪表盘：颜色取指标的状态区间（`thresholds`），状态文字写在下方                                                                                                                                        |
+| `BizGeoMap`      | 地图：按数值从浅到深着色并显示刻度；`labels` 在区域上写名称和数值；`points` 在区域上标出闪烁的点（如刚成交的门店，减少动态效果时不闪烁）；`drill-down` 点击区域进入下一级，`v-model:map` 跟随当前地图 |
 
 动画都尊重系统的“减少动态效果”设置。指标格式与 [图表](./charts#指标定义) 共用 `defineMetrics`。
 
@@ -137,8 +137,17 @@ setGeoJsonLoader(async (name) => {
 ```
 
 ```vue
-<BizGeoMap v-model:map="map" :data="regionSales" :metric="metrics.revenue" drill-down />
+<BizGeoMap
+  v-model:map="map"
+  :data="regionSales"
+  :metric="metrics.revenue"
+  :points="stores"
+  labels
+  drill-down
+/>
 ```
+
+`points` 的坐标与 GeoJSON 相同（通常是经纬度），例如 `{ name: '旗舰店', coord: [120.2, 30.3] }`；下钻后只传入当前区域内的点即可。
 
 每张地图只加载一次；加载失败时显示“地图数据加载失败”，之后再次请求时会重试。区域名称要与 GeoJSON 中 `properties.name` 一致。
 

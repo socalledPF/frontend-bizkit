@@ -1,6 +1,6 @@
 # 图表
 
-`@bizkit/charts` 提供后台统计页常用的图表组件：指标卡、趋势图、排行图、图表面板，以及直接渲染任意 ECharts option 的 `BizChart`。图表本身不经过 UI 适配器，所以在 Element Plus、Naive UI、Vant 上表现一致；只有面板的按钮和表格视图使用当前适配器的组件。
+`@bizkit/charts` 提供后台统计页常用的图表组件：指标卡、趋势图、排行图、图表面板，以及直接渲染任意 ECharts option 的 `BizChart`。图表本身不经过 UI 适配器，所以在 Element Plus、Naive UI、Vant 上表现一致；只有面板的表格视图使用当前适配器的组件。
 
 ```bash
 pnpm add @bizkit/charts @bizkit/charts-core echarts
@@ -57,7 +57,7 @@ export const metrics = defineMetrics({
 />
 ```
 
-显示数值、带符号的变化量（▲/▼ 加读屏文字“上升/下降”）、完成率进度条和迷你趋势线。重新加载时保留旧数值并降低透明度，不会闪成占位块。
+显示数值（单位字号小于数字）、带符号的变化量徽标（▲/▼ 加读屏文字“上升/下降”，颜色按指标的好坏取成功或危险色）、带目标值的完成率进度条和迷你趋势线；指标阈值的状态（如“偏高”）以带图标的标签显示在标题旁。重新加载时保留旧数值并降低透明度，不会闪成占位块。
 
 ### BizTrendChart
 
@@ -108,7 +108,7 @@ registerCharts(GaugeChart)
 
 ### BizChartPanel
 
-图表的外框：标题、说明、更新时间，以及“表格 / 刷新 / 下载图片 / 全屏”按钮。按钮和表格视图由当前适配器渲染（PC 端为表格，移动端为卡片列表），因此需要先安装 `createBizKit`。
+图表的外框：标题、说明、更新时间，“图表 / 表格”切换，以及刷新、下载图片、全屏三个图标按钮（带 `aria-label` 和悬停提示，触屏上自动放大点击区域）。表格视图由当前适配器渲染（PC 端为表格，移动端为卡片列表），因此需要先安装 `createBizKit`。
 
 ```vue
 <BizChartPanel

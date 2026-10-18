@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BizCrudPage, type CrudApi, type CrudPermissions } from '@bizkit/vue'
 import { mockApi } from './mock'
+import PageHeader from './PageHeader.vue'
 import { userSchema, type User } from './schema'
 
 const api: CrudApi<User> = {
@@ -24,11 +25,13 @@ const permissions: CrudPermissions = {
 
 <template>
   <section class="quick" aria-labelledby="quick-title">
-    <h2 id="quick-title">一键页面</h2>
-    <p class="pg-hint">
-      同一份 userSchema 交给 BizCrudPage：查询、列表、增删改查、导出和导入都由组件完成，PC
-      用表格，移动端用无限列表。
-    </p>
+    <PageHeader
+      group="组件"
+      title="一键页面"
+      title-id="quick-title"
+      description="同一份 userSchema 交给 BizCrudPage：查询、列表、增删改查、导出和导入都由组件完成，PC 用表格，移动端用无限列表。"
+      :apis="['BizCrudPage', 'CrudApi', 'CrudPermissions']"
+    />
     <BizCrudPage :schema="userSchema" :api="api" entity="用户" :permissions="permissions" />
   </section>
 </template>

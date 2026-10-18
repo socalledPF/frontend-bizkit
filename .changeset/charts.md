@@ -12,4 +12,7 @@ sparkline and gauge charts, and `trendTable` / `rankTable` table twins) and `@bi
 (`BizChart`, `BizTrendChart`, `BizRankChart`, `BizMetricCard`, `BizChartPanel`, `useChartData`,
 `provideChartTheme`, `registerCharts`; echarts is a peer dependency). `@bizkit/theme` adds
 `toEChartsTheme` and the validated `chartColors`; `@bizkit/utils` adds `formatCompact`;
-`@bizkit/core` adds `chart.*` messages. The adapter contract is unchanged. See ADR-0005.
+`@bizkit/core` adds `chart.*` messages. `BizChartPanel` switches views with a chart/table
+toggle and puts refresh, download and full screen on icon buttons; `BizMetricCard` shows the
+change as a tinted badge, sets the unit smaller than the figure and labels its progress with the
+target. The adapter contract is unchanged. See ADR-0005.

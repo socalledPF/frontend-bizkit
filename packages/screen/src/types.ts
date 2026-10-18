@@ -18,3 +18,11 @@ export interface ScrollColumn {
  */
 export type ScreenPanelVariant =
   'corner' | 'line' | 'plain' | 'notch' | 'tab' | 'bar' | 'glow' | 'double'
+
+/** A spot on `BizGeoMap`, in the same coordinates as the map's GeoJSON. */
+export interface MapPoint {
+  /** Shown in the tooltip. */
+  name: string
+  /** `[x, y]` in the GeoJSON's coordinates, usually longitude and latitude. */
+  coord: readonly [number, number]
+}

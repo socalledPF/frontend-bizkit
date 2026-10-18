@@ -1632,6 +1632,7 @@ export function useQueryLayout<F extends {
     expanded: Ref<boolean, boolean>;
     collapsible: vue.ComputedRef<boolean>;
     visible: vue.ComputedRef<F[]>;
+    hiddenCount: vue.ComputedRef<number>;
     spanOf: (field: F) => number;
     toggle: () => boolean;
 };

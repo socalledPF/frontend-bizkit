@@ -58,28 +58,52 @@ const direction = computed(() => deltaDirection(change.value))
 const tone = computed(() => deltaTone(props.metric, change.value))
 const status = computed(() => metricThreshold(props.metric, props.value))
 const completion = computed(() => completionRate(props.value, props.target))
-const arrows = { up: '▲', down: '▼', flat: '■' } as const
+const goal = computed(() => formatMetric(props.metric, props.target, { locale: t.locale }))
+const percent = computed(() => formatPercent(completion.value, { precision: 0 }))
+// "¥34.8万" → "¥34.8" + "万", so the unit can be set smaller than the figure.
+const parts = computed(() => {
+  const match = /^(.*\d)(\D*)$/.exec(display.value)
+  return match ? { figure: match[1], unit: match[2] } : { figure: display.value, unit: '' }
+})
+const arrows = { up: 'M5 1 9 8H1z', down: 'M5 9 9 2H1z', flat: 'M1 4h8v2H1z' } as const
 const sparkline = computed(() => createSparklineOption({ data: props.trend }))
 </script>
 
 <template>
   <article class="bk-metric" :class="{ 'bk-metric--busy': loading }" :aria-busy="loading">
-    <h3 class="bk-metric__label">{{ title }}</h3>
+    <div class="bk-metric__head">
+      <h3 class="bk-metric__label">{{ title }}</h3>
+      <span v-if="!error && status?.label" class="bk-metric__status" :class="`is-${status.tone}`">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="status.tone === 'success'" d="M20 6 9 17l-5-5" />
+          <template v-else>
+            <path
+              d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+            />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </template>
+        </svg>
+        {{ status.label }}
+      </span>
+    </div>
     <p v-if="error" class="bk-metric__error" role="alert">{{ t('chart.error') }}</p>
     <template v-else>
       <p class="bk-metric__value">
-        {{ display }}
-        <span v-if="status?.label" class="bk-metric__status" :class="`is-${status.tone}`">
-          {{ status.label }}
-        </span>
+        {{ parts.figure }}<span v-if="parts.unit" class="bk-metric__unit">{{ parts.unit }}</span>
       </p>
-      <p v-if="change !== null" class="bk-metric__delta" :class="tone && `is-${tone}`">
-        <span aria-hidden="true">{{ arrows[direction] }}</span>
-        <span class="bk-visually-hidden">{{ t(`chart.${direction}`) }}</span>
-        {{ formatDelta(change) }}
+      <p v-if="change !== null" class="bk-metric__delta">
+        <span class="bk-metric__change" :class="tone && `is-${tone}`">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path :d="arrows[direction]" /></svg>
+          <span class="bk-visually-hidden">{{ t(`chart.${direction}`) }}</span>
+          {{ formatDelta(change) }}
+        </span>
         <span v-if="period" class="bk-metric__period">{{ period }}</span>
       </p>
       <div v-if="completion !== null" class="bk-metric__target">
+        <div class="bk-metric__goal">
+          <span>{{ t('chart.target', { value: goal }) }}</span> <span>{{ percent }}</span>
+        </div>
         <div
           class="bk-metric__progress"
           role="progressbar"
@@ -90,9 +114,6 @@ const sparkline = computed(() => createSparklineOption({ data: props.trend }))
         >
           <span :style="{ width: `${Math.min(100, completion * 100)}%` }" />
         </div>
-        <span class="bk-metric__period">
-          {{ t('chart.completion') }} {{ formatPercent(completion, { precision: 0 }) }}
-        </span>
       </div>
       <BizChart
         v-if="trend.length > 1"

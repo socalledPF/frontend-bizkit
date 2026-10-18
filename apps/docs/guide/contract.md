@@ -147,7 +147,7 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 | `labelWidth`    | 自适应  |                                      |
 | `loading`       | `false` | 查询按钮的加载状态                   |
 
-事件：`search(payload)`（`getPayload({ omitEmpty: true })`）；`reset(payload)`（先重置为初始值再触发）。提交表单（如按回车）等同于查询。字段放不下时显示“展开/收起”，收起时至少保留第一个字段。
+事件：`search(payload)`（`getPayload({ omitEmpty: true })`）；`reset(payload)`（先重置为初始值再触发）。提交表单（如按回车）等同于查询。字段放不下时显示“展开/收起”切换按钮（带 `aria-expanded`），收起时至少保留第一个字段；移动端按钮写作“更多条件”并显示收起的字段数（`useQueryLayout().hiddenCount`）。
 
 ### ProTable（仅 PC）
 

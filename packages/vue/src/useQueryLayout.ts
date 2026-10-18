@@ -56,11 +56,17 @@ export function useQueryLayout<F extends { span: number }>(
     return fields().filter((field) => (used += spanOf(field)) <= capacity.value)
   })
 
+  /** Fields folded away while collapsed, e.g. for a "more filters (3)" toggle. */
+  const hiddenCount = computed(() =>
+    collapsible.value && !expanded.value ? fields().length - visible.value.length : 0
+  )
+
   return {
     columns,
     expanded,
     collapsible,
     visible,
+    hiddenCount,
     spanOf,
     toggle: () => (expanded.value = !expanded.value)
   }

@@ -68,8 +68,19 @@ function reset() {
             {{ t('common.search') }}
           </NButton>
           <NButton attr-type="button" @click="reset">{{ t('common.reset') }}</NButton>
-          <NButton v-if="collapsible" text type="primary" attr-type="button" @click="toggle">
+          <NButton
+            v-if="collapsible"
+            text
+            type="primary"
+            attr-type="button"
+            class="bk-query-toggle"
+            :aria-expanded="expanded"
+            @click="toggle"
+          >
             {{ t(expanded ? 'common.collapse' : 'common.expand') }}
+            <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </NButton>
         </div>
       </div>
