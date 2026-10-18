@@ -32,11 +32,14 @@ const delay = <T>(value: T, ms = 120) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), ms))
 
 function filterUsers(params: Recordable) {
-  const { name, status, beginTime, endTime } = params
+  const { name, gender, status, email, roles, beginTime, endTime } = params
   return users.filter(
     (user) =>
       (!name || user.name.includes(String(name))) &&
+      (!gender || user.gender === gender) &&
       (!status || user.status === status) &&
+      (!email || user.email.includes(String(email))) &&
+      (!roles || user.roles.includes(String(roles))) &&
       (!beginTime || user.createdAt >= String(beginTime)) &&
       (!endTime || user.createdAt <= String(endTime))
   )

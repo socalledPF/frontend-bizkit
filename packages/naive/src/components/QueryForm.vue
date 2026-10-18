@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { NButton, NForm, NFormItem } from 'naive-ui'
 import { BizField, queryFormEmits, queryFormProps, useBizKit, useQueryLayout } from '@bizkit/vue'
+import { restoreLabelWidth } from './labels'
 
 const props = defineProps(queryFormProps)
 const emit = defineEmits(queryFormEmits)
@@ -38,6 +39,7 @@ function reset() {
           :label="field.label"
           :style="{ gridColumn: `span ${spanOf(field)}` }"
           :data-prop="field.prop"
+          @vue:mounted="restoreLabelWidth"
         >
           <slot
             :name="`field-${field.prop}`"

@@ -188,6 +188,20 @@ for (const { adapter, url, pageButton } of crudPlaygrounds) {
       await expect(rows(page).first()).toContainText('张伟10')
     })
 
+    test('folds the extra query conditions behind expand', async ({ page }) => {
+      const email = page.getByRole('textbox', { name: '邮箱' })
+      await expect(email).toHaveCount(0)
+      await page.getByRole('button', { name: '展开' }).click()
+      await email.fill('user1')
+      await page.getByRole('button', { name: '查询' }).click()
+      await expect(page.getByText('共 11 条')).toBeVisible()
+
+      await page.getByRole('button', { name: '收起' }).click()
+      await expect(email).toHaveCount(0)
+      await page.getByRole('button', { name: '重置' }).click()
+      await expect(page.getByText('共 25 条')).toBeVisible()
+    })
+
     test('exports the current query and hides what the user may not do', async ({ page }) => {
       await expect(page.getByText('无导入权限')).toBeVisible()
       await expect(page.getByRole('button', { name: '导入' })).toHaveCount(0)

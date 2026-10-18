@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { NForm, NFormItem } from 'naive-ui'
 import { BizField, proFormProps, type FormField } from '@bizkit/vue'
-import { useLabelLayout } from './labels'
+import { restoreLabelWidth, useLabelLayout } from './labels'
 
 const props = defineProps(proFormProps)
 const { placement, align, width } = useLabelLayout(props)
@@ -30,6 +30,7 @@ const requireMark = computed(() => (props.readonly ? false : undefined))
         :validation-status="field.error ? 'error' : undefined"
         :style="{ gridColumn: `span ${span(field)}` }"
         :data-prop="field.prop"
+        @vue:mounted="restoreLabelWidth"
       >
         <div class="bk-form-control">
           <slot

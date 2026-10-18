@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, type VNode } from 'vue'
 
 /** Maps the contract's label position onto Naive's placement + alignment pair. */
 export function useLabelLayout(props: {
@@ -14,3 +14,12 @@ export function useLabelLayout(props: {
 
 export const toCssLength = (value: string | number | undefined) =>
   typeof value === 'number' ? `${value}px` : value
+
+/**
+ * Naive's auto label width clears a form item's inline width when it mounts, measures the label
+ * and relies on the form's widest label changing to re-render every item. A field shown later
+ * (expanded query fields, a `visible` flag turning true) is rarely the widest, so nothing
+ * re-renders and its label falls out of line. Bind to `@vue:mounted`: one more render of the
+ * item puts the width back.
+ */
+export const restoreLabelWidth = (vnode: VNode) => vnode.component?.proxy?.$forceUpdate()

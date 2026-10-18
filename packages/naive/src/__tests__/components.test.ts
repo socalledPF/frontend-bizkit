@@ -3,7 +3,16 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NConfigProvider, zhCN } from 'naive-ui'
 import { defineSchema } from '@bizkit/core'
-import { BizProTable, BizProvider, createBizKit, useTable } from '@bizkit/vue'
+import {
+  BizProForm,
+  BizProTable,
+  BizProvider,
+  BizQueryForm,
+  createBizKit,
+  useForm,
+  useTable,
+  type FormController
+} from '@bizkit/vue'
 import { naiveAdapter } from '../index'
 
 const createDiscreteApi = vi.hoisted(() => vi.fn())
@@ -75,6 +84,66 @@ describe('Naive ProTable', () => {
     expect(label('.n-data-table-th--selection [role="checkbox"]')).toBe('全选')
     expect(label('.n-data-table-td--selection [role="checkbox"]')).toBe('选择行')
     expect(label('.n-pagination-quick-jumper input')).toBe('跳转页码')
+  })
+})
+
+describe('Naive form labels', () => {
+  interface Person {
+    name: string
+    email: string
+    city: string
+    extra: boolean
+    nickname: string
+  }
+  const people = defineSchema<Person>([
+    { prop: 'name', label: 'Name', query: true },
+    { prop: 'email', label: 'Email', query: true },
+    { prop: 'city', label: 'City', query: true },
+    { prop: 'extra', label: 'Extra', valueType: 'switch', defaultValue: false },
+    { prop: 'nickname', label: 'Nickname', visible: (model) => model.extra }
+  ])
+
+  function mountForm(render: (form: FormController<any>) => ReturnType<typeof h>, view?: 'query') {
+    let form!: FormController<any>
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          form = useForm({ schema: people, view })
+          return () => h(BizProvider, null, { default: () => render(form) })
+        }
+      }),
+      { attachTo: document.body, global: { plugins: [createBizKit({ adapter: naiveAdapter() })] } }
+    )
+    return { wrapper, form }
+  }
+
+  // Naive drops the auto width of items mounted after the form settled; see restoreLabelWidth.
+  const widths = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll<HTMLElement>('.n-form-item-label').map((label) => label.element.style.width)
+
+  it('keeps the shared width on query fields revealed by expanding', async () => {
+    const { wrapper } = mountForm((form) => h(BizQueryForm, { form, columns: 2 }), 'query')
+    await flush()
+    expect(widths(wrapper)).toHaveLength(1)
+
+    await wrapper.find('.bk-query-actions button:last-child').trigger('click')
+    await flush()
+    const [first, ...rest] = widths(wrapper)
+    expect(first).not.toBe('')
+    expect(rest).toHaveLength(2)
+    expect(rest).toEqual(rest.map(() => first))
+  })
+
+  it('keeps the shared width on form fields that become visible', async () => {
+    const { wrapper, form } = mountForm((form) => h(BizProForm, { form }))
+    await flush()
+    form.setValue('extra', true)
+    await flush()
+
+    const [first, ...rest] = widths(wrapper)
+    expect(first).not.toBe('')
+    expect(rest).toHaveLength(4)
+    expect(rest).toEqual(rest.map(() => first))
   })
 })
 

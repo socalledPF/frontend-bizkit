@@ -91,7 +91,10 @@ export interface User {
   avatar: UploadItem[]
 }
 
-/** A realistic admin resource: one schema drives the query form, table, dialog and detail. */
+/**
+ * A realistic admin resource: one schema drives the query form, table, dialog and detail.
+ * Six query fields, so the query form folds the later ones behind "展开".
+ */
 export const userSchema = defineSchema<User>([
   { prop: 'id', label: '编号', form: false, table: { width: 80 }, list: false, detail: false },
   {
@@ -100,7 +103,14 @@ export const userSchema = defineSchema<User>([
     rules: [{ required: true }, { max: 20 }],
     query: { placeholder: '支持模糊搜索' }
   },
-  { prop: 'gender', label: '性别', valueType: 'radio', dict: 'sys_user_sex', defaultValue: '1' },
+  {
+    prop: 'gender',
+    label: '性别',
+    valueType: 'radio',
+    dict: 'sys_user_sex',
+    defaultValue: '1',
+    query: { valueType: 'select', order: 20 }
+  },
   {
     prop: 'status',
     label: '状态',
@@ -120,6 +130,7 @@ export const userSchema = defineSchema<User>([
     prop: 'email',
     label: '邮箱',
     rules: [{ required: true }, { format: 'email' }],
+    query: { placeholder: '支持模糊搜索', order: 20 },
     table: { minWidth: 200 }
   },
   {
@@ -132,6 +143,7 @@ export const userSchema = defineSchema<User>([
       { label: '审计员', value: 'auditor' },
       { label: '操作员', value: 'operator' }
     ],
+    query: { valueType: 'select', order: 20 },
     form: { span: 2 },
     table: { minWidth: 180 },
     list: false
