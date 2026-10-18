@@ -15,10 +15,21 @@ export interface OptionsEntry {
 
 const empty: OptionsEntry = Object.freeze({ options: [], loading: false }) as OptionsEntry
 
-/** Resolves static, async and dictionary options per field; stale loads are discarded. */
+/**
+ * Resolves static, async and dictionary options per field; stale loads are discarded. A field's
+ * loader runs when its options are first read, so a form that is never shown (an edit dialog
+ * the user may not open, or lacks the permission for) never calls it.
+ */
 export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: BizKitContext | null) {
   const state = reactive<Record<string, OptionsEntry>>({})
   const versions = new Map<string, number>()
+  const requested = new Set<string>()
+  const loads = (field: OptionField<M>) =>
+    Boolean(field.dict) || typeof field.options === 'function'
+  for (const field of fields) {
+    if (Array.isArray(field.options)) state[field.prop] = { options: field.options, loading: false }
+    else if (loads(field)) state[field.prop] = { options: [], loading: true }
+  }
 
   async function load(field: OptionField<M>) {
     const source = field.options
@@ -47,13 +58,21 @@ export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: BizK
     }
   }
 
-  fields.forEach((field) => void load(field))
-
   return {
-    get: (prop: string): OptionsEntry => state[prop] ?? empty,
+    get(prop: string): OptionsEntry {
+      if (!requested.has(prop)) {
+        requested.add(prop)
+        const field = fields.find((candidate) => candidate.prop === prop)
+        // Read during render; the load starts right after it rather than writing state inside it.
+        if (field && loads(field)) queueMicrotask(() => void load(field))
+      }
+      return state[prop] ?? empty
+    },
     reload(prop: string) {
       const field = fields.find((candidate) => candidate.prop === prop)
-      if (field) void load(field)
+      if (!field) return
+      requested.add(prop)
+      void load(field)
     }
   }
 }

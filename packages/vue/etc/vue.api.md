@@ -141,6 +141,18 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<CrudPermissions>;
         readonly default: () => {};
     };
+    readonly selectable: {
+        readonly type: BooleanConstructor;
+        readonly default: undefined;
+    };
+    readonly actionsWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly importOptions: {
+        readonly type: PropType<CrudImportOptions>;
+        readonly default: () => {};
+    };
     readonly pageSize: {
         readonly type: NumberConstructor;
         readonly default: 10;
@@ -176,6 +188,18 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<CrudPermissions>;
         readonly default: () => {};
     };
+    readonly selectable: {
+        readonly type: BooleanConstructor;
+        readonly default: undefined;
+    };
+    readonly actionsWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly importOptions: {
+        readonly type: PropType<CrudImportOptions>;
+        readonly default: () => {};
+    };
     readonly pageSize: {
         readonly type: NumberConstructor;
         readonly default: 10;
@@ -187,9 +211,12 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
 }>> & Readonly<{}>, {
     readonly pageSize: number;
     readonly rowKey: string | ((row: Recordable) => string | number);
+    readonly actionsWidth: string | number;
     readonly titleProp: string;
     readonly entity: string;
     readonly permissions: CrudPermissions;
+    readonly selectable: boolean;
+    readonly importOptions: CrudImportOptions;
     readonly formColumns: number;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 
@@ -972,6 +999,7 @@ export function createDictStore(loader?: DictLoader): DictStore;
 export interface CrudApi<T extends object = Recordable> {
     // (undocumented)
     create?: (payload: Recordable) => MaybePromise<unknown>;
+    detail?: (row: T) => MaybePromise<unknown>;
     // (undocumented)
     export?: (params: Recordable) => MaybePromise<DownloadFile | Blob>;
     // (undocumented)
@@ -984,6 +1012,16 @@ export interface CrudApi<T extends object = Recordable> {
     remove?: (rows: T[]) => MaybePromise<unknown>;
     // (undocumented)
     update?: (payload: Recordable) => MaybePromise<unknown>;
+}
+
+// @public
+export interface CrudImportOptions {
+    accept?: string;
+    maxSize?: number;
+    // (undocumented)
+    title?: string;
+    // (undocumented)
+    updateLabel?: string;
 }
 
 // @public (undocumented)
@@ -1010,6 +1048,18 @@ export const crudPageProps: {
     };
     readonly permissions: {
         readonly type: PropType<CrudPermissions>;
+        readonly default: () => {};
+    };
+    readonly selectable: {
+        readonly type: BooleanConstructor;
+        readonly default: undefined;
+    };
+    readonly actionsWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly importOptions: {
+        readonly type: PropType<CrudImportOptions>;
         readonly default: () => {};
     };
     readonly pageSize: {
@@ -1583,7 +1633,7 @@ export interface UseDownloadOptions<Args extends unknown[]> {
 //
 // @public
 export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: BizKitContext | null): {
-    get: (prop: string) => OptionsEntry;
+    get(prop: string): OptionsEntry;
     reload(prop: string): void;
 };
 

@@ -29,8 +29,42 @@ export interface GenerateOptions {
 }
 
 const ruoyiAuditFields = ['searchValue', 'createBy', 'updateBy', 'updateTime', 'params']
-const literal = (value: unknown) => JSON.stringify(value)
+/** A single-quoted TypeScript literal, the way most projects format their code. */
+const literal = (value: unknown) =>
+  typeof value === 'string'
+    ? `'${JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`
+    : JSON.stringify(value)
+/** A double-quoted attribute value for the generated template. */
+const attribute = (value: string) => JSON.stringify(value)
 const camel = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+type Operation = 'create' | 'update' | 'remove' | 'export' | 'import'
+
+/**
+ * The operations the backend exposes under `base`, read from the document's paths; undefined when
+ * the document lists none there, in which case every operation is generated.
+ */
+function availableOperations(
+  document: OpenApiDocument,
+  base: string,
+  preset: 'ruoyi' | 'rest'
+): Set<Operation> | undefined {
+  const paths = Object.entries(document.paths ?? {})
+  if (!paths.some(([path]) => path === base || path.startsWith(`${base}/`))) return undefined
+  const prefix = escapeRegExp(base)
+  const param = '\\{[^/}]+\\}'
+  const has = (method: string, pattern: string) =>
+    paths.some(([path, item]) => new RegExp(`^${prefix}${pattern}$`).test(path) && item?.[method])
+  const found = {
+    create: has('post', ''),
+    update: preset === 'ruoyi' ? has('put', '') : has('put', `/${param}`),
+    remove: has('delete', `/${param}`),
+    export: has('post', '/export'),
+    import: has('post', '/importData')
+  }
+  return new Set((Object.keys(found) as Operation[]).filter((operation) => found[operation]))
+}
 
 interface Field {
   prop: string
@@ -117,7 +151,13 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
   const omit = new Set([...(options.omit ?? []), ...(preset === 'ruoyi' ? ruoyiAuditFields : [])])
   const properties = Object.entries(source.properties ?? {})
     .map(([prop, schema]) => [prop, resolveRef(options.document, schema)] as const)
-    .filter(([prop, schema]) => !omit.has(prop) && isScalar(schema))
+    // Read-only helpers without a description (RuoYi's `admin`) are not meant for people.
+    .filter(
+      ([prop, schema]) =>
+        !omit.has(prop) &&
+        isScalar(schema) &&
+        !(schema.readOnly && !schema.description && !schema.title)
+    )
   if (!properties.length) throw new Error(`Schema "${options.schema}" has no scalar properties`)
   const primaryKey =
     options.primaryKey ??
@@ -160,54 +200,62 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
   const base = options.base ?? `/${variable}`
   const key = primaryKey ?? 'id'
   const requestImport = options.requestImport ?? '../../bizkit'
-  const endpoints =
+  const available = availableOperations(options.document, base, preset)
+  const offers = (operation: Operation) => !available || available.has(operation)
+  const importable = Boolean(options.importable) && offers('import')
+  const exportable = preset === 'ruoyi' && offers('export')
+  const endpoints = (
     preset === 'ruoyi'
       ? [
           `  list: (params, { signal }) => request.get(${literal(`${base}/list`)}, { params, signal })`,
-          `  create: (payload) => request.post(${literal(base)}, payload)`,
-          `  update: (payload) => request.put(${literal(base)}, payload)`,
-          `  remove: (rows) => request.delete(\`${base}/\${rows.map((row) => row.${key}).join(',')}\`)`,
-          `  export: ruoyiExport(request, ${literal(`${base}/export`)})`,
-          ...(options.importable
-            ? [
-                `  import: ruoyiImport(request, ${literal(`${base}/importData`)})`,
-                `  importTemplate: ruoyiImportTemplate(request, ${literal(`${base}/importTemplate`)}, ${literal(`${options.entity ?? name}导入模板.xlsx`)})`
-              ]
-            : [])
+          offers('create') && `  create: (payload) => request.post(${literal(base)}, payload)`,
+          offers('update') && `  update: (payload) => request.put(${literal(base)}, payload)`,
+          offers('remove') &&
+            `  remove: (rows) => request.delete(\`${base}/\${rows.map((row) => row.${key}).join(',')}\`)`,
+          exportable && `  export: ruoyiExport(request, ${literal(`${base}/export`)})`,
+          importable && `  import: ruoyiImport(request, ${literal(`${base}/importData`)})`,
+          importable &&
+            `  importTemplate: ruoyiImportTemplate(request, ${literal(`${base}/importTemplate`)}, ${literal(`${options.entity ?? name}导入模板.xlsx`)})`
         ]
       : [
           `  list: (params, { signal }) => request.get(${literal(base)}, { params, signal })`,
-          `  create: (payload) => request.post(${literal(base)}, payload)`,
-          `  update: (payload) => request.put(\`${base}/\${payload.${key}}\`, payload)`,
-          `  remove: (rows) => Promise.all(rows.map((row) => request.delete(\`${base}/\${row.${key}}\`)))`
+          offers('create') && `  create: (payload) => request.post(${literal(base)}, payload)`,
+          offers('update') &&
+            `  update: (payload) => request.put(\`${base}/\${payload.${key}}\`, payload)`,
+          offers('remove') &&
+            `  remove: (rows) => Promise.all(rows.map((row) => request.delete(\`${base}/\${row.${key}}\`)))`
         ]
+  ).filter((line): line is string => Boolean(line))
   const ruoyiHelpers = [
-    'ruoyiExport',
-    ...(options.importable ? ['ruoyiImport', 'ruoyiImportTemplate'] : [])
+    ...(exportable ? ['ruoyiExport'] : []),
+    ...(importable ? ['ruoyiImport', 'ruoyiImportTemplate'] : [])
   ]
   const apiTs =
     header +
     `import type { CrudApi } from '@bizkit/vue'\n` +
-    (preset === 'ruoyi'
+    (ruoyiHelpers.length
       ? `import { ${ruoyiHelpers.join(', ')} } from '@bizkit/adapter-ruoyi'\n`
       : '') +
     `import { request } from ${literal(requestImport)}\n` +
     `import type { ${name} } from './schema'\n\n` +
     `export const ${variable}Api: CrudApi<${name}> = {\n${endpoints.join(',\n')}\n}\n`
 
-  // Name records by a required text field when there is one (e.g. userName), else any text.
+  // Name records by a required `*Name` field (shopName, not shopCode), then any required text,
+  // then the first text field (an order's orderNo).
   const textFields = properties
     .filter(([prop, schema]) => prop !== primaryKey && schema.type === 'string' && !schema.format)
     .map(([prop]) => prop)
-  const titleProp = textFields.find((prop) => required.has(prop)) ?? textFields[0]
+  const requiredText = textFields.filter((prop) => required.has(prop))
+  const titleProp =
+    requiredText.find((prop) => /Name$/.test(prop)) ?? requiredText[0] ?? textFields[0]
   // RuoYi's @PreAuthorize codes for the page's actions.
   const grants = options.permission
     ? Object.entries({
-        create: 'add',
-        update: 'edit',
-        remove: 'remove',
-        ...(preset === 'ruoyi' ? { export: 'export' } : {}),
-        ...(options.importable ? { import: 'import' } : {})
+        ...(offers('create') ? { create: 'add' } : {}),
+        ...(offers('update') ? { update: 'edit' } : {}),
+        ...(offers('remove') ? { remove: 'remove' } : {}),
+        ...(exportable ? { export: 'export' } : {}),
+        ...(importable ? { import: 'import' } : {})
       }).map(([action, code]) => `  ${action}: ${literal(`${options.permission}:${code}`)}`)
     : []
   const pageVue =
@@ -216,8 +264,8 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
     (grants.length ? `\nconst permissions: CrudPermissions = {\n${grants.join(',\n')}\n}\n` : '') +
     `</script>\n\n` +
     `<template>\n  <BizCrudPage\n    :schema="${variable}Schema"\n    :api="${variable}Api"\n` +
-    `    entity=${literal(options.entity ?? name)}\n    row-key=${literal(key)}\n` +
-    (titleProp ? `    title-prop=${literal(titleProp)}\n` : '') +
+    `    entity=${attribute(options.entity ?? name)}\n    row-key=${attribute(key)}\n` +
+    (titleProp ? `    title-prop=${attribute(titleProp)}\n` : '') +
     (grants.length ? `    :permissions="permissions"\n` : '') +
     `  />\n</template>\n`
 

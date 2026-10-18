@@ -17,6 +17,7 @@ interface FieldSchema<M> {
   visible?: boolean | ((model: M) => boolean)
   disabled?: boolean | ((model: M) => boolean)
   transform?: (value, model: M) => Record<string, unknown> // 提交时把本字段替换成返回的键
+  parse?: (record) => unknown // transform 的反向：用记录填充表单（编辑、详情）时读取本字段的值
   query?: boolean | QueryFacet // 查询表单：默认不包含
   table?: boolean | ColumnFacet // 表格列：默认包含
   list?: boolean | ListFacet // 移动端卡片：默认继承 table
@@ -26,6 +27,21 @@ interface FieldSchema<M> {
 ```
 
 分面（facet）是视图级覆盖：`query: { valueType: 'dateRange' }` 让同一个字段在查询表单里变成日期范围，`table: { width: 120, format: 'money' }` 只影响表格列。查询视图会自动去掉 `rules`、`disabled` 和表单默认值。`list` 视图默认沿用 `table` 的包含规则与设置，只需写与表格不同的部分，例如 `list: false` 在手机卡片上隐藏编号。
+
+后端格式与表单格式不同时，`transform` 负责提交方向，`parse` 负责回填方向。例如后端只保存一张图片的 URL，而上传字段的值是文件列表：
+
+```ts
+{
+  prop: 'photo',
+  label: '门店照片',
+  valueType: 'upload',
+  fieldProps: { accept: 'image/*', maxCount: 1, listType: 'picture' },
+  parse: (record) => (record.photo ? [{ name: '门店照片', url: String(record.photo) }] : []),
+  transform: (value) => ({ photo: (value as UploadItem[])[0]?.url ?? '' })
+}
+```
+
+`parse` 只在用一条记录填充表单时调用（`form.reset(row)`、编辑与详情弹窗）；新建时使用 `defaultValue`。返回 `undefined` 表示沿用记录里的原值。
 
 ### 内置字段类型
 

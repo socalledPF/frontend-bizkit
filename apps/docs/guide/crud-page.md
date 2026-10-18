@@ -41,20 +41,24 @@ schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决�
 
 ## Props
 
-| Prop          | 默认           | 说明                                                 |
-| ------------- | -------------- | ---------------------------------------------------- |
-| `schema`      | 必填           | 一份 schema 驱动全部视图                             |
-| `api`         | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮           |
-| `entity`      | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”       |
-| `titleProp`   | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题       |
-| `rowKey`      | `'id'`         | 字段名或 `(row) => key`                              |
-| `permissions` | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查 |
-| `pageSize`    | `10`           |                                                      |
-| `formColumns` | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560  |
+| Prop            | 默认           | 说明                                                   |
+| --------------- | -------------- | ------------------------------------------------------ |
+| `schema`        | 必填           | 一份 schema 驱动全部视图                               |
+| `api`           | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮             |
+| `entity`        | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”         |
+| `titleProp`     | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题         |
+| `rowKey`        | `'id'`         | 字段名或 `(row) => key`                                |
+| `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查   |
+| `pageSize`      | `10`           |                                                        |
+| `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560    |
+| `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用               |
+| `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整               |
+| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel` |
 
 ```ts
 interface CrudApi<T> {
   list: (params, { signal }) => unknown // 任意分页响应，按 useTable 的规则识别
+  detail?: (row: T) => unknown // 查看与编辑前取完整记录（如 GET /system/user/{id}），结果合并到行上
   create?: (payload) => unknown
   update?: (payload) => unknown // payload 含行上的主键等未在表单中的字段
   remove?: (rows: T[]) => unknown // 单条删除时为 [row]
@@ -70,7 +74,7 @@ interface CrudApi<T> {
 
 | 插槽           | 作用域                              | 说明                                   |
 | -------------- | ----------------------------------- | -------------------------------------- |
-| `toolbar`      |                                     | 追加工具栏按钮（在内置按钮之后）       |
+| `toolbar`      | `{ selected }`                      | 追加工具栏按钮（在内置按钮之后）       |
 | `actions`      | `{ row, index }`                    | 追加行操作（在查看 / 编辑 / 删除之后） |
 | `cell-<prop>`  | `{ row, value, field, index }`      | 自定义表格单元格或卡片字段             |
 | `field-<prop>` | `{ field, model, value, setValue }` | 自定义编辑弹窗里的字段控件             |
@@ -89,7 +93,17 @@ interface CrudApi<T> {
 
 ## 实例方法
 
-通过 `ref` 拿到 `{ query, table, list, reload }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器，移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载）。
+通过 `ref` 拿到 `{ query, table, list, reload, selected }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器，移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
+
+```vue
+<BizCrudPage :schema="orderSchema" :api="orderApi" entity="订单" selectable>
+  <template #toolbar="{ selected }">
+    <BizButton :disabled="!selected.length" @click="ship(selected)">批量发货</BizButton>
+  </template>
+</BizCrudPage>
+```
+
+查看弹窗显示 schema 的 `detail` 分面（与 `BizDescriptions` 一致），编辑弹窗显示 `form` 分面。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
 
 ## 移动端
 

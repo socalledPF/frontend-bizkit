@@ -170,8 +170,10 @@ describe('useSchemaView', () => {
         }
       }
     )
-    await flush()
     const row = { name: 'Ada', status: '1', amount: 1200, secret: 'x' }
+    // The first display, as when the table renders, loads the dictionary.
+    view.fields.value.forEach((field) => view.display(field, row))
+    await flush()
 
     expect(view.fields.value.map((field) => field.prop)).toEqual(['name', 'status', 'amount'])
     expect(view.fields.value.map((field) => view.display(field, row))).toEqual([

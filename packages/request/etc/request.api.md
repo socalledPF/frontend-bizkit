@@ -46,7 +46,6 @@ export interface RequestAdapter {
     formatToken?: (token: string) => string;
     // (undocumented)
     getToken?: () => MaybePromise<string | null | undefined>;
-    // (undocumented)
     onError?: (message: string, error: unknown) => void;
     // (undocumented)
     onRequest?: (config: unknown, context: RequestLifecycleContext) => MaybePromise<void>;
@@ -56,7 +55,6 @@ export interface RequestAdapter {
     onSettled?: (context: RequestLifecycleContext & {
         error?: unknown;
     }) => MaybePromise<void>;
-    // (undocumented)
     onUnauthorized?: (payload: unknown) => MaybePromise<void>;
     // (undocumented)
     refreshToken?: (payload: unknown) => MaybePromise<string | null | undefined>;

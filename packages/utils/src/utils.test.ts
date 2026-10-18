@@ -65,6 +65,9 @@ describe('@bizkit/utils', () => {
     expect(formatCompact(999.5, { locale: 'en-US', precision: 0 })).toBe('1,000')
     expect(formatCompact(null, { nullText: '--' })).toBe('--')
     expect(formatCompact('x', { nullText: '--' })).toBe('--')
+    // Shares the unit picked for another magnitude.
+    expect(formatCompact(9_139, { scaleBy: 12_000 })).toBe('0.9万')
+    expect(formatCompact(9_139, { scaleBy: 9_999 })).toBe('9,139')
   })
 
   it('converts list and tree structures', () => {

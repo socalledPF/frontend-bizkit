@@ -28,7 +28,7 @@ export function buildPayload<M extends object>(fields: Array<Pick<FieldSchema<M>
 export function cloneValue<T>(value: T): T;
 
 // @public
-export function createModel<M extends object = Recordable>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue'>>, source?: Partial<NoInfer<M>>): M;
+export function createModel<M extends object = Recordable>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse'>>, source?: Partial<NoInfer<M>>): M;
 
 // @public (undocumented)
 export function createTranslator(config?: LocaleConfig): Translator;

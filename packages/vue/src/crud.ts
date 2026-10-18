@@ -1,4 +1,4 @@
-import { defineComponent, h, reactive, type PropType, type VNode } from 'vue'
+import { defineComponent, h, reactive, toRef, type PropType, type VNode } from 'vue'
 import type { FieldSchema, MaybePromise, PermissionRequirement, Recordable } from '@bizkit/shared'
 import { viewSchema } from '@bizkit/core'
 import { BizButton, BizModalForm, BizProList, BizProTable, BizQueryForm } from './components'
@@ -12,12 +12,27 @@ import { useTable, type TableRequestContext } from './useTable'
 /** The backend operations a CRUD page performs; omitted ones hide their actions. */
 export interface CrudApi<T extends object = Recordable> {
   list: (params: Recordable, context: TableRequestContext) => MaybePromise<unknown>
+  /**
+   * Loads the full record before it is viewed or edited, e.g. RuoYi's `GET /system/user/{id}`,
+   * for lists that return only some fields; its result is merged over the row.
+   */
+  detail?: (row: T) => MaybePromise<unknown>
   create?: (payload: Recordable) => MaybePromise<unknown>
   update?: (payload: Recordable) => MaybePromise<unknown>
   remove?: (rows: T[]) => MaybePromise<unknown>
   export?: (params: Recordable) => MaybePromise<DownloadFile | Blob>
   import?: ImportRequest
   importTemplate?: () => MaybePromise<DownloadFile | Blob>
+}
+
+/** Settings for the import dialog; see `BizImportDialog`. */
+export interface CrudImportOptions {
+  title?: string
+  /** Default `.xlsx,.xls`. */
+  accept?: string
+  /** Megabytes. */
+  maxSize?: number
+  updateLabel?: string
 }
 
 /** Grants each action needs; actions without an entry are always shown. */
@@ -41,6 +56,11 @@ export const crudPageProps = {
     default: 'id'
   },
   permissions: { type: Object as PropType<CrudPermissions>, default: () => ({}) },
+  /** Row checkboxes; by default shown when batch delete is allowed. */
+  selectable: { type: Boolean, default: undefined },
+  /** Width of the PC table's actions column, e.g. when `actions` adds buttons. */
+  actionsWidth: { type: [String, Number] as PropType<string | number>, default: undefined },
+  importOptions: { type: Object as PropType<CrudImportOptions>, default: () => ({}) },
   pageSize: { type: Number, default: 10 },
   formColumns: { type: Number, default: 2 }
 } as const
@@ -52,8 +72,8 @@ const prefixed = (slots: Record<string, unknown>, prefix: string) =>
  * A complete CRUD page from one schema and an API object: query form, table (PC) or infinite
  * list (mobile), create/edit dialog, read-only detail, single and batch delete with
  * confirmation, export and import. Actions follow both the API and the user's permissions.
- * Slots: `toolbar` and `actions` (`{ row, index }`) add actions; `cell-<prop>` and `field-<prop>`
- * customize cells and editor fields.
+ * Slots: `toolbar` (`{ selected }`) and `actions` (`{ row, index }`) add actions; `cell-<prop>`
+ * and `field-<prop>` customize cells and editor fields.
  */
 export const BizCrudPage = defineComponent({
   name: 'BizCrudPage',
@@ -68,7 +88,8 @@ export const BizCrudPage = defineComponent({
     const table = mobile ? undefined : useTable(options)
     const list = mobile ? useList(options) : undefined
     const editor = useForm({ schema: props.schema })
-    const viewer = useForm({ schema: props.schema })
+    // The read-only dialog shows the detail facet, like BizDescriptions does.
+    const viewer = useForm({ schema: viewSchema(props.schema, 'detail') as FieldSchema<any>[] })
     const exporter = useDownload((values: Recordable) => props.api.export!(values), {
       successMessage: t('crud.exported')
     })
@@ -88,15 +109,31 @@ export const BizCrudPage = defineComponent({
     const nameOf = (row: Recordable) => String((titleProp && row[titleProp]) ?? '')
     const title = (key: 'crud.createTitle' | 'crud.editTitle' | 'crud.viewTitle') =>
       t(key, { entity: props.entity }).trim()
+    const selectable = () => props.selectable ?? allowed('remove')
 
-    function open(row?: Recordable) {
+    /** The full record for a row, or undefined when loading it failed (already reported). */
+    async function load(row: Recordable) {
+      try {
+        const record = await props.api.detail!(row)
+        return record && typeof record === 'object' ? { ...row, ...record } : row
+      } catch {
+        return undefined
+      }
+    }
+
+    // Without `detail` the dialogs open from the row at once.
+    async function open(row?: Recordable) {
+      const record = row && props.api.detail ? await load(row) : row
+      if (row && !record) return
       state.creating = !row
-      editor.reset(row ?? {})
+      editor.reset(record ?? {})
       state.editing = true
     }
 
-    function view(row: Recordable) {
-      viewer.reset(row)
+    async function view(row: Recordable) {
+      const record = props.api.detail ? await load(row) : row
+      if (!record) return
+      viewer.reset(record)
       state.viewing = true
     }
 
@@ -129,7 +166,7 @@ export const BizCrudPage = defineComponent({
       void reload()
     }
 
-    expose({ query, table, list, reload })
+    expose({ query, table, list, reload, selected: toRef(state, 'selected') })
 
     const button = (label: string, onClick: () => unknown, extra: Recordable = {}) =>
       h(BizButton, { onClick, ...extra }, () => label)
@@ -147,7 +184,7 @@ export const BizCrudPage = defineComponent({
         allowed('export') &&
           button(t('crud.export'), () => exporter.run(params()), { loading: exporter.loading }),
         allowed('import') && button(t('crud.import'), () => (state.importing = true)),
-        ...(slots.toolbar?.() ?? [])
+        ...(slots.toolbar?.({ selected: state.selected }) ?? [])
       ].filter((node): node is VNode => Boolean(node))
 
     const actions = (scope: { row: Recordable; index: number }): VNode[] =>
@@ -186,7 +223,8 @@ export const BizCrudPage = defineComponent({
                 table: table!,
                 schema: props.schema,
                 rowKey: props.rowKey,
-                selection: allowed('remove'),
+                selection: selectable(),
+                ...(props.actionsWidth === undefined ? {} : { actionsWidth: props.actionsWidth }),
                 onSelectionChange: (rows: Recordable[]) => (state.selected = rows)
               },
               { toolbar: toolbarRow, actions, ...cells }
@@ -216,6 +254,7 @@ export const BizCrudPage = defineComponent({
         }),
         allowed('import') &&
           h(BizImportDialog, {
+            ...props.importOptions,
             open: state.importing,
             request: props.api.import!,
             template: props.api.importTemplate,

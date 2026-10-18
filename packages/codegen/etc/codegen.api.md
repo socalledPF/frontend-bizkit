@@ -87,6 +87,7 @@ export interface OpenApiDocument {
     };
     // (undocumented)
     definitions?: Record<string, JsonSchema>;
+    paths?: Record<string, Record<string, unknown> | undefined>;
 }
 
 // @public (undocumented)

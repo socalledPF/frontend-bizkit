@@ -16,7 +16,12 @@ export interface RequestAdapter {
   successCode?: ApiCode | ApiCode[] | ((code: unknown) => boolean)
   unauthorizedCodes?: ApiCode[]
   resolveErrorMessage?: (error: unknown) => string
+  /** Every failed request except cancellations, and except sign-outs `onUnauthorized` handles. */
   onError?: (message: string, error: unknown) => void
+  /**
+   * An expired or missing session (`unauthorizedCodes`). The request fails after it settles, so
+   * show a re-login prompt without awaiting the user's answer.
+   */
   onUnauthorized?: (payload: unknown) => MaybePromise<void>
   refreshToken?: (payload: unknown) => MaybePromise<string | null | undefined>
   shouldRefreshToken?: (payload: unknown) => boolean
@@ -220,6 +225,8 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
 
   const notifyError = (error: RequestError) => {
     if (error.kind === 'cancel' || notifiedErrors.has(error)) return
+    // A sign-out prompt already tells the user; one toast per failed request would pile up.
+    if (error.isUnauthorized && adapter.onUnauthorized) return
     notifiedErrors.add(error)
     adapter.onError?.(error.message, error)
   }

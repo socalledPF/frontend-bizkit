@@ -91,6 +91,11 @@ export function createTrendOption(config: TrendOptionConfig): ChartOption {
   const units = new Set(series.map((item) => metrics[item.key]?.unit ?? ''))
   const axisUnit = units.size === 1 ? [...units][0] : ''
   const axisMetric = metrics[series[0]?.key ?? '']
+  // Counts (orders, visitors) have no fractions; ticks at 0.5 would round to repeated labels.
+  const whole = series.every((item) => {
+    const metric = metrics[item.key]
+    return (metric?.format ?? 'number') === 'number' && (metric?.precision ?? 0) === 0
+  })
   // A shared unit names the axis once instead of repeating on every tick.
   const tick = (value: number) =>
     formatMetric(axisUnit ? { ...axisMetric!, unit: undefined } : axisMetric, value, {
@@ -143,6 +148,7 @@ export function createTrendOption(config: TrendOptionConfig): ChartOption {
       type: 'value',
       name: axisUnit || undefined,
       splitNumber: 4,
+      minInterval: whole ? 1 : undefined,
       axisLabel: { formatter: tick }
     },
     dataZoom: zoom
@@ -201,6 +207,9 @@ export function createRankOption(config: RankOptionConfig): ChartOption {
   const items = topNWithOthers(config.data, config.topN ?? 10, config.othersLabel)
   const truncate = (name: string) =>
     name.length > maxLabelLength ? `${name.slice(0, maxLabelLength)}…` : name
+  // One unit for every bar: abbreviated by the largest, so an "Others" total past 10,000 does
+  // not leave the rest written in full.
+  const scaleBy = Math.max(0, ...items.map((item) => Math.abs(item.value)))
 
   return {
     aria,
@@ -231,7 +240,8 @@ export function createRankOption(config: RankOptionConfig): ChartOption {
           show: true,
           position: 'right',
           textBorderWidth: 0,
-          formatter: ({ value }: { value: unknown }) => formatMetric(metric, value, { locale })
+          formatter: ({ value }: { value: unknown }) =>
+            formatMetric(metric, value, { locale, scaleBy })
         }
       }
     ]

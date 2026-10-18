@@ -14,6 +14,7 @@
     "dev:naive": "corepack pnpm --filter @bizkit-internal/playground-naive dev",
     "dev:vant": "corepack pnpm --filter @bizkit-internal/playground-vant dev",
     "dev:screen": "corepack pnpm --filter @bizkit-internal/playground-screen dev",
+    "dev:example": "corepack pnpm --filter @bizkit-internal/example-store-ops dev",
     "dev:docs": "corepack pnpm --filter @bizkit-internal/docs dev",
     "docs:build": "corepack pnpm --filter @bizkit-internal/docs build",
     "test": "turbo run test",

@@ -23,6 +23,8 @@ export interface JsonSchema {
 export interface OpenApiDocument {
   components?: { schemas?: Record<string, JsonSchema> }
   definitions?: Record<string, JsonSchema>
+  /** Operations by path and lowercase method; used to generate only the endpoints that exist. */
+  paths?: Record<string, Record<string, unknown> | undefined>
 }
 
 const schemasOf = (document: OpenApiDocument) =>
@@ -36,7 +38,11 @@ export function resolveRef(document: OpenApiDocument, schema: JsonSchema): JsonS
   return resolveRef(document, target)
 }
 
-/** A component schema with `allOf` merged, so inherited base-entity fields are included. */
+/**
+ * A component schema with `allOf` merged, so inherited base-entity fields are included. The
+ * schema's own properties come first and win over inherited ones of the same name; referenced
+ * parts (e.g. RuoYi's `BaseEntity` with `createTime` and `remark`) follow.
+ */
 export function objectSchema(document: OpenApiDocument, name: string): JsonSchema {
   const schema = schemasOf(document)[name]
   if (!schema) {
@@ -45,11 +51,23 @@ export function objectSchema(document: OpenApiDocument, name: string): JsonSchem
   }
   const merge = (current: JsonSchema): JsonSchema => {
     const resolved = resolveRef(document, current)
-    const parts = (resolved.allOf ?? []).map(merge)
+    const parts = (resolved.allOf ?? []).map((part) => ({
+      inherited: Boolean(part.$ref),
+      schema: merge(part)
+    }))
+    const ordered = [
+      resolved,
+      ...parts.filter((part) => !part.inherited).map((part) => part.schema),
+      ...parts.filter((part) => part.inherited).map((part) => part.schema)
+    ]
+    const properties: Record<string, JsonSchema> = {}
+    for (const part of ordered) {
+      for (const [prop, value] of Object.entries(part.properties ?? {})) properties[prop] ??= value
+    }
     return {
       ...resolved,
-      properties: Object.assign({}, ...parts.map((part) => part.properties), resolved.properties),
-      required: [...parts.flatMap((part) => part.required ?? []), ...(resolved.required ?? [])]
+      properties,
+      required: [...new Set(ordered.flatMap((part) => part.required ?? []))]
     }
   }
   return merge(schema)

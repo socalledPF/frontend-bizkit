@@ -223,6 +223,12 @@ export interface FieldSchema<M extends object = Recordable> {
   disabled?: FieldFlag<M>
   /** Maps the field value onto the submitted payload, e.g. a date range to start/end keys. */
   transform?: (value: unknown, model: M) => Recordable
+  /**
+   * Reads the field's value from a record when a form is filled from one (edit, detail): the
+   * inverse of `transform`, e.g. a photo URL into an upload list, or `beginTime` and `endTime`
+   * into a date range. Returning `undefined` keeps the record's own value.
+   */
+  parse?: (record: Recordable) => unknown
   query?: boolean | QueryFacet<M>
   table?: boolean | ColumnFacet<M>
   list?: boolean | ListFacet<M>

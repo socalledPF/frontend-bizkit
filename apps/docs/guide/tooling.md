@@ -79,11 +79,13 @@ pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
 | `boolean` / `integer`、`number` / `date`  | `switch` / `number` / `date`                      |
 | `maxLength > 200` 的字符串                | `textarea`                                        |
 | 主键、`readOnly`、`format: date-time`     | 不出现在编辑表单                                  |
+| 没有描述的 `readOnly` 属性（如 `admin`）  | 跳过                                              |
+| `allOf` 继承的属性（如 `BaseEntity`）     | 排在实体自己的属性之后                            |
 | `date-time` 且在 `--query` 中             | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()` |
 | 嵌套对象、对象数组                        | 跳过                                              |
 | RuoYi 审计字段（`createBy`、`params` 等） | `ruoyi` 预设下跳过                                |
 
-主键默认是 `id`，没有时取第一个以 `Id` 结尾的属性；删除确认里称呼记录的字段优先取必填的文本属性。
+主键默认是 `id`，没有时取第一个以 `Id` 结尾的属性；删除确认里称呼记录的字段优先取必填的 `*Name` 属性（如 `shopName`），其次是其他必填文本属性，都没有时取第一个文本属性（如订单的 `orderNo`）。
 
 ### 接口约定
 
@@ -95,5 +97,7 @@ pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
 | 删除 | `DELETE {base}/{id1,id2}`        | 逐条 `DELETE {base}/{id}` |
 | 导出 | `POST {base}/export`（表单编码） | —                         |
 | 导入 | `POST {base}/importData`         | —                         |
+
+文档带有 `paths` 时（springdoc 默认如此），只生成 `{base}` 下实际存在的操作，权限码也只包含这些操作；例如只有查询、详情、导出的订单接口只会生成 `list` 与 `export`。文档里没有 `{base}` 下的路径时生成全部操作。
 
 生成的文件是普通源码，生成后可以随意修改；重新生成会覆盖同名文件，建议先提交再生成。

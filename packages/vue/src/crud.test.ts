@@ -109,6 +109,7 @@ const ModalForm = defineComponent({
     return () =>
       props.open
         ? h('div', { role: 'dialog', 'aria-label': props.title, 'data-readonly': props.readonly }, [
+            ...props.form.fields.map((field) => h('label', { class: 'field' }, field.label)),
             slots.actions?.(),
             h('button', { class: 'submit', onClick: submit }, props.submitText ?? 'submit')
           ])
@@ -160,6 +161,8 @@ function mountPage(
     platform?: 'pc' | 'mobile'
     grants?: string[]
     slots?: Record<string, (...args: any[]) => unknown>
+    props?: Recordable
+    schema?: unknown[]
   } = {}
 ) {
   const kit = createBizKit({
@@ -171,10 +174,11 @@ function mountPage(
   const confirm = vi.spyOn(kit.feedback, 'confirm')
   const wrapper = mount(BizCrudPage, {
     props: {
-      schema,
+      schema: (options.schema ?? schema) as typeof schema,
       api: (options.api ?? api()) as CrudApi<User>,
       entity: 'user',
-      permissions: options.permissions ?? {}
+      permissions: options.permissions ?? {},
+      ...options.props
     },
     slots: options.slots,
     attachTo: document.body,
@@ -259,6 +263,79 @@ describe('BizCrudPage actions', () => {
     expect(dialogs(wrapper)).toHaveLength(0)
   })
 
+  it('loads the full record before viewing or editing when the API has detail', async () => {
+    const calls = {
+      ...api(),
+      detail: vi.fn(async (row: User) => ({ email: `${row.name}@example.com` }))
+    }
+    const { wrapper } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Edit')!.trigger('click')
+    await flush()
+    expect(calls.detail).toHaveBeenCalledWith(rows[0])
+    const [editing] = dialogs(wrapper)
+    expect((editing.props('form') as FormController<User>).model).toMatchObject({
+      ...rows[0],
+      email: 'Ada@example.com'
+    })
+    editing.vm.$emit('update:open', false)
+    await nextTick()
+
+    // A failed load is reported by the request layer; no dialog opens.
+    calls.detail.mockRejectedValueOnce(new Error('gone'))
+    await button(wrapper, 'View')!.trigger('click')
+    await flush()
+    expect(dialogs(wrapper)).toHaveLength(0)
+  })
+
+  it('views the detail facet and loads editor options only when the editor opens', async () => {
+    const roles = vi.fn(async () => [{ label: 'Admin', value: 'admin' }])
+    const { wrapper } = mountPage({
+      schema: defineSchema<User & { role?: string; createdAt?: string }>([
+        { prop: 'id', label: 'ID', form: false },
+        { prop: 'name', label: 'Name', query: true },
+        { prop: 'role', label: 'Role', valueType: 'select', options: roles, detail: false },
+        { prop: 'createdAt', label: 'Created', form: false }
+      ])
+    })
+    await flush()
+    expect(roles).not.toHaveBeenCalled()
+
+    await button(wrapper, 'View')!.trigger('click')
+    await flush()
+    const labels = () => wrapper.findAll('[role="dialog"] .field').map((field) => field.text())
+    expect(labels()).toEqual(['ID', 'Name', 'Created'])
+    expect(roles).not.toHaveBeenCalled()
+    dialogs(wrapper)[0].vm.$emit('update:open', false)
+    await nextTick()
+
+    await button(wrapper, 'Create')!.trigger('click')
+    await flush()
+    expect(labels()).toEqual(['Name', 'Role'])
+    expect(roles).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets custom batch actions select rows without delete', async () => {
+    const toolbar = vi.fn(({ selected }: { selected: User[] }) =>
+      h('span', { class: 'picked' }, String(selected.length))
+    )
+    const { wrapper } = mountPage({
+      api: { list: api().list },
+      props: { selectable: true },
+      slots: { toolbar }
+    })
+    await flush()
+
+    expect(wrapper.find('.row input').attributes('disabled')).toBeUndefined()
+    expect(wrapper.findComponent(ProTable).props('actionsWidth')).toBe(160)
+    await wrapper.setProps({ actionsWidth: 220 })
+    expect(wrapper.findComponent(ProTable).props('actionsWidth')).toBe(220)
+    await wrapper.findAll('.row input')[1].trigger('change')
+    expect(wrapper.get('.picked').text()).toBe('2')
+    expect((wrapper.vm as unknown as { selected: User[] }).selected).toEqual(rows)
+  })
+
   it('deletes after confirmation, single or selected, and keeps rows on failure', async () => {
     const calls = api()
     const { wrapper, confirm, message } = mountPage({ api: calls })
@@ -326,6 +403,20 @@ describe('BizCrudPage actions', () => {
       expect.objectContaining({ content: 'Imported 2 rows' })
     )
     expect(calls.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('passes import options to the import dialog', async () => {
+    const { wrapper } = mountPage({
+      props: { importOptions: { accept: '.csv', title: 'Import users' } }
+    })
+    await flush()
+
+    await button(wrapper, 'Import')!.trigger('click')
+    expect(wrapper.findComponent(BizImportDialog).props()).toMatchObject({
+      accept: '.csv',
+      title: 'Import users'
+    })
+    expect(dialogs(wrapper)[0].props('title')).toBe('Import users')
   })
 
   it('renders an infinite list without batch actions on mobile', async () => {

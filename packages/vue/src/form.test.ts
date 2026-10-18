@@ -99,6 +99,8 @@ afterEach(() => {
 describe('useForm state', () => {
   it('builds the model and resolves fields for rendering', async () => {
     const form = setup({ schema: userSchema(), initialValues: { id: 3, name: 'Ada' } })
+    // Reading the fields, as rendering does, starts their option loaders.
+    void form.fields
     await flush()
 
     expect(form.model).toMatchObject({ id: 3, name: 'Ada', role: 'user', province: 'zj' })
@@ -160,6 +162,10 @@ describe('useForm state', () => {
       kit({ dict })
     )
     await flush()
+    // Nothing loads until the fields are read, e.g. for a dialog that is never opened.
+    expect(dict).not.toHaveBeenCalled()
+    void form.fields
+    await flush()
 
     expect(dict).toHaveBeenCalledWith('st')
     expect(form.fields[0].options).toEqual([{ label: '正常', value: '0' }])
@@ -176,6 +182,7 @@ describe('useForm state', () => {
       },
       null
     )
+    void form.fields
     await flush()
 
     expect(form.fields.map((field) => field.optionsLoading)).toEqual([false, false])
@@ -329,6 +336,7 @@ describe('option loading reactivity', () => {
     })
 
     expect(form.fields[0]).toMatchObject({ options: [], optionsLoading: true })
+    await Promise.resolve()
     release([{ label: 'A', value: 'a' }])
     await flush()
     expect(form.fields[0]).toMatchObject({

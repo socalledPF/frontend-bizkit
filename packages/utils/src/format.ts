@@ -95,6 +95,11 @@ export interface CompactFormatOptions {
   /** Maximum fraction digits; trailing zeros are dropped. */
   precision?: number
   nullText?: string
+  /**
+   * Picks the unit for this magnitude instead of the value's own, so a set of numbers shares
+   * one unit: with `scaleBy: 12_000`, 9,139 is written 0.9万 next to 1.2万.
+   */
+  scaleBy?: number
 }
 
 const compactScales = {
@@ -114,7 +119,7 @@ export function formatCompact(
   value: string | number | null | undefined,
   options: CompactFormatOptions = {}
 ): string {
-  const { locale = 'zh-CN', precision = 1, nullText = '' } = options
+  const { locale = 'zh-CN', precision = 1, nullText = '', scaleBy } = options
 
   if (value == null || value === '') {
     return nullText
@@ -127,7 +132,8 @@ export function formatCompact(
   }
 
   const scales = locale.toLowerCase().startsWith('zh') ? compactScales.zh : compactScales.en
-  const scale = scales.find((item) => Math.abs(amount) >= item.value)
+  const magnitude = Math.abs(scaleBy ?? amount)
+  const scale = scales.find((item) => magnitude >= item.value)
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: precision }).format(
     scale ? amount / scale.value : amount
   )

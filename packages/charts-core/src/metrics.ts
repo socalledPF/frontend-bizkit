@@ -53,6 +53,11 @@ export interface MetricFormatOptions {
    * `true` abbreviates from the locale's first unit (axis ticks).
    */
   compact?: boolean
+  /**
+   * Abbreviates by this magnitude rather than the value's own, so labels in one chart share a
+   * unit; pass the largest value shown.
+   */
+  scaleBy?: number
   /** Shown for empty or non-numeric values; default `-`. */
   nullText?: string
 }
@@ -78,10 +83,12 @@ export function formatMetric(
   // Values read on their own (cards, labels) stay in full below 10,000; axis ticks, which ask
   // for `compact` explicitly, abbreviate from the locale's first unit (1K).
   const compactFrom = options.compact && !locale.toLowerCase().startsWith('zh') ? 1e3 : 1e4
-  const compact = (options.compact ?? metric?.compact ?? true) && Math.abs(number) >= compactFrom
+  const compact =
+    (options.compact ?? metric?.compact ?? true) &&
+    Math.abs(options.scaleBy ?? number) >= compactFrom
   const precision = metric?.precision ?? (compact ? 1 : format === 'money' ? 2 : 0)
   const body = compact
-    ? formatCompact(number, { locale, precision })
+    ? formatCompact(number, { locale, precision, scaleBy: options.scaleBy })
     : format === 'money'
       ? formatMoney(number, { precision })
       : new Intl.NumberFormat(locale, { maximumFractionDigits: precision }).format(number)

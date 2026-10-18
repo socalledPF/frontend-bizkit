@@ -39,7 +39,13 @@ export {
   queryFormProps,
   type FieldComponentProps
 } from './contracts'
-export { BizCrudPage, crudPageProps, type CrudApi, type CrudPermissions } from './crud'
+export {
+  BizCrudPage,
+  crudPageProps,
+  type CrudApi,
+  type CrudImportOptions,
+  type CrudPermissions
+} from './crud'
 export { createDictStore, type DictLoader, type DictStore } from './dict'
 export { BizImportDialog, importDialogProps, type ImportRequest } from './importDialog'
 export { useDisplayText } from './display'

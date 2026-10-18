@@ -87,12 +87,11 @@ describe('@bizkit/request', () => {
     expect(onError).toHaveBeenCalledWith('保存失败', expect.any(RequestError))
   })
 
-  it('calls onUnauthorized for configured unauthorized codes', async () => {
+  it('calls onUnauthorized for configured unauthorized codes instead of onError', async () => {
     const onUnauthorized = vi.fn()
+    const onError = vi.fn()
     const client = createRequest({
-      adapter: {
-        onUnauthorized
-      },
+      adapter: { onUnauthorized, onError },
       axiosAdapter: mockAdapter({ code: 401, msg: '登录已过期' })
     })
 
@@ -100,6 +99,16 @@ describe('@bizkit/request', () => {
       isUnauthorized: true
     })
     expect(onUnauthorized).toHaveBeenCalledWith({ code: 401, msg: '登录已过期' })
+    // The sign-out prompt is the message; no toast per failed request.
+    expect(onError).not.toHaveBeenCalled()
+
+    const unhandled = vi.fn()
+    const bare = createRequest({
+      adapter: { onError: unhandled },
+      axiosAdapter: mockAdapter({ code: 401, msg: '登录已过期' })
+    })
+    await expect(bare.get('/profile')).rejects.toMatchObject({ isUnauthorized: true })
+    expect(unhandled).toHaveBeenCalledWith('登录已过期', expect.any(RequestError))
   })
 
   it('parses filenames from download responses', async () => {
@@ -228,7 +237,7 @@ describe('@bizkit/request', () => {
     expect(refreshToken).toHaveBeenCalledTimes(1)
     expect(transport).toHaveBeenCalledTimes(2)
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
-    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError).not.toHaveBeenCalled()
   })
 
   it('limits token refresh retries for HTTP unauthorized responses', async () => {
@@ -259,7 +268,7 @@ describe('@bizkit/request', () => {
     expect(refreshToken).toHaveBeenCalledTimes(1)
     expect(transport).toHaveBeenCalledTimes(2)
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
-    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError).not.toHaveBeenCalled()
   })
 
   it('parses business errors embedded in Blob downloads', async () => {

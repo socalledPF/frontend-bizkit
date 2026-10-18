@@ -1,0 +1,38 @@
+{
+  "name": "@bizkit-internal/example-store-ops",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@bizkit/adapter-ruoyi": "workspace:*",
+    "@bizkit/charts": "workspace:*",
+    "@bizkit/charts-core": "workspace:*",
+    "@bizkit/core": "workspace:*",
+    "@bizkit/element-plus": "workspace:*",
+    "@bizkit/request": "workspace:*",
+    "@bizkit/screen": "workspace:*",
+    "@bizkit/shared": "workspace:*",
+    "@bizkit/theme": "workspace:*",
+    "@bizkit/utils": "workspace:*",
+    "@bizkit/vue": "workspace:*",
+    "axios": "^1.7.9",
+    "echarts": "^6.1.0",
+    "element-plus": "^2.14.7",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.41",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@bizkit/codegen": "workspace:*",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "~5.9.0",
+    "vite": "^8.1.0",
+    "vue-tsc": "^3.3.0"
+  }
+}

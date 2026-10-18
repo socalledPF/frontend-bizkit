@@ -127,8 +127,11 @@ const option = computed(() => {
         label: props.labels
           ? {
               show: true,
+              // Regions without a value show their name only, not a dash.
               formatter: ({ name, value }: { name: string; value: unknown }) =>
-                `{name|${plain(name)}}\n{value|${plain(format(value))}}`,
+                Number.isFinite(value)
+                  ? `{name|${plain(name)}}\n{value|${plain(format(value))}}`
+                  : `{name|${plain(name)}}`,
               textBorderColor: colorBgContainer,
               textBorderWidth: 2,
               rich: {

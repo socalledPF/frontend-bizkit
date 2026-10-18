@@ -16,6 +16,7 @@ export interface CompactFormatOptions {
     // (undocumented)
     nullText?: string;
     precision?: number;
+    scaleBy?: number;
 }
 
 // @public (undocumented)

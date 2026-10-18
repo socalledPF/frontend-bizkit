@@ -10,7 +10,10 @@ const doc = document as OpenApiDocument
 describe('objectSchema', () => {
   it('merges allOf parts and reports unknown schemas', () => {
     const user = objectSchema(doc, 'SysUser')
-    expect(Object.keys(user.properties!)).toContain('createTime')
+    const props = Object.keys(user.properties!)
+    // Own fields first, inherited audit fields after them.
+    expect(props.slice(0, 2)).toEqual(['userId', 'userName'])
+    expect(props.indexOf('createTime')).toBeGreaterThan(props.indexOf('roles'))
     expect(user.required).toEqual(['userName', 'nickName'])
     expect(() => objectSchema(doc, 'Nope')).toThrow('available: BaseEntity, SysDept, SysUser')
     expect(() => objectSchema({ definitions: { A: { $ref: '#/definitions/B' } } }, 'A')).toThrow(
@@ -36,23 +39,22 @@ describe('generateCrud (ruoyi)', () => {
     expect(schema).toContain('export interface User {')
     expect(schema).toContain('  userId?: number')
     expect(schema).toContain('  userName: string')
-    expect(schema).toContain('  status?: "0" | "1"')
+    expect(schema).toContain("  status?: '0' | '1'")
     expect(schema).toContain('  roleIds?: number[]')
     expect(schema).toContain(
-      '{ prop: "userId", label: "用户ID", valueType: \'number\', form: false, list: false, detail: false }'
+      "{ prop: 'userId', label: '用户ID', valueType: 'number', form: false, list: false, detail: false }"
     )
     expect(schema).toContain(
-      '{ prop: "userName", label: "用户账号", rules: [{ required: true }, { min: 2 }, { max: 30 }], query: true }'
+      "{ prop: 'userName', label: '用户账号', rules: [{ required: true }, { min: 2 }, { max: 30 }], query: true }"
     )
-    expect(schema).toContain('label: "用户\\"昵称\\""')
+    expect(schema).toContain(`label: '用户"昵称"'`)
     expect(schema).toContain("rules: [{ format: 'email' }]")
-    expect(schema).toContain('rules: [{ pattern: new RegExp("^1[3-9]\\\\d{9}$") }]')
+    expect(schema).toContain("rules: [{ pattern: new RegExp('^1[3-9]\\\\d{9}$') }]")
     expect(schema).toContain(
-      'valueType: \'select\', options: [{ label: "正常", value: "0" }, { label: "停用", value: "1" }], query: true'
+      "valueType: 'select', options: [{ label: '正常', value: '0' }, { label: '停用', value: '1' }], query: true"
     )
-    expect(schema).toContain('valueType: \'select\', dict: "sys_user_sex"')
+    expect(schema).toContain("valueType: 'select', dict: 'sys_user_sex'")
     expect(schema).toContain('rules: [{ min: 18 }, { max: 65 }]')
-    expect(schema).toContain("valueType: 'switch', form: false")
     expect(schema).toContain("valueType: 'date'")
     expect(schema).toContain("valueType: 'textarea'")
     expect(schema).toContain(
@@ -60,19 +62,20 @@ describe('generateCrud (ruoyi)', () => {
     )
   })
 
-  it('skips nested objects and RuoYi audit fields', () => {
-    for (const prop of ['dept', 'roles', 'createBy', 'params', 'searchValue']) {
-      expect(schema).not.toContain(`prop: "${prop}"`)
+  it('skips nested objects, RuoYi audit fields and undescribed read-only helpers', () => {
+    for (const prop of ['dept', 'roles', 'createBy', 'params', 'searchValue', 'admin']) {
+      expect(schema).not.toContain(`prop: '${prop}'`)
     }
+    expect(schema.indexOf("prop: 'userId'")).toBeLessThan(schema.indexOf("prop: 'createTime'"))
   })
 
   it('generates RuoYi endpoints and a CRUD page', () => {
-    expect(files['api.ts']).toContain('request.get("/system/user/list", { params, signal })')
+    expect(files['api.ts']).toContain("request.get('/system/user/list', { params, signal })")
     expect(files['api.ts']).toContain(
       "request.delete(`/system/user/${rows.map((row) => row.userId).join(',')}`)"
     )
-    expect(files['api.ts']).toContain('export: ruoyiExport(request, "/system/user/export")')
-    expect(files['api.ts']).toContain('import { request } from "../../bizkit"')
+    expect(files['api.ts']).toContain("export: ruoyiExport(request, '/system/user/export')")
+    expect(files['api.ts']).toContain("import { request } from '../../bizkit'")
     expect(files['api.ts']).not.toMatch(/,\s*,/)
     expect(files['Page.vue']).toContain('entity="用户"')
     expect(files['Page.vue']).toContain('row-key="userId"')
@@ -94,17 +97,62 @@ describe('generateCrud options', () => {
     expect(files['api.ts']).toContain(
       "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@bizkit/adapter-ruoyi'"
     )
-    expect(files['api.ts']).toContain('import: ruoyiImport(request, "/system/user/importData")')
+    expect(files['api.ts']).toContain("import: ruoyiImport(request, '/system/user/importData')")
     expect(files['api.ts']).toContain(
-      'importTemplate: ruoyiImportTemplate(request, "/system/user/importTemplate", "用户导入模板.xlsx")'
+      "importTemplate: ruoyiImportTemplate(request, '/system/user/importTemplate', '用户导入模板.xlsx')"
     )
     expect(files['Page.vue']).toContain(
       "import { BizCrudPage, type CrudPermissions } from '@bizkit/vue'"
     )
     expect(files['Page.vue']).toContain(
-      '  remove: "system:user:remove",\n  export: "system:user:export",\n  import: "system:user:import"'
+      "  remove: 'system:user:remove',\n  export: 'system:user:export',\n  import: 'system:user:import'"
     )
     expect(files['Page.vue']).toContain(':permissions="permissions"')
+  })
+
+  it('generates only the operations the document lists, with their permissions', () => {
+    const files = generateCrud({
+      document: {
+        paths: {
+          '/store/order/list': { get: {} },
+          '/store/order/{orderId}': { get: {} },
+          '/store/order/ship/{orderIds}': { put: {} },
+          '/store/order/export': { post: {} }
+        },
+        components: {
+          schemas: {
+            StoreOrder: {
+              type: 'object',
+              required: ['shopName'],
+              properties: {
+                orderId: { type: 'integer' },
+                orderNo: { type: 'string', readOnly: true, description: '订单号' },
+                shopCode: { type: 'string', description: '门店编码' },
+                shopName: { type: 'string', description: '门店' }
+              }
+            }
+          }
+        }
+      },
+      schema: 'StoreOrder',
+      base: '/store/order',
+      permission: 'store:order',
+      importable: true
+    })
+
+    expect(files['api.ts']).toContain(
+      "list: (params, { signal }) => request.get('/store/order/list'"
+    )
+    expect(files['api.ts']).toContain("export: ruoyiExport(request, '/store/order/export')")
+    for (const operation of ['create:', 'update:', 'remove:', 'import:']) {
+      expect(files['api.ts']).not.toContain(operation)
+    }
+    expect(files['api.ts']).toContain("import { ruoyiExport } from '@bizkit/adapter-ruoyi'")
+    expect(files['Page.vue']).toContain(
+      "const permissions: CrudPermissions = {\n  export: 'store:order:export'\n}"
+    )
+    // A required *Name field names the record.
+    expect(files['Page.vue']).toContain('title-prop="shopName"')
   })
 
   it('refuses import outside the RuoYi preset', () => {
@@ -139,7 +187,7 @@ describe('generateCrud (rest)', () => {
 
     expect(files['schema.ts']).not.toContain('ruoyi')
     expect(files['schema.ts']).toContain("query: { valueType: 'dateRange' }")
-    expect(files['api.ts']).toContain('request.get("/item", { params, signal })')
+    expect(files['api.ts']).toContain("request.get('/item', { params, signal })")
     expect(files['api.ts']).toContain('request.put(`/item/${payload.id}`, payload)')
     expect(files['api.ts']).toContain(
       'Promise.all(rows.map((row) => request.delete(`/item/${row.id}`)))'

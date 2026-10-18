@@ -88,15 +88,19 @@ export function viewSchema<M extends object, V extends SchemaView>(
 
 /**
  * Builds a fresh model: a deep copy of `source` (keeping keys outside the schema, such as ids)
- * with schema defaults filled in wherever `source` lacks the key.
+ * with schema defaults filled in wherever `source` lacks the key. When `source` is a record,
+ * fields with `parse` read their value from it.
  */
 export function createModel<M extends object = Recordable>(
-  fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue'>>,
+  fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse'>>,
   source: Partial<NoInfer<M>> = {}
 ): M {
   const model = cloneValue(source) as Recordable
+  const fromRecord = Object.keys(source).length > 0
   for (const field of fields) {
-    if (!Object.hasOwn(model, field.prop)) model[field.prop] = cloneValue(field.defaultValue)
+    const parsed = fromRecord && field.parse ? field.parse(source as Recordable) : undefined
+    if (parsed !== undefined) model[field.prop] = cloneValue(parsed)
+    else if (!Object.hasOwn(model, field.prop)) model[field.prop] = cloneValue(field.defaultValue)
   }
   return model as M
 }

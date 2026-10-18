@@ -155,7 +155,8 @@ describe('createTrendOption', () => {
 
     expect(option.legend).toMatchObject({ show: true })
     expect(option.xAxis).toMatchObject({ boundaryGap: true })
-    expect(option.yAxis).toMatchObject({ name: undefined })
+    // Money allows fractions, so the mixed axis keeps fractional ticks.
+    expect(option.yAxis).toMatchObject({ name: undefined, minInterval: undefined })
     expect(series[0].itemStyle).toEqual({ borderWidth: 2 })
     expect(series[1].itemStyle).toEqual({ borderRadius: [4, 4, 0, 0] })
     expect(series[0].endLabel).toBeUndefined()
@@ -174,7 +175,8 @@ describe('createTrendOption', () => {
       series: [{ key: 'orders' }],
       metrics
     })
-    expect(option.yAxis).toMatchObject({ name: '单' })
+    // Order counts are whole numbers: no 0.5 ticks that would round to repeated labels.
+    expect(option.yAxis).toMatchObject({ name: '单', minInterval: 1 })
     expect(call((option.yAxis as any).axisLabel.formatter, 3000)).toBe('3,000')
     expect(call((option.yAxis as any).axisLabel.formatter, 30000)).toBe('3万')
     expect(call((option.tooltip as any).formatter, { seriesIndex: 0, value: 3 })).toBe(
@@ -209,6 +211,29 @@ describe('createRankOption', () => {
     expect(call(series.label.formatter, { value: 120 })).toBe('120单')
     expect(call((option.tooltip as any).formatter, { name: '<x>', value: 3 })).toBe(
       '&lt;x&gt;: 3单'
+    )
+  })
+
+  it('writes every label in the unit of the largest bar', () => {
+    const option = createRankOption({
+      data: [
+        { name: '旗舰店', value: 9_139 },
+        { name: '机场店', value: 5_478 },
+        { name: '老城店', value: 4_000 },
+        { name: '港口店', value: 3_500 }
+      ],
+      metric: metrics.revenue,
+      topN: 1,
+      othersLabel: '其他'
+    })
+    const [series] = option.series as Array<Record<string, any>>
+
+    // "Others" sums to 12,978, so the 9,139 bar is written in 万 as well.
+    expect(call(series.label.formatter, { value: 12_978 })).toBe('¥1.3万')
+    expect(call(series.label.formatter, { value: 9_139 })).toBe('¥0.9万')
+    // Tooltips keep the exact figure.
+    expect(call((option.tooltip as any).formatter, { name: '旗舰店', value: 9_139 })).toBe(
+      '旗舰店: ¥9,139.00'
     )
   })
 })

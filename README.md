@@ -43,9 +43,11 @@ apps/
   playground-shared/ 与 UI 无关的演示页，只依赖 @bizkit/vue 契约
   playground-*/      三个壳应用，各自选择一个适配器渲染同一个演示页
   docs/              VitePress 文档
+examples/
+  store-ops/         模拟项目：RuoYi 风格的门店运营后台与运营大屏，内置模拟后端
 tests/
   conformance/       适配器一致性测试套件，每个适配器包执行一次
-  e2e/               Playwright + axe，同一份用例跑三个 playground
+  e2e/               Playwright + axe，同一份用例跑三个 playground，另有示例项目的流程用例
 scripts/             构建产物、发布包、消费者与体积检查
 ```
 
@@ -61,13 +63,14 @@ pnpm dev:element-plus   # http://localhost:4181
 pnpm dev:naive          # http://localhost:4182
 pnpm dev:vant           # http://localhost:4183
 pnpm dev:screen         # http://localhost:4184（大屏，不使用 UI 库）
+pnpm dev:example        # http://localhost:4185（模拟项目，admin / admin123）
 pnpm dev:docs
 
 pnpm verify             # 完整门禁（不要用 pnpm ci：pnpm 11 内置的 ci 是干净安装）
 pnpm test:e2e           # 浏览器测试（会自动启动三个 playground）
 ```
 
-playground 通过别名直接引用各包源码，修改后即时热更新；单测、一致性测试和消费者检查使用构建产物。
+playground 通过别名直接引用各包源码，修改后即时热更新；单测、一致性测试、消费者检查和模拟项目使用构建产物（模拟项目修改包后需先 `pnpm build`）。
 
 包名 `@bizkit/*` 是占位 scope，正式 scope 确定后在 `package.json`、`tsconfig.base.json`
 的 `paths`、`.npmrc.example` 与 ESLint 分层规则中统一替换。

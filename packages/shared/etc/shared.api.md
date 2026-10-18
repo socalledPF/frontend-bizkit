@@ -113,6 +113,7 @@ export interface FieldSchema<M extends object = Recordable> {
     // (undocumented)
     list?: boolean | ListFacet<M>;
     options?: FieldOptionsSource<M>;
+    parse?: (record: Recordable) => unknown;
     // (undocumented)
     placeholder?: string;
     // (undocumented)

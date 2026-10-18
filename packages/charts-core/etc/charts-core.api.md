@@ -95,6 +95,7 @@ export interface MetricFormatOptions {
     // (undocumented)
     locale?: string;
     nullText?: string;
+    scaleBy?: number;
 }
 
 // @public (undocumented)

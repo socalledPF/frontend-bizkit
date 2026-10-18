@@ -562,6 +562,9 @@ describe('BizGeoMap', () => {
     expect(option.series[0].label.formatter({ name: '华{东}', value: 120 })).toBe(
       '{name|华东}\n{value|120单}'
     )
+    expect(option.series[0].label.formatter({ name: '西区', value: Number.NaN })).toBe(
+      '{name|西区}'
+    )
     expect(option.series[1]).toMatchObject({
       type: 'effectScatter',
       coordinateSystem: 'geo',

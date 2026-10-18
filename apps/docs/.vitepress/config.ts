@@ -25,7 +25,8 @@ export default defineConfig({
             { text: '宿主能力', link: '/guide/host-capabilities' },
             { text: '对接 RuoYi', link: '/guide/ruoyi' },
             { text: '架构总览', link: '/guide/architecture' },
-            { text: '从 frontend-kit 迁移', link: '/guide/migration' }
+            { text: '从 frontend-kit 迁移', link: '/guide/migration' },
+            { text: '模拟项目验证', link: '/guide/validation' }
           ]
         },
         {

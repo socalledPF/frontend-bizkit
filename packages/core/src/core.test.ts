@@ -124,6 +124,32 @@ describe('createModel', () => {
   it('keeps explicit undefined from the source', () => {
     expect(createModel(schema, { enabled: undefined }).enabled).toBeUndefined()
   })
+
+  it('reads parsed fields from a record, the inverse of transform', () => {
+    const fields = defineSchema<{ photo: unknown; period: unknown }>([
+      {
+        prop: 'photo',
+        label: 'Photo',
+        defaultValue: [],
+        parse: (record) => (record.photo ? [{ name: 'photo', url: record.photo }] : [])
+      },
+      {
+        prop: 'period',
+        label: 'Period',
+        parse: (record) => (record.begin ? [record.begin, record.end] : undefined)
+      }
+    ])
+
+    expect(
+      createModel(fields, { photo: '/a.png', begin: '2026-01-01', end: '2026-01-31' } as never)
+    ).toMatchObject({
+      photo: [{ name: 'photo', url: '/a.png' }],
+      period: ['2026-01-01', '2026-01-31']
+    })
+    // Undefined keeps the record's own value; a new model gets defaults without parsing.
+    expect(createModel(fields, { period: 'raw' } as never).period).toBe('raw')
+    expect(createModel(fields)).toEqual({ photo: [], period: undefined })
+  })
 })
 
 describe('viewSchema', () => {

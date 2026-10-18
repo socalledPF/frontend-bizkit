@@ -47,6 +47,27 @@ app.use(
 )
 ```
 
+会话过期（`code` 401 或 HTTP 401）时只调用 `onUnauthorized`，不再调用 `onError`，避免每个失败的请求各弹一条提示。会话过期时往往有多个请求同时失败；若要像 RuoYi 一样弹出“重新登录”确认框，用一个标记只弹一次，并且不要在 `onUnauthorized` 里等待用户的选择（请求会在它结束后才失败）：
+
+```ts
+let relogin = false
+function onUnauthorized() {
+  if (relogin) return
+  relogin = true
+  ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+    confirmButtonText: '重新登录',
+    type: 'warning'
+  })
+    .then(() =>
+      useUserStore()
+        .logOut()
+        .then(() => (location.href = '/index'))
+    )
+    .catch(() => undefined)
+    .finally(() => (relogin = false))
+}
+```
+
 | 函数                  | 作用                                                                                                     |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
 | `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；其余选项原样合并                                                       |
