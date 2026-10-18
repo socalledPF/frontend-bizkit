@@ -13,6 +13,7 @@ import {
   BizGeoMap,
   BizRealtimeBadge,
   BizScreen,
+  BizScreenHeader,
   BizScreenLayout,
   BizScreenPanel,
   BizScrollBoard,
@@ -124,6 +125,59 @@ describe('BizScreen', () => {
     await nextTick()
     expect(fullscreen).toBe(false)
     wrapper.unmount()
+  })
+})
+
+describe('BizScreenHeader', () => {
+  function measure(width: number, height: number) {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(height)
+  }
+
+  it('frames the title plate from its measured size, keeping the shoulder slope', async () => {
+    measure(1872, 88)
+    const wrapper = mount(BizScreenHeader, {
+      props: { title: '监控中心' },
+      slots: { left: () => 'note', right: () => h('button', 'Full screen') }
+    })
+    await nextTick()
+
+    expect(wrapper.get('h1').text()).toBe('监控中心')
+    expect(wrapper.get('.is-left').text()).toBe('note')
+    expect(wrapper.get('.is-right button').text()).toBe('Full screen')
+    expect(wrapper.attributes('style')).toContain('--bk-title-width: 640px')
+    expect(wrapper.attributes('style')).toContain('--bk-wing: 70px')
+    const svg = wrapper.get('svg')
+    expect(svg.attributes()).toMatchObject({ 'aria-hidden': 'true', viewBox: '0 0 1872 88' })
+    expect(wrapper.get('.bk-screen-header__outline').attributes('d')).toBe(
+      'M 1 58 V 70 H 616 L 644 86 H 1228 L 1256 70 H 1871 V 58'
+    )
+    expect(wrapper.get('.bk-screen-header__accent').attributes()).toMatchObject({
+      x: '840',
+      y: '84',
+      width: '192'
+    })
+    const chevrons = wrapper.findAll('.bk-screen-header__chevron')
+    expect(chevrons).toHaveLength(6)
+    expect(chevrons[0].attributes('d')).toBe('M 588 61 h -12 l 6 6 h 12 Z')
+    expect(chevrons[1].attributes('d')).toBe('M 1284 61 h 12 l -6 6 h -12 Z')
+    expect(chevrons.map((chevron) => chevron.attributes('style'))).toContain('opacity: 0.4;')
+  })
+
+  it('keeps a minimum plate on narrow headers and waits for a size before drawing', async () => {
+    measure(300, 60)
+    const narrow = mount(BizScreenHeader, {
+      props: { title: 'x', titleWidth: 400 },
+      slots: { title: () => h('img', { alt: 'Logo' }) }
+    })
+    await nextTick()
+    expect(narrow.get('.bk-screen-header__outline').attributes('d')).toContain('H 70 L 90 58')
+    expect(narrow.find('h1 img').exists()).toBe(true)
+
+    measure(0, 0)
+    const hidden = mount(BizScreenHeader, { props: { title: 'x' } })
+    await nextTick()
+    expect(hidden.find('svg').exists()).toBe(false)
   })
 })
 

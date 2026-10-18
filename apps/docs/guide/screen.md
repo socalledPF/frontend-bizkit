@@ -44,6 +44,17 @@ import '@bizkit/screen/style.css'
 
 `BizScreenLayout` 是一个具名区域网格：`header`、`left`、`center`、`right`、`footer`。`columns` 设置三列宽度，`header`、`footer` 设置行高，未使用的插槽不占行。每个区域是纵向 flex 容器，放入多个面板时按 `grow` 分配高度。
 
+`BizScreenHeader` 是大屏顶部的标题栏：居中的标题牌带斜肩、渐变底色和发光下划线，两侧的细线延伸到边缘，并以与面板四角相同的折角收尾，和下方面板的边框相互呼应。`#left`、`#right` 插槽放说明、时钟、连接状态等，`title-width` 设置标题牌宽度（默认 640）。边框按实际尺寸绘制，任何宽度下斜角都不变形。
+
+```vue
+<template #header>
+  <BizScreenHeader title="智慧经营监控中心">
+    <template #left>演示数据</template>
+    <template #right><BizRealtimeBadge v-bind="status" /><BizClock /></template>
+  </BizScreenHeader>
+</template>
+```
+
 `BizScreenPanel` 提供标题和边框样式（`corner` 四角、`line` 顶线、`plain` 无边框），`#extra` 插槽放在标题右侧。直接放在面板里的图表、地图和仪表盘会自动填满剩余空间，无需指定高度。
 
 ## 实时数据

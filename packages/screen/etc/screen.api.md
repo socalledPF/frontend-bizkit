@@ -97,17 +97,22 @@ export const BizScreen: typeof __VLS_export_6;
 // Warning: (ae-forgotten-export) The symbol "__VLS_export_7" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export const BizScreenLayout: typeof __VLS_export_7;
+export const BizScreenHeader: typeof __VLS_export_7;
 
 // Warning: (ae-forgotten-export) The symbol "__VLS_export_8" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export const BizScreenPanel: typeof __VLS_export_8;
+export const BizScreenLayout: typeof __VLS_export_8;
 
 // Warning: (ae-forgotten-export) The symbol "__VLS_export_9" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export const BizScrollBoard: typeof __VLS_export_9;
+export const BizScreenPanel: typeof __VLS_export_9;
+
+// Warning: (ae-forgotten-export) The symbol "__VLS_export_10" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export const BizScrollBoard: typeof __VLS_export_10;
 
 // @public
 export function createRealtimeHub<M = unknown>(source: RealtimeSource<M>, options?: RealtimeHubOptions<M>): RealtimeHub;
