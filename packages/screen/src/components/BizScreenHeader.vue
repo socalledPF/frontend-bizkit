@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, useId, useTemplateRef } from 'vue'
+import { useElementSize } from '../size'
 
 const props = withDefaults(
   defineProps<{
@@ -11,9 +12,8 @@ const props = withDefaults(
 )
 
 const root = useTemplateRef<HTMLElement>('root')
-const size = shallowRef({ width: 0, height: 0 })
+const size = useElementSize(root)
 const gradientId = `bk-screen-header-${useId()}`
-let observer: ResizeObserver | undefined
 
 // Drawn from the measured size rather than a stretched viewBox, so the angled shoulders keep
 // their slope at any width.
@@ -41,19 +41,6 @@ const frame = computed(() => {
     height: wing
   }
 })
-
-function measure() {
-  if (root.value) size.value = { width: root.value.clientWidth, height: root.value.clientHeight }
-}
-
-onMounted(() => {
-  measure()
-  if (typeof ResizeObserver !== 'undefined') {
-    observer = new ResizeObserver(measure)
-    observer.observe(root.value!)
-  }
-})
-onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>

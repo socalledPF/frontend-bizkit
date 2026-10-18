@@ -14,7 +14,7 @@ const columns: ScrollColumn[] = [
 </script>
 
 <template>
-  <BizScreenPanel title="实时订单" variant="line">
+  <BizScreenPanel title="实时订单" variant="double">
     <BizScrollBoard
       :columns="columns"
       :rows="orders.data ?? []"

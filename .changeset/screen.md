@@ -8,7 +8,8 @@
 
 Display screens. New package `@bizkit/screen`: `BizScreen` (a scaling stage with fit, width,
 height and stretch modes that raises chart resolution when scaled up), `BizScreenLayout`,
-`BizScreenPanel`, `BizScreenHeader` (a framed title bar echoing the panel corners), realtime data with `useRealtime` and `createRealtimeHub` (polling, WebSocket
+`BizScreenPanel`, `BizScreenHeader` (a framed title bar echoing the panel corners), panel frames (`corner`,
+`notch`, `tab`, `bar`, `glow`, `double`, `line`, `plain`), realtime data with `useRealtime` and `createRealtimeHub` (polling, WebSocket
 and SSE with backoff reconnects, heartbeats, staleness and pausing while hidden),
 `BizRealtimeBadge`, `BizCountUp`, `BizScrollBoard`, `BizCarousel`, `BizClock`, `BizGauge` and
 `BizGeoMap` with host-supplied GeoJSON. `@bizkit/theme` adds `screenTokens` and marks dark chart

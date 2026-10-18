@@ -29,4 +29,4 @@ export {
   type WebSocketSource
 } from './realtime'
 export { layoutStage, stagePixelRatio, type ScaleMode, type Size, type StageLayout } from './stage'
-export type { ScrollColumn } from './types'
+export type { ScreenPanelVariant, ScrollColumn } from './types'

@@ -199,6 +199,56 @@ describe('BizScreenLayout and BizScreenPanel', () => {
     expect(full.attributes('style')).toContain('"left center right" "footer footer footer"')
   })
 
+  it('cuts the corners of a notch frame from the measured size', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300)
+    const notch = mount(BizScreenPanel, { props: { title: '负载', variant: 'notch' } })
+    await nextTick()
+
+    expect(notch.get('svg').attributes('aria-hidden')).toBe('true')
+    expect(notch.get('.bk-screen-panel__outline').attributes('d')).toBe(
+      'M 12 0.5 H 388 L 399.5 12 V 288 L 388 299.5 H 12 L 0.5 288 V 12 Z'
+    )
+    const accents = notch.findAll('.bk-screen-panel__accent')
+    expect(accents).toHaveLength(4)
+    expect(accents[0].attributes('d')).toBe('M 1 36 V 12 L 12 1 H 36')
+    expect(notch.find('.bk-screen-panel__corner').exists()).toBe(false)
+  })
+
+  it('sets the title on a plate in the top edge for the tab frame', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(320)
+    const tab = mount(BizScreenPanel, {
+      props: { title: '分布', variant: 'tab' },
+      slots: { extra: () => 'hint' }
+    })
+    await nextTick()
+
+    // The plate grows with the title but stays inside the panel.
+    expect(tab.get('path[fill^="url(#"]').attributes('d')).toBe('M 20 0 H 580 L 564 34 H 36 Z')
+    expect(tab.findAll('.bk-screen-panel__accent').map((accent) => accent.attributes('d'))).toEqual(
+      ['M 36 34 H 564', 'M -14 1 H 14', 'M 586 1 H 614']
+    )
+    expect(tab.get('.bk-screen-panel__extra').text()).toBe('hint')
+  })
+
+  it('uses CSS frames for bar, glow and double, with corner brackets where they belong', () => {
+    const variants = ['corner', 'line', 'plain', 'bar', 'glow', 'double'] as const
+    const corners = variants.map(
+      (variant) =>
+        mount(BizScreenPanel, { props: { variant } }).findAll('.bk-screen-panel__corner').length
+    )
+    expect(corners).toEqual([4, 0, 0, 0, 4, 4])
+    expect(
+      mount(BizScreenPanel, { props: { variant: 'bar' } })
+        .find('svg')
+        .exists()
+    ).toBe(false)
+    expect(mount(BizScreenPanel, { props: { variant: 'glow' } }).classes()).toContain(
+      'bk-screen-panel--glow'
+    )
+  })
+
   it('names the panel by its title and draws the chosen frame', () => {
     const corner = mount(BizScreenPanel, {
       props: { title: '实时订单', grow: 2 },

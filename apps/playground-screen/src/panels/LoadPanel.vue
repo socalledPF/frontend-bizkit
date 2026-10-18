@@ -7,7 +7,7 @@ const kpi = live.useTopic<{ load: number }>('kpi')
 </script>
 
 <template>
-  <BizScreenPanel title="系统负载" variant="line">
+  <BizScreenPanel title="系统负载" variant="notch">
     <BizGauge :value="kpi.data?.load" :metric="screenMetrics.load" height="100%" />
   </BizScreenPanel>
 </template>

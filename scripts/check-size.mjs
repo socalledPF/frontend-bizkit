@@ -16,7 +16,8 @@ const budgets = {
   'charts-core': { js: 5 * KiB },
   // echarts is a peer dependency and not counted.
   charts: { js: 8 * KiB, css: 2 * KiB },
-  screen: { js: 10 * KiB, css: 3 * KiB },
+  // Raised from 10 KiB when the header and panel frames arrived (geometry drawn in JS).
+  screen: { js: 12 * KiB, css: 3 * KiB },
   'element-plus': { js: 12 * KiB, css: 2 * KiB },
   naive: { js: 12 * KiB, css: 2 * KiB },
   vant: { js: 12 * KiB, css: 2 * KiB }

@@ -10,7 +10,7 @@ const series: TrendSeries[] = [{ key: 'placed', area: true }, { key: 'paid' }]
 </script>
 
 <template>
-  <BizScreenPanel title="今日订单趋势">
+  <BizScreenPanel title="今日订单趋势" variant="bar">
     <BizTrendChart
       :data="trend.data ?? []"
       dimension="hour"

@@ -13,7 +13,7 @@ const share = computed(() =>
 </script>
 
 <template>
-  <BizScreenPanel title="区域排行">
+  <BizScreenPanel title="区域排行" variant="glow">
     <BizCarousel :interval="10000" label="区域排行与占比">
       <BizRankChart
         :data="regions.data ?? []"

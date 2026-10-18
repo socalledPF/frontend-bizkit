@@ -211,6 +211,9 @@ export interface RealtimeTopic<T> {
 export type ScaleMode = 'fit' | 'width' | 'height' | 'stretch';
 
 // @public
+export type ScreenPanelVariant = 'corner' | 'line' | 'plain' | 'notch' | 'tab' | 'bar' | 'glow' | 'double';
+
+// @public
 export interface ScrollColumn {
     // (undocumented)
     align?: 'left' | 'center' | 'right';

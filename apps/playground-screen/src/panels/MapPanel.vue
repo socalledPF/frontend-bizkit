@@ -14,7 +14,7 @@ const data = computed(() =>
 </script>
 
 <template>
-  <BizScreenPanel title="区域销售分布">
+  <BizScreenPanel title="区域销售分布" variant="tab">
     <template #extra>
       <span class="map-hint">点击区域查看片区</span>
     </template>
