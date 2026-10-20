@@ -7,4 +7,11 @@ export { default as UserListPage } from './UserListPage.vue'
 export { useUserCrud } from './useUserCrud'
 export { playgroundKit } from './kit'
 export { mockApi } from './mock'
-export { demoSchema, userSchema, type DemoProfile, type User } from './schema'
+export {
+  deptSchema,
+  demoSchema,
+  userSchema,
+  type Department,
+  type DemoProfile,
+  type User
+} from './schema'

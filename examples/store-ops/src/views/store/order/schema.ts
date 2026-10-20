@@ -63,7 +63,7 @@ export const orderSchema = defineSchema<Order>([
     prop: 'amount',
     label: '订单金额',
     valueType: 'number',
-    table: { format: 'money', align: 'right' },
+    table: { format: 'money', align: 'right', sortable: true },
     detail: { format: 'money' }
   },
   { prop: 'customerName', label: '客户姓名' },
@@ -80,7 +80,7 @@ export const orderSchema = defineSchema<Order>([
     prop: 'createTime',
     label: '下单时间',
     form: false,
-    table: { format: 'datetime', minWidth: 160 },
+    table: { format: 'datetime', minWidth: 160, sortable: true },
     query: { valueType: 'dateRange' },
     transform: ruoyiDateRange()
   },

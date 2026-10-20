@@ -1,7 +1,13 @@
 import type { DisplayFormat, FieldOption, OptionTone, Recordable, ValueType } from '@bizkit/shared'
 import { formatDate, formatMoney, formatPercent } from '@bizkit/utils'
 import type { Translator } from './locale'
+import { findOption } from './options'
 import { isEmptyValue } from './value'
+
+/** What read-only views show for a password that is set; the value itself never appears. */
+export const PASSWORD_MASK = '••••••'
+
+const rangeTypes: readonly ValueType[] = ['dateRange', 'datetimeRange']
 
 export interface DisplayItem {
   text: string
@@ -36,20 +42,22 @@ export function formatDisplay<M = Recordable>(
   if (format === 'money') return [{ text: formatMoney(value as number) }]
   if (format === 'percent') return [{ text: formatPercent(value as number) }]
   if (format === 'datetime') return [{ text: formatDate(value as string) }]
+  if (valueType === 'password') return [{ text: PASSWORD_MASK }]
   if (valueType === 'upload' && Array.isArray(value)) {
     return value.map((item) => ({ text: String((item as { name?: unknown }).name ?? '') }))
   }
-  if (valueType === 'dateRange' && Array.isArray(value)) {
+  if (valueType && rangeTypes.includes(valueType) && Array.isArray(value)) {
     return [{ text: value.map((item) => formatScalar(item, t)).join(' ~ ') }]
   }
-  const values = Array.isArray(value) ? value : [value]
-  if (options.options?.length) {
-    return values.map((item) => {
-      const option = options.options!.find((candidate) => candidate.value === item)
-      return option ? { text: option.label, tone: option.tone } : { text: formatScalar(item, t) }
-    })
+  const label = (item: unknown) => {
+    const option = options.options?.length ? findOption(options.options, item) : undefined
+    return option ? { text: option.label, tone: option.tone } : { text: formatScalar(item, t) }
   }
-  return values.map((item) => ({ text: formatScalar(item, t) }))
+  // A cascader value is one choice spelled as its path, e.g. 广东省 / 深圳市 / 南山区.
+  if (valueType === 'cascader' && Array.isArray(value)) {
+    return [{ text: value.map((item) => label(item).text).join(' / ') }]
+  }
+  return (Array.isArray(value) ? value : [value]).map(label)
 }
 
 export function displayText<M = Recordable>(

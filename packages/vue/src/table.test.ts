@@ -8,7 +8,8 @@ import {
   resolvePageResult,
   useQueryLayout,
   useSchemaView,
-  useTable
+  useTable,
+  useTableSettings
 } from './index'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve))
@@ -131,6 +132,104 @@ describe('useTable', () => {
   })
 })
 
+describe('useTable sorting', () => {
+  it('sends the sort as RuoYi parameters and starts over on the first page', async () => {
+    const request = vi.fn(async () => ({ rows: [], total: 0 }))
+    const table = useTable({ request, defaultSort: { prop: 'createTime', order: 'desc' } })
+    await flush()
+    expect(request).toHaveBeenLastCalledWith(
+      { orderByColumn: 'createTime', isAsc: 'desc', pageNum: 1, pageSize: 10 },
+      expect.anything()
+    )
+
+    await table.setPage(3)
+    await table.setSort({ prop: 'name', order: 'asc' })
+    expect(table.sort).toEqual({ prop: 'name', order: 'asc' })
+    expect(request).toHaveBeenLastCalledWith(
+      { orderByColumn: 'name', isAsc: 'asc', pageNum: 1, pageSize: 10 },
+      expect.anything()
+    )
+
+    await table.setSort(undefined)
+    expect(table.sort).toBeUndefined()
+    expect(request).toHaveBeenLastCalledWith({ pageNum: 1, pageSize: 10 }, expect.anything())
+  })
+
+  it('maps the sort through sortParams for other backends', async () => {
+    const request = vi.fn(async () => [])
+    useTable({
+      request,
+      defaultSort: { prop: 'name', order: 'asc' },
+      sortParams: ({ prop, order }) => ({ sort: `${prop},${order}` })
+    })
+    await flush()
+    expect(request).toHaveBeenLastCalledWith(
+      { sort: 'name,asc', pageNum: 1, pageSize: 10 },
+      expect.anything()
+    )
+  })
+})
+
+describe('useTableSettings', () => {
+  const columns = defineSchema<{ id: number; name: string; secret: string; note: string }>([
+    { prop: 'id', label: 'ID' },
+    { prop: 'name', label: 'Name' },
+    { prop: 'secret', label: 'Secret', table: false },
+    { prop: 'note', label: 'Note', visible: false }
+  ])
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it('lists the visible table columns and hides and restores them', () => {
+    const settings = useTableSettings(columns)
+
+    expect(settings.options).toEqual([
+      { label: 'ID', value: 'id' },
+      { label: 'Name', value: 'name' }
+    ])
+    expect(settings.columns).toEqual(['id', 'name'])
+    settings.setColumns(['name'])
+    settings.setSize('small')
+    expect(settings).toMatchObject({ columns: ['name'], size: 'small' })
+    settings.reset()
+    expect(settings).toMatchObject({ columns: ['id', 'name'], size: 'default' })
+  })
+
+  it('remembers hidden columns and density under the storage key', () => {
+    useTableSettings(columns, { storageKey: 'users' }).setColumns(['id'])
+    useTableSettings(columns, { storageKey: 'users' }).setSize('large')
+
+    expect(JSON.parse(localStorage.getItem('bizkit:table:users')!)).toEqual({
+      hidden: ['name'],
+      size: 'large'
+    })
+    expect(useTableSettings(columns, { storageKey: 'users' })).toMatchObject({
+      columns: ['id'],
+      size: 'large'
+    })
+    expect(useTableSettings(columns, { storageKey: 'other' }).columns).toEqual(['id', 'name'])
+  })
+
+  it('works without storage', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('blocked')
+      },
+      setItem: () => {
+        throw new Error('blocked')
+      }
+    })
+    const settings = useTableSettings(columns, { storageKey: 'users', size: 'small' })
+
+    expect(settings.size).toBe('small')
+    settings.setColumns(['id'])
+    expect(settings.columns).toEqual(['id'])
+  })
+})
+
 describe('useSchemaView', () => {
   it('projects visible fields and formats cells with options and formats', async () => {
     interface Row {
@@ -159,7 +258,7 @@ describe('useSchemaView', () => {
             createBizKit({
               adapter: defineAdapter({
                 name: 'stub',
-                contract: 4,
+                contract: 5,
                 platform: 'pc',
                 fields: {},
                 feedback: { message: vi.fn(), confirm: vi.fn() }

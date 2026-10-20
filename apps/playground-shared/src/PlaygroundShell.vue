@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import { BizProvider, CONTRACT_VERSION, useBizKit } from '@bizkit/vue'
 import DemoPage from './DemoPage.vue'
+import DeptPage from './DeptPage.vue'
 import PgIcon from './PgIcon.vue'
 import QuickCrudPage from './QuickCrudPage.vue'
 import StatsPage from './StatsPage.vue'
@@ -9,7 +10,7 @@ import UserCrudPage from './UserCrudPage.vue'
 import UserListPage from './UserListPage.vue'
 import type { IconName } from './icons'
 
-type Tab = 'fields' | 'crud' | 'page' | 'stats'
+type Tab = 'fields' | 'crud' | 'page' | 'dept' | 'stats'
 interface NavItem {
   tab: Tab
   label: string
@@ -34,6 +35,10 @@ const groups: Array<{ label: string; items: NavItem[] }> = [
             { tab: 'crud', label: '用户管理', short: '用户', icon: 'users' },
             { tab: 'page', label: '一键页面', short: '一键页面', icon: 'zap' }
           ] as const)
+        : []),
+      // Tree tables are a PC table feature; mobile lists have no child rows.
+      ...(crudAvailable && !mobile
+        ? ([{ tab: 'dept', label: '部门', short: '部门', icon: 'network' }] as const)
         : [])
     ]
   },
@@ -161,6 +166,7 @@ const primary = kit.theme?.colorPrimary
         <main class="pg-main" :data-adapter="kit.adapter.name">
           <DemoPage v-if="tab === 'fields'" />
           <QuickCrudPage v-else-if="tab === 'page'" />
+          <DeptPage v-else-if="tab === 'dept'" />
           <StatsPage v-else-if="tab === 'stats'" />
           <UserListPage v-else-if="mobile" />
           <UserCrudPage v-else />

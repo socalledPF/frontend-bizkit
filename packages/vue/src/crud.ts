@@ -4,10 +4,11 @@ import { viewSchema } from '@bizkit/core'
 import { BizButton, BizModalForm, BizProList, BizProTable, BizQueryForm } from './components'
 import { useBizKit } from './context'
 import { BizImportDialog, type ImportRequest } from './importDialog'
+import { BizTableToolbar, useTableSettings } from './tableSettings'
 import { useDownload, type DownloadFile } from './useDownload'
 import { useForm } from './useForm'
 import { useList } from './useList'
-import { useTable, type TableRequestContext } from './useTable'
+import { useTable, type TableRequestContext, type TableSort } from './useTable'
 
 /** The backend operations a CRUD page performs; omitted ones hide their actions. */
 export interface CrudApi<T extends object = Recordable> {
@@ -62,7 +63,12 @@ export const crudPageProps = {
   actionsWidth: { type: [String, Number] as PropType<string | number>, default: undefined },
   importOptions: { type: Object as PropType<CrudImportOptions>, default: () => ({}) },
   pageSize: { type: Number, default: 10 },
-  formColumns: { type: Number, default: 2 }
+  formColumns: { type: Number, default: 2 },
+  defaultSort: { type: Object as PropType<TableSort>, default: undefined },
+  /** PC: refresh, density and column settings on the right of the toolbar. */
+  tableTools: { type: Boolean, default: true },
+  /** Remembers the column settings in `localStorage` under this key. */
+  storageKey: { type: String, default: undefined }
 } as const
 
 const prefixed = (slots: Record<string, unknown>, prefix: string) =>
@@ -85,8 +91,12 @@ export const BizCrudPage = defineComponent({
     const query = useForm({ schema: props.schema, view: 'query' })
     const params = () => query.getPayload({ omitEmpty: true })
     const options = { request: props.api.list, params, pageSize: props.pageSize }
-    const table = mobile ? undefined : useTable(options)
+    const table = mobile ? undefined : useTable({ ...options, defaultSort: props.defaultSort })
     const list = mobile ? useList(options) : undefined
+    const settings =
+      table && props.tableTools
+        ? useTableSettings(props.schema, { storageKey: props.storageKey })
+        : undefined
     const editor = useForm({ schema: props.schema })
     // The read-only dialog shows the detail facet, like BizDescriptions does.
     const viewer = useForm({ schema: viewSchema(props.schema, 'detail') as FieldSchema<any>[] })
@@ -166,7 +176,7 @@ export const BizCrudPage = defineComponent({
       void reload()
     }
 
-    expose({ query, table, list, reload, selected: toRef(state, 'selected') })
+    expose({ query, table, list, settings, reload, selected: toRef(state, 'selected') })
 
     const button = (label: string, onClick: () => unknown, extra: Recordable = {}) =>
       h(BizButton, { onClick, ...extra }, () => label)
@@ -197,7 +207,9 @@ export const BizCrudPage = defineComponent({
       ].filter((node): node is VNode => Boolean(node))
 
     const toolbarRow = () =>
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
+      settings
+        ? h(BizTableToolbar, { table, settings }, toolbar)
+        : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
     const cells = prefixed(slots, 'cell-')
 
     // minmax(0, 1fr) keeps wide tables scrolling inside their column instead of widening it.
@@ -224,6 +236,8 @@ export const BizCrudPage = defineComponent({
                 schema: props.schema,
                 rowKey: props.rowKey,
                 selection: selectable(),
+                columns: settings?.columns,
+                size: settings?.size ?? 'default',
                 ...(props.actionsWidth === undefined ? {} : { actionsWidth: props.actionsWidth }),
                 onSelectionChange: (rows: Recordable[]) => (state.selected = rows)
               },

@@ -29,6 +29,46 @@ async function expectNoHorizontalOverflow(page: Page) {
     .toBe(true)
 }
 
+/** What a field shows: its text plus the values of its inputs (pickers show values there). */
+const shownText = (field: Locator) =>
+  field.evaluate((element) =>
+    [
+      element.textContent,
+      ...[...element.querySelectorAll('input')].map((input) => input.value)
+    ].join(' ')
+  )
+
+// Searching and picking in a remote select is the one gesture each library does its own way.
+const remoteSelect = {
+  'element-plus': {
+    async search(page: Page, keyword: string) {
+      const box = page.getByRole('combobox', { name: '直属上级' })
+      await box.click()
+      await box.fill(keyword)
+    },
+    option: (page: Page, name: string) => page.getByRole('option', { name, exact: true }),
+    confirm: undefined
+  },
+  naive: {
+    async search(page: Page, keyword: string) {
+      await page.getByTestId('field-leader').locator('.n-base-selection').click()
+      await page.keyboard.type(keyword)
+    },
+    option: (page: Page, name: string) =>
+      page.locator('.n-base-select-option', { hasText: new RegExp(`^${name}$`) }),
+    confirm: undefined
+  },
+  vant: {
+    async search(page: Page, keyword: string) {
+      await page.getByTestId('field-leader').locator('.van-field').first().click()
+      await page.locator('.van-popup .van-search input').fill(keyword)
+    },
+    option: (page: Page, name: string) =>
+      page.locator('.van-popup .van-picker-column__item', { hasText: new RegExp(`^${name}$`) }),
+    confirm: (page: Page) => page.locator('.van-popup--bottom .van-picker__confirm').click()
+  }
+} as const
+
 async function expectModel(page: Page, fields: Record<string, unknown>) {
   await expect
     .poll(async () => JSON.parse((await page.getByTestId('model').textContent()) ?? '{}'))
@@ -118,6 +158,40 @@ for (const { adapter, url } of playgrounds) {
 
       await page.getByRole('button', { name: '删除 合同.pdf' }).click()
       await expectModel(page, { attachments: [] })
+    })
+
+    test('shows tree, path, remote and date-time values by their labels', async ({ page }) => {
+      const shows = (prop: string, text: string) =>
+        expect.poll(() => shownText(page.getByTestId(`field-${prop}`))).toContain(text)
+      await shows('dept', '平台组')
+      await shows('region', '浙江省 / 杭州市 / 西湖区')
+      // The saved leader is looked up by id through the remote field's resolver.
+      await shows('leader', '王芳')
+      await shows('tags', '重点客户')
+      await shows('joinedAt', '2026-03-02 09:00:00')
+      await shows('remindAt', '09:30')
+
+      await page.getByLabel('登录密码', { exact: true }).fill('secret1')
+      await expectModel(page, { password: 'secret1' })
+      await page.getByRole('switch', { name: '只读模式' }).check()
+      await expect(page.getByTestId('field-password')).toContainText('••••••')
+      await expect(page.getByTestId('field-password')).not.toContainText('secret1')
+      await expect(page.getByTestId('field-region')).toContainText('浙江省 / 杭州市 / 西湖区')
+      await expect(page.getByTestId('field-leader')).toContainText('王芳')
+    })
+
+    test('searches the backend in a remote select', async ({ page }) => {
+      const remote = remoteSelect[adapter]
+      await shownText(page.getByTestId('field-leader'))
+      await expect.poll(() => shownText(page.getByTestId('field-leader'))).toContain('王芳')
+
+      await remote.search(page, '刘')
+      // Only the search for 刘 lists 刘洋13; the list opened with lists the first users instead.
+      await expect(remote.option(page, '刘洋13')).toBeVisible()
+      await remote.option(page, '刘洋').click()
+      await remote.confirm?.(page)
+      await expectModel(page, { leader: 4 })
+      await expect.poll(() => shownText(page.getByTestId('field-leader'))).toContain('刘洋')
     })
 
     test('confirms through the adapter feedback service', async ({ page }) => {
@@ -468,6 +542,37 @@ for (const { adapter, url, records, check } of quickPages) {
     })
 
     if (check) {
+      test('sorts on the backend from a column header', async ({ page }) => {
+        const age = page.getByRole('columnheader', { name: /年龄/ })
+        await expect(age).toHaveAttribute('aria-sort', 'none')
+        // Element Plus starts a column ascending, Naive descending.
+        await age.click()
+        await expect(age).toHaveAttribute('aria-sort', /^(ascending|descending)$/)
+        if ((await age.getAttribute('aria-sort')) === 'ascending') await age.click()
+        await expect(age).toHaveAttribute('aria-sort', 'descending')
+        // The oldest of all 25 users, not of the first page.
+        await expect(records(page).first()).toContainText('46')
+      })
+
+      test('hides columns from the column settings and resets them', async ({ page }) => {
+        const email = page.getByRole('columnheader', { name: '邮箱' })
+        await expect(email).toHaveCount(1)
+        const toggle = page.getByRole('button', { name: '列设置' })
+        await toggle.click()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+        const panel = page.getByRole('dialog', { name: '列设置' })
+        await expect(panel).toBeVisible()
+        await expectAccessible(page)
+
+        await panel.getByText('邮箱', { exact: true }).click()
+        await expect(email).toHaveCount(0)
+        await panel.getByRole('button', { name: '重置' }).click()
+        await expect(email).toHaveCount(1)
+        await page.keyboard.press('Escape')
+        await expect(panel).toBeHidden()
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      })
+
       test('deletes the selected users in one go', async ({ page }) => {
         const removeSelected = page.getByRole('button', { name: '批量删除' })
         await expect(removeSelected).toBeDisabled()
@@ -481,6 +586,25 @@ for (const { adapter, url, records, check } of quickPages) {
         await expect(page.getByText('共 23 条')).toBeVisible()
       })
     }
+  })
+}
+
+for (const { adapter, url } of crudPlaygrounds) {
+  test.describe(`${adapter} department tree table`, () => {
+    test('nests departments, totals them and collapses the tree', async ({ page }) => {
+      await page.goto(`${url}/#dept`)
+      await expect(page.getByRole('heading', { name: '部门', exact: true })).toBeVisible()
+      const table = page.locator('.bk-pro-table')
+      await expect(table.getByText('平台组', { exact: true })).toBeVisible()
+      await expect(table).toContainText('合计')
+      await expect(table).toContainText('6,180,000.00')
+      await expectNoHorizontalOverflow(page)
+      await expectAccessible(page)
+
+      await page.getByRole('button', { name: '折叠全部' }).click()
+      await expect(table.getByText('总部', { exact: true })).toBeVisible()
+      await expect(table.getByText('平台组', { exact: true })).toBeHidden()
+    })
   })
 }
 

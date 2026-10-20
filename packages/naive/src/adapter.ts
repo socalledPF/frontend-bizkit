@@ -17,7 +17,7 @@ export function naiveAdapter(options: NaiveAdapterOptions = {}): UIAdapter {
   let discrete = options.feedback
   return defineAdapter({
     name: 'naive',
-    contract: 4,
+    contract: 5,
     platform: 'pc',
     fields,
     components,

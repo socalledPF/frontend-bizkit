@@ -41,19 +41,22 @@ schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决�
 
 ## Props
 
-| Prop            | 默认           | 说明                                                   |
-| --------------- | -------------- | ------------------------------------------------------ |
-| `schema`        | 必填           | 一份 schema 驱动全部视图                               |
-| `api`           | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮             |
-| `entity`        | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”         |
-| `titleProp`     | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题         |
-| `rowKey`        | `'id'`         | 字段名或 `(row) => key`                                |
-| `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查   |
-| `pageSize`      | `10`           |                                                        |
-| `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560    |
-| `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用               |
-| `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整               |
-| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel` |
+| Prop            | 默认           | 说明                                                                                  |
+| --------------- | -------------- | ------------------------------------------------------------------------------------- |
+| `schema`        | 必填           | 一份 schema 驱动全部视图                                                              |
+| `api`           | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮                                            |
+| `entity`        | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”                                        |
+| `titleProp`     | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题                                        |
+| `rowKey`        | `'id'`         | 字段名或 `(row) => key`                                                               |
+| `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查                                  |
+| `pageSize`      | `10`           |                                                                                       |
+| `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560                                   |
+| `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用                                              |
+| `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整                                              |
+| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`                                |
+| `defaultSort`   |                | 初始排序，例如 `{ prop: 'createTime', order: 'desc' }`；可排序的列见 `table.sortable` |
+| `tableTools`    | `true`         | PC：工具栏右侧的刷新、密度、列设置                                                    |
+| `storageKey`    |                | 把列设置与密度记在 `localStorage` 的这个键下                                          |
 
 ```ts
 interface CrudApi<T> {
@@ -93,7 +96,7 @@ interface CrudApi<T> {
 
 ## 实例方法
 
-通过 `ref` 拿到 `{ query, table, list, reload, selected }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器，移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
+通过 `ref` 拿到 `{ query, table, list, settings, reload, selected }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器、`settings` 是列设置（`useTableSettings`，关闭 `tableTools` 时为空），移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
 
 ```vue
 <BizCrudPage :schema="orderSchema" :api="orderApi" entity="订单" selectable>

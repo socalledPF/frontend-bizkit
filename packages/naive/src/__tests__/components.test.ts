@@ -45,6 +45,7 @@ function mountTable(options: Parameters<typeof createBizKit>[0], onSelectionChan
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   document.body.innerHTML = ''
   document.documentElement.removeAttribute('style')
 })
@@ -84,6 +85,26 @@ describe('Naive ProTable', () => {
     expect(label('.n-data-table-th--selection [role="checkbox"]')).toBe('全选')
     expect(label('.n-data-table-td--selection [role="checkbox"]')).toBe('选择行')
     expect(label('.n-pagination-quick-jumper input')).toBe('跳转页码')
+  })
+
+  it('makes a body that scrolls sideways a focusable region', async () => {
+    // jsdom has no layout: report a body wider than its box.
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
+      this: HTMLElement
+    ) {
+      return this.classList.contains('n-scrollbar-container') ? 900 : 0
+    })
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    const wrapper = mountTable({ adapter: naiveAdapter() })
+    await flush()
+    await new Promise(requestAnimationFrame)
+
+    const body = wrapper.find('.n-data-table-base-table-body .n-scrollbar-container')
+    expect(body.attributes()).toMatchObject({
+      tabindex: '0',
+      role: 'region',
+      'aria-label': '表格内容'
+    })
   })
 })
 

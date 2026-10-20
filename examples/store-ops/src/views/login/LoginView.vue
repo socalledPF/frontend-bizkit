@@ -16,9 +16,10 @@ const schema = defineSchema<LoginForm>([
   {
     prop: 'password',
     label: '密码',
+    valueType: 'password',
     defaultValue: 'admin123',
     rules: [{ required: true }],
-    fieldProps: { type: 'password', showPassword: true, autocomplete: 'current-password' }
+    fieldProps: { autocomplete: 'current-password' }
   }
 ])
 

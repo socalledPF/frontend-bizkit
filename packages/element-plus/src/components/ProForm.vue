@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElForm, ElFormItem } from 'element-plus'
-import { BizField, proFormProps, type FormField } from '@bizkit/vue'
+import { BizField, fieldBindings, proFormProps, type FormField } from '@bizkit/vue'
 
 const props = defineProps(proFormProps)
 const labelWidth = computed(() =>
@@ -36,18 +36,7 @@ const span = (field: FormField) => Math.min(field.span, props.columns)
             setValue: (value: unknown) => props.form.setValue(field.prop, value)
           }"
         >
-          <BizField
-            :value-type="field.valueType"
-            :model-value="props.form.model[field.prop]"
-            :options="field.options"
-            :placeholder="field.placeholder"
-            :label="field.label"
-            :disabled="field.disabled"
-            :loading="field.optionsLoading"
-            :readonly="props.readonly"
-            :field-props="field.fieldProps"
-            @update:model-value="props.form.setValue(field.prop, $event)"
-          />
+          <BizField v-bind="fieldBindings(props.form, field, { readonly: props.readonly })" />
         </slot>
         <div v-if="field.tooltip && !props.readonly" class="bk-form-tip">{{ field.tooltip }}</div>
       </ElFormItem>

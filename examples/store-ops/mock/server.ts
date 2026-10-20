@@ -49,13 +49,23 @@ const permissionsByRole: Record<SysUser['roleKey'], string[]> = {
 
 const ok = (extra: Body = {}) => ({ code: 200, msg: '操作成功', ...extra })
 const fail = (code: number, msg: string) => ({ code, msg })
+/** RuoYi's PageDomain: `orderByColumn` names a property, `isAsc` is `asc` / `desc`. */
+function sorted<T>(rows: T[], query: URLSearchParams) {
+  const column = query.get('orderByColumn') as keyof T | null
+  if (!column) return rows
+  const direction = /^desc/.test(query.get('isAsc') ?? '') ? -1 : 1
+  return [...rows].sort((a, b) => {
+    const [left, right] = [a[column] ?? '', b[column] ?? '']
+    return (left < right ? -1 : left > right ? 1 : 0) * direction
+  })
+}
 const table = <T>(rows: T[], query: URLSearchParams) => {
   const pageNum = Number(query.get('pageNum') ?? 1)
   const pageSize = Number(query.get('pageSize') ?? 10)
   return {
     code: 200,
     msg: '查询成功',
-    rows: rows.slice((pageNum - 1) * pageSize, pageNum * pageSize),
+    rows: sorted(rows, query).slice((pageNum - 1) * pageSize, pageNum * pageSize),
     total: rows.length
   }
 }
@@ -309,13 +319,14 @@ const routes: Array<[method: string, path: string, handler: Handler, isPublic?: 
       const body = context.body as Partial<SysUser>
       if (users.some((user) => user.userName === body.userName))
         return fail(500, `新增用户'${body.userName}'失败，登录账号已存在`)
+      if (!body.password || body.password.length < 5 || body.password.length > 20)
+        return fail(500, '用户密码长度必须介于 5 和 20 之间')
       users.push({
         ...(body as SysUser),
         userId: Math.max(...users.map((user) => user.userId)) + 1,
         roleKey: 'staff',
         status: body.status ?? '0',
-        createTime: formatTime(new Date()),
-        password: '123456'
+        createTime: formatTime(new Date())
       })
       return ok()
     }

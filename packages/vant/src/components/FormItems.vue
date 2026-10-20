@@ -2,7 +2,7 @@
 import { computed, type PropType } from 'vue'
 import { CellGroup, Field } from 'vant'
 import type { Recordable } from '@bizkit/shared'
-import { BizField, type FormController, type FormField } from '@bizkit/vue'
+import { BizField, fieldBindings, type FormController, type FormField } from '@bizkit/vue'
 
 // Mobile form rows: the outer Field is the cell (label, required mark, error); the control
 // sits in its input slot, with the nested cell's padding and border removed by style.
@@ -41,16 +41,12 @@ const align = computed(() => props.labelAlign)
         <div class="bk-mobile-item__control">
           <slot :name="`field-${field.prop}`" v-bind="slotProps(field)">
             <BizField
-              :value-type="field.valueType"
-              :model-value="props.form.model[field.prop]"
-              :options="field.options"
-              :placeholder="field.placeholder"
-              :label="field.label"
-              :disabled="field.disabled"
-              :loading="field.optionsLoading"
-              :readonly="props.readonly"
-              :field-props="{ ...props.fieldProps, ...field.fieldProps }"
-              @update:model-value="props.form.setValue(field.prop, $event)"
+              v-bind="
+                fieldBindings(props.form, field, {
+                  readonly: props.readonly,
+                  fieldProps: props.fieldProps
+                })
+              "
             />
           </slot>
           <div v-if="field.tooltip && !props.readonly" class="bk-form-tip">

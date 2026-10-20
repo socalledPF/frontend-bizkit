@@ -6,7 +6,7 @@ import { fields } from './fields'
 export function vantAdapter(): UIAdapter {
   return defineAdapter({
     name: 'vant',
-    contract: 4,
+    contract: 5,
     platform: 'mobile',
     fields,
     components,

@@ -103,3 +103,5 @@ const exporter = useDownload(ruoyiExport(request, '/system/user/export', { fileN
 ```
 
 导出按钮：`exporter.run(query.getPayload({ omitEmpty: true }))`。
+
+可排序的列（`table: { sortable: true }`）按 RuoYi 的 `PageDomain` 发送 `orderByColumn`（属性名，后端转成下划线列名）与 `isAsc`（`asc` / `desc`），不需要额外配置；部门、菜单这类树形列表用 `listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })` 组装后交给 `BizProTable`。

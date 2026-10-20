@@ -22,6 +22,7 @@ import {
   type ViewField
 } from '@bizkit/core'
 import { BIZKIT_KEY } from './context'
+import type { FieldRemote } from './contracts'
 import { useFieldOptions } from './options'
 
 /** A field resolved for rendering: flags evaluated, options loaded, placeholder localized. */
@@ -38,6 +39,8 @@ export interface FormField<M extends object = Recordable> {
   span: number
   tooltip?: string
   error?: string
+  /** Backend search of `remoteSelect` fields, bound to the form's model. */
+  remote?: FieldRemote
 }
 
 /** Headless form state. Reactive: read `form.fields` or `form.submitting` directly. */
@@ -67,7 +70,14 @@ export interface UseFormOptions<M extends object> {
   initialValues?: Partial<M>
 }
 
-const pickerTypes: readonly ValueType[] = [...OPTION_VALUE_TYPES, 'date', 'dateRange']
+const pickerTypes: readonly ValueType[] = [
+  ...OPTION_VALUE_TYPES,
+  'date',
+  'dateRange',
+  'datetime',
+  'datetimeRange',
+  'time'
+]
 
 export function useForm<M extends object = Recordable>(
   options: UseFormOptions<M>
@@ -88,6 +98,18 @@ export function useForm<M extends object = Recordable>(
   let syncing = false
 
   const find = (prop: string) => schema.find((field) => field.prop === prop)
+  // Bound once per field so controls see a stable object.
+  const remotes = new Map<string, FieldRemote>()
+  for (const field of schema) {
+    const { remote } = field
+    if (!remote) continue
+    remotes.set(field.prop, {
+      search: (keyword, context) => remote.search(keyword, { ...context, model }),
+      resolve:
+        remote.resolve && ((values, context) => remote.resolve!(values, { ...context, model })),
+      debounce: remote.debounce
+    })
+  }
 
   function silently(update: () => void) {
     syncing = true
@@ -173,7 +195,8 @@ export function useForm<M extends object = Recordable>(
           required: isRequired(field.rules),
           span: field.span ?? 1,
           tooltip: field.tooltip,
-          error: errors[field.prop]
+          error: errors[field.prop],
+          remote: remotes.get(field.prop)
         }
       })
   )

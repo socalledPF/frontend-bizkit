@@ -7,6 +7,9 @@ import {
   createTranslator,
   defineSchema,
   displayText,
+  findOption,
+  findOptionPath,
+  flattenOptions,
   formatDisplay,
   isEmptyValue,
   isEqualValue,
@@ -323,5 +326,62 @@ describe('display', () => {
     expect(displayText(undefined, { t })).toBe('-')
     expect(displayText([], { t, emptyText: '--' })).toBe('--')
     expect(formatDisplay('', { t })).toEqual([])
+  })
+
+  it('masks passwords, joins datetime ranges and spells cascader paths', () => {
+    expect(displayText('secret', { t, valueType: 'password' })).toBe('••••••')
+    expect(displayText('', { t, valueType: 'password' })).toBe('-')
+    expect(
+      displayText(['2026-01-01 08:00:00', '2026-01-31 18:00:00'], { t, valueType: 'datetimeRange' })
+    ).toBe('2026-01-01 08:00:00 ~ 2026-01-31 18:00:00')
+    expect(displayText(['44', '4403', '9'], { t, valueType: 'cascader', options: regions })).toBe(
+      '广东省 / 深圳市 / 9'
+    )
+  })
+
+  it('finds labels of nested options for trees and multiple values', () => {
+    expect(formatDisplay('4403', { t, valueType: 'treeSelect', options: regions })).toEqual([
+      { text: '深圳市', tone: undefined }
+    ])
+    expect(displayText(['44', '4403'], { t, valueType: 'multiSelect', options: regions })).toBe(
+      '广东省, 深圳市'
+    )
+  })
+})
+
+const regions = [
+  {
+    label: '广东省',
+    value: '44',
+    children: [{ label: '深圳市', value: '4403', children: [{ label: '南山区', value: '440305' }] }]
+  },
+  { label: '浙江省', value: '33' }
+]
+
+describe('option trees', () => {
+  it('flattens a tree parents first, with depth and path', () => {
+    expect(
+      flattenOptions(regions).map(({ option, depth, path }) => [
+        option.value,
+        depth,
+        path.map((node) => node.value).join('/')
+      ])
+    ).toEqual([
+      ['44', 0, '44'],
+      ['4403', 1, '44/4403'],
+      ['440305', 2, '44/4403/440305'],
+      ['33', 0, '33']
+    ])
+  })
+
+  it('finds a node and its path anywhere in the tree', () => {
+    expect(findOption(regions, '440305')?.label).toBe('南山区')
+    expect(findOption(regions, 'x')).toBeUndefined()
+    expect(findOptionPath(regions, '440305').map((option) => option.value)).toEqual([
+      '44',
+      '4403',
+      '440305'
+    ])
+    expect(findOptionPath(regions, 'x')).toEqual([])
   })
 })

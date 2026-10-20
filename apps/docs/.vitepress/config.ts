@@ -38,7 +38,8 @@ export default defineConfig({
             { text: 'ADR-0002 移动端列表', link: '/guide/adr-0002-mobile-list' },
             { text: 'ADR-0003 上传字段', link: '/guide/adr-0003-upload-field' },
             { text: 'ADR-0004 按钮与页面级组件', link: '/guide/adr-0004-button-and-pages' },
-            { text: 'ADR-0005 图表与大屏', link: '/guide/adr-0005-charts-and-screen' }
+            { text: 'ADR-0005 图表与大屏', link: '/guide/adr-0005-charts-and-screen' },
+            { text: 'ADR-0006 字段与表格能力', link: '/guide/adr-0006-fields-and-table' }
           ]
         },
         {

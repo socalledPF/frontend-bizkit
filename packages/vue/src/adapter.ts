@@ -36,6 +36,7 @@ export type FieldRegistry = Partial<Record<ValueType, Component>>
 /** Composite components an adapter implements natively; pages use them through `Biz*`. */
 export type ProComponentName =
   | 'Button'
+  | 'Popover'
   | 'Provider'
   | 'ProForm'
   | 'QueryForm'
@@ -50,12 +51,12 @@ export type ComponentRegistry = Partial<Record<ProComponentName, Component>>
  * Version of the adapter contract: the field and component props, events, slots and
  * behaviours asserted by the conformance suites. It changes only when adapters must change.
  */
-export const CONTRACT_VERSION = 4
+export const CONTRACT_VERSION = 5
 
 /** What a UI library has to provide for bizkit components to render on it. */
 export interface UIAdapter {
   readonly name: string
-  /** The contract version this adapter implements, written as a literal (e.g. `4`). */
+  /** The contract version this adapter implements, written as a literal (e.g. `5`). */
   readonly contract: number
   readonly platform: 'pc' | 'mobile'
   readonly fields: FieldRegistry

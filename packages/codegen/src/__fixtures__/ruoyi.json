@@ -30,6 +30,14 @@
                 "minLength": 2
               },
               "nickName": { "type": "string", "description": "用户\"昵称\"" },
+              "password": {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true,
+                "description": "密码",
+                "minLength": 5,
+                "maxLength": 20
+              },
               "email": { "type": "string", "format": "email", "description": "用户邮箱" },
               "phonenumber": {
                 "type": "string",

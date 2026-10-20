@@ -1,8 +1,24 @@
 import type { PropType } from 'vue'
-import type { FieldOption, FieldSchema, MaybePromise, Recordable } from '@bizkit/shared'
+import type {
+  FieldOption,
+  FieldOptionValue,
+  FieldSchema,
+  MaybePromise,
+  Recordable
+} from '@bizkit/shared'
 import type { FormController } from './useForm'
 import type { ListController } from './useList'
 import type { TableController } from './useTable'
+
+/** A `remoteSelect` field's backend search, with the form's model already bound. */
+export interface FieldRemote {
+  search(keyword: string, context: { signal: AbortSignal }): MaybePromise<FieldOption[]>
+  resolve?(
+    values: FieldOptionValue[],
+    context: { signal: AbortSignal }
+  ): MaybePromise<FieldOption[]>
+  debounce?: number
+}
 
 /**
  * The props every registered field component accepts, on every adapter. Adapters declare
@@ -21,7 +37,9 @@ export const fieldComponentProps = {
   /** Non-editable presentation (text for inputs); reused by detail and view modes. */
   readonly: { type: Boolean, default: false },
   /** Passed through untouched to the native UI component. */
-  fieldProps: { type: Object as PropType<Recordable>, default: () => ({}) }
+  fieldProps: { type: Object as PropType<Recordable>, default: () => ({}) },
+  /** Backend search of `remoteSelect` fields; other types ignore it. */
+  remote: { type: Object as PropType<FieldRemote>, default: undefined }
 } as const
 
 export const fieldComponentEmits = {
@@ -37,6 +55,7 @@ export interface FieldComponentProps {
   loading?: boolean
   readonly?: boolean
   fieldProps?: Recordable
+  remote?: FieldRemote
 }
 
 /**
@@ -57,6 +76,30 @@ export const buttonProps = {
 
 export const buttonEmits = {
   click: (_event: MouseEvent) => true
+}
+
+/**
+ * A button that opens a panel next to it, e.g. a table's column settings. The adapter renders
+ * the trigger (named by `label`, with `aria-expanded`) and a `role="dialog"` panel named by
+ * `title`; the default slot is the panel's content. Escape and clicks outside close it.
+ */
+export const popoverProps = {
+  open: { type: Boolean, default: false },
+  label: { type: String, required: true },
+  /** Accessible name of the panel; defaults to `label`. */
+  title: { type: String, default: undefined },
+  placement: {
+    type: String as PropType<'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'>,
+    default: 'bottom-end'
+  },
+  width: { type: [String, Number] as PropType<string | number>, default: 240 },
+  /** Trigger appearance, as on `Button`. */
+  variant: { type: String as PropType<'solid' | 'text'>, default: 'solid' },
+  size: { type: String as PropType<'default' | 'small'>, default: 'default' }
+} as const
+
+export const popoverEmits = {
+  'update:open': (_open: boolean) => true
 }
 
 type AnyForm = FormController<any>
@@ -106,8 +149,25 @@ export const proTableProps = {
   selection: { type: Boolean, default: false },
   pagination: { type: Boolean, default: true },
   pageSizes: { type: Array as PropType<number[]>, default: () => [10, 20, 50, 100] },
-  actionsWidth: { type: [String, Number] as LabelWidth, default: 160 }
+  actionsWidth: { type: [String, Number] as LabelWidth, default: 160 },
+  /** Props of the columns to show, in order; defaults to every field of the table view. */
+  columns: { type: Array as PropType<string[]>, default: undefined },
+  size: { type: String as PropType<TableSize>, default: 'default' },
+  /**
+   * Values of a summary row under the data, keyed by prop and shown like cells of their
+   * column; the first column without a value reads `table.summary`.
+   */
+  summary: {
+    type: Function as PropType<(rows: Recordable[]) => Recordable>,
+    default: undefined
+  },
+  /** Rows with an array under this key show it as expandable child rows. */
+  childrenKey: { type: String, default: 'children' },
+  defaultExpandAll: { type: Boolean, default: false }
 } as const
+
+/** Row density of a table. */
+export type TableSize = 'small' | 'default' | 'large'
 
 /**
  * Infinite card list for mobile, bound to a `useList` controller: pull to refresh, load more

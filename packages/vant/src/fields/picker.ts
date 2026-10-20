@@ -21,3 +21,10 @@ export function fromYmd(value: unknown): Date | undefined {
   const match = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : undefined
 }
+
+/** `YYYY-MM-DD HH:mm:ss` as the picker columns of its date and its time. */
+export function splitDatetime(value: unknown): { date: string[]; time: string[] } | undefined {
+  const match =
+    typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(value)
+  return match ? { date: match.slice(1, 4), time: match.slice(4, 7) } : undefined
+}

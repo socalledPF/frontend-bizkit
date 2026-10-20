@@ -57,22 +57,24 @@ app.use(
 
 ## 组件
 
-| frontend-kit                                                                              | bizkit                                                                                   |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `QueryForm`（`fields`、`@query`）                                                         | `BizQueryForm`（`:form="useForm({ schema, view: 'query' })"`、`@search`）                |
-| `ProTable`（`data`、`columns`、`page`、`total`）                                          | `BizProTable`（`:table="useTable(...)"`、`:schema`），分页内置                           |
-| `Pagination`                                                                              | 内置于 `BizProTable`（`pagination`、`page-sizes`）                                       |
-| `FormDialog`（`model`、`rules`、`submit`）                                                | `BizModalForm`（`v-model:open`、`:form`、`:submit`），规则写在 schema                    |
-| `DrawerForm`                                                                              | 暂用 `BizModalForm`（抽屉形态尚未提供）                                                  |
-| `Descriptions`                                                                            | `BizDescriptions`                                                                        |
-| `Permission`、`v-permission`                                                              | `BizPermission`、`v-permission`：`permission`、`roles`、`match` 与 `.all` 修饰符含义相同 |
-| `Upload`                                                                                  | schema 字段 `valueType: 'upload'`，上传方法由 `createBizKit({ upload })` 提供            |
-| `ImportDialog`（`request`、`templateDownload`、`updateExisting`）                         | `BizImportDialog`（`request(file, { updateSupport })`、`template`）                      |
-| `ExportButton`                                                                            | `useDownload` + `BizButton`，或 `BizCrudPage` 的导出                                     |
-| `DictSelect`                                                                              | schema 字段 `valueType: 'select', dict: '...'`                                           |
-| `DictTag`                                                                                 | 表格、详情、卡片里带 `tone` 的选项自动显示为标签                                         |
-| `AsyncButton`                                                                             | `BizButton` 的 `loading`                                                                 |
-| `TableToolbar`、`EditableTable`、`RemoteSelect`、`StatusSwitch`、`FilePreview`、`Loading` | 暂无对应，继续使用旧组件，见[路线图](./roadmap)                                          |
+| frontend-kit                                                      | bizkit                                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `QueryForm`（`fields`、`@query`）                                 | `BizQueryForm`（`:form="useForm({ schema, view: 'query' })"`、`@search`）                |
+| `ProTable`（`data`、`columns`、`page`、`total`）                  | `BizProTable`（`:table="useTable(...)"`、`:schema`），分页内置                           |
+| `Pagination`                                                      | 内置于 `BizProTable`（`pagination`、`page-sizes`）                                       |
+| `FormDialog`（`model`、`rules`、`submit`）                        | `BizModalForm`（`v-model:open`、`:form`、`:submit`），规则写在 schema                    |
+| `DrawerForm`                                                      | 暂用 `BizModalForm`（抽屉形态尚未提供）                                                  |
+| `Descriptions`                                                    | `BizDescriptions`                                                                        |
+| `Permission`、`v-permission`                                      | `BizPermission`、`v-permission`：`permission`、`roles`、`match` 与 `.all` 修饰符含义相同 |
+| `Upload`                                                          | schema 字段 `valueType: 'upload'`，上传方法由 `createBizKit({ upload })` 提供            |
+| `ImportDialog`（`request`、`templateDownload`、`updateExisting`） | `BizImportDialog`（`request(file, { updateSupport })`、`template`）                      |
+| `ExportButton`                                                    | `useDownload` + `BizButton`，或 `BizCrudPage` 的导出                                     |
+| `DictSelect`                                                      | schema 字段 `valueType: 'select', dict: '...'`                                           |
+| `DictTag`                                                         | 表格、详情、卡片里带 `tone` 的选项自动显示为标签                                         |
+| `AsyncButton`                                                     | `BizButton` 的 `loading`                                                                 |
+| `TableToolbar`                                                    | `BizTableToolbar` + `useTableSettings`（刷新、密度、列设置，可记住设置）                 |
+| `RemoteSelect`                                                    | schema 字段 `valueType: 'remoteSelect'` 与 `remote: { search, resolve }`                 |
+| `EditableTable`、`StatusSwitch`、`FilePreview`、`Loading`         | 暂无对应，继续使用旧组件，见[路线图](./roadmap)                                          |
 
 ## 组合函数
 

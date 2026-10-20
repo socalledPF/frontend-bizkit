@@ -6,6 +6,8 @@ export interface User {
   userId?: number
   userName: string
   nickName: string
+  /** Only sent when creating; RuoYi resets it through `resetPwd`. */
+  password?: string
   phonenumber?: string
   email?: string
   sex?: string
@@ -33,6 +35,16 @@ export const userSchema = defineSchema<User>([
     query: true
   },
   { prop: 'nickName', label: '用户昵称', rules: [{ required: true }, { max: 30 }] },
+  {
+    prop: 'password',
+    label: '用户密码',
+    valueType: 'password',
+    rules: [{ required: true }, { min: 5 }, { max: 20 }],
+    table: false,
+    detail: false,
+    // Set when the account is created; changed later with 重置密码.
+    visible: (model) => !model.userId
+  },
   {
     prop: 'phonenumber',
     label: '手机号码',

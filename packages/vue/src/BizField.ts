@@ -35,6 +35,7 @@ export const BizField = defineComponent({
           loading: props.loading,
           readonly: props.readonly,
           fieldProps: props.fieldProps,
+          remote: props.remote,
           'onUpdate:modelValue': (value: unknown) => emit('update:modelValue', value)
         },
         slots

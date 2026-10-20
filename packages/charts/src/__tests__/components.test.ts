@@ -76,7 +76,7 @@ function kit(options: Partial<BizKitOptions> = {}, platform: 'pc' | 'mobile' = '
   return createBizKit({
     adapter: defineAdapter({
       name: 'stub',
-      contract: 4,
+      contract: 5,
       platform,
       fields: {},
       feedback: { message: vi.fn(), confirm: vi.fn() },

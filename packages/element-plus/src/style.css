@@ -151,3 +151,31 @@
 .bk-button--block.bk-button--block {
   width: 100%;
 }
+
+.bk-popover.bk-popover {
+  padding: 12px;
+}
+
+.bk-table-settings {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* One option per line: column names and densities read as a list. */
+.bk-table-settings .el-checkbox-group,
+.bk-table-settings .el-radio-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.bk-table-settings .el-checkbox,
+.bk-table-settings .el-radio {
+  margin-right: 0;
+}
+
+/* The toolbar spaces its buttons with a gap; Element Plus would add a margin between neighbours. */
+.bk-table-toolbar .el-button + .el-button {
+  margin-left: 0;
+}

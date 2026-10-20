@@ -40,7 +40,7 @@ const SwitchStub = defineComponent({
 function createAdapter(overrides: Partial<UIAdapter> = {}) {
   return defineAdapter({
     name: 'stub',
-    contract: 4,
+    contract: 5,
     platform: 'pc',
     fields: { text: TextStub },
     feedback: {

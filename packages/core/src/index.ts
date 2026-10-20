@@ -1,4 +1,10 @@
-export { formatDisplay, displayText, type DisplayItem, type DisplayOptions } from './display'
+export {
+  displayText,
+  formatDisplay,
+  PASSWORD_MASK,
+  type DisplayItem,
+  type DisplayOptions
+} from './display'
 export {
   createTranslator,
   enUS,
@@ -20,6 +26,7 @@ export {
   type PayloadOptions,
   type ViewField
 } from './schema'
+export { findOption, findOptionPath, flattenOptions, type FlatOption } from './options'
 export { evaluatePermission } from './permission'
 export { matchesAccept, screenFiles, type UploadLimits, type UploadRejection } from './upload'
 export { isRequired, validateValue, type ValidationContext } from './validation'

@@ -1,18 +1,27 @@
 import type { FieldOption, UploadItem } from '@bizkit/shared'
 import { defineSchema } from '@bizkit/core'
+import { departmentOptions, mockApi, regionOptions } from './mock'
 
 export interface DemoProfile {
   name: string
   enabled: boolean
   nickname: string
   notify: boolean
+  password: string
   bio: string
   age: number | null
   city: string
+  dept: string
+  region: string[]
+  leader: number | null
   gender: string
   hobbies: string[]
+  tags: string[]
   birthday: string
+  joinedAt: string
+  remindAt: string
   period: [string, string] | null
+  shift: [string, string] | null
   attachments: UploadItem[]
 }
 
@@ -46,6 +55,13 @@ export const demoSchema = defineSchema<DemoProfile>([
     defaultValue: true,
     visible: (model) => model.enabled
   },
+  {
+    prop: 'password',
+    label: '登录密码',
+    valueType: 'password',
+    defaultValue: '',
+    rules: [{ min: 6, message: '密码至少 6 位' }]
+  },
   { prop: 'bio', label: '简介', valueType: 'textarea', defaultValue: '' },
   {
     prop: 'age',
@@ -55,6 +71,27 @@ export const demoSchema = defineSchema<DemoProfile>([
     list: false
   },
   { prop: 'city', label: '城市', valueType: 'select', options: cities },
+  {
+    prop: 'dept',
+    label: '部门',
+    valueType: 'treeSelect',
+    defaultValue: 'platform',
+    options: departmentOptions
+  },
+  {
+    prop: 'region',
+    label: '所在地区',
+    valueType: 'cascader',
+    defaultValue: ['33', '3301', '330106'],
+    options: regionOptions
+  },
+  {
+    prop: 'leader',
+    label: '直属上级',
+    valueType: 'remoteSelect',
+    defaultValue: 2,
+    remote: { search: mockApi.searchUsers, resolve: mockApi.resolveUsers }
+  },
   { prop: 'gender', label: '性别', valueType: 'radio', dict: 'sys_user_sex' },
   {
     prop: 'hobbies',
@@ -67,8 +104,28 @@ export const demoSchema = defineSchema<DemoProfile>([
       { label: '音乐', value: 'music' }
     ]
   },
+  {
+    prop: 'tags',
+    label: '标签',
+    valueType: 'multiSelect',
+    defaultValue: ['vip'],
+    options: [
+      { label: '重点客户', value: 'vip' },
+      { label: '新用户', value: 'new' },
+      { label: '待回访', value: 'follow-up' },
+      { label: '已流失', value: 'churned' }
+    ]
+  },
   { prop: 'birthday', label: '生日', valueType: 'date' },
+  {
+    prop: 'joinedAt',
+    label: '入职时间',
+    valueType: 'datetime',
+    defaultValue: '2026-03-02 09:00:00'
+  },
+  { prop: 'remindAt', label: '每日提醒', valueType: 'time', defaultValue: '09:30:00' },
   { prop: 'period', label: '有效期', valueType: 'dateRange' },
+  { prop: 'shift', label: '值班时段', valueType: 'datetimeRange' },
   {
     prop: 'attachments',
     label: '附件',
@@ -124,6 +181,7 @@ export const userSchema = defineSchema<User>([
     label: '年龄',
     valueType: 'number',
     rules: [{ min: 18, max: 65 }],
+    table: { sortable: true },
     list: false
   },
   {
@@ -153,6 +211,7 @@ export const userSchema = defineSchema<User>([
     label: '创建时间',
     valueType: 'date',
     form: false,
+    table: { sortable: true },
     query: { valueType: 'dateRange', order: 10 },
     transform: (value) => {
       const [beginTime, endTime] = Array.isArray(value) ? value : []
@@ -178,3 +237,36 @@ export const userSchema = defineSchema<User>([
     detail: { span: 2 }
   }
 ])
+
+export interface Department {
+  deptId: number
+  parentId: number
+  deptName: string
+  leader: string
+  members: number
+  budget: number
+  status: string
+  children?: Department[]
+}
+
+/** RuoYi's department tree: the backend returns a flat list, the page builds the tree. */
+export const deptSchema = defineSchema<Department>([
+  { prop: 'deptName', label: '部门名称', table: { minWidth: 200 } },
+  { prop: 'leader', label: '负责人', table: { width: 120 } },
+  { prop: 'members', label: '人数', valueType: 'number', table: { width: 100, align: 'right' } },
+  {
+    prop: 'budget',
+    label: '年度预算',
+    valueType: 'number',
+    table: { width: 160, align: 'right', format: 'money' }
+  },
+  {
+    prop: 'status',
+    label: '状态',
+    valueType: 'select',
+    dict: 'sys_normal_disable',
+    table: { width: 100 }
+  }
+])
+
+export { departmentOptions, regionOptions } from './mock'

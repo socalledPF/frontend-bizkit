@@ -24,7 +24,7 @@ export interface ApiResponse<T = unknown> extends Recordable {
 }
 
 // @public
-export const BUILTIN_VALUE_TYPES: readonly ["text", "textarea", "number", "switch", "select", "radio", "checkbox", "date", "dateRange", "upload"];
+export const BUILTIN_VALUE_TYPES: readonly ["text", "textarea", "number", "switch", "select", "radio", "checkbox", "date", "dateRange", "upload", "password", "multiSelect", "datetime", "datetimeRange", "time", "treeSelect", "cascader", "remoteSelect"];
 
 // @public (undocumented)
 export type BuiltinValueType = (typeof BUILTIN_VALUE_TYPES)[number];
@@ -42,6 +42,7 @@ export interface ColumnFacet<M> extends FacetBase<M> {
     format?: DisplayFormat<M>;
     // (undocumented)
     minWidth?: number | string;
+    sortable?: boolean;
     // (undocumented)
     width?: number | string;
 }
@@ -65,6 +66,7 @@ export type FieldFlag<M> = boolean | ((model: M) => boolean);
 
 // @public (undocumented)
 export interface FieldOption<V extends FieldOptionValue = FieldOptionValue> {
+    children?: FieldOption<V>[];
     // (undocumented)
     disabled?: boolean;
     // (undocumented)
@@ -120,6 +122,7 @@ export interface FieldSchema<M extends object = Recordable> {
     prop: Extract<keyof M, string>;
     // (undocumented)
     query?: boolean | QueryFacet<M>;
+    remote?: RemoteOptions<M>;
     // (undocumented)
     rules?: FieldRule<M>[];
     // (undocumented)
@@ -221,6 +224,20 @@ export interface QueryFacet<M> extends FacetBase<M> {
 export type Recordable<T = unknown> = Record<string, T>;
 
 // @public (undocumented)
+export interface RemoteContext<M> {
+    // (undocumented)
+    model: M;
+    signal: AbortSignal;
+}
+
+// @public
+export interface RemoteOptions<M = Recordable> {
+    debounce?: number;
+    resolve?: (values: FieldOptionValue[], context: RemoteContext<M>) => MaybePromise<FieldOption[]>;
+    search: (keyword: string, context: RemoteContext<M>) => MaybePromise<FieldOption[]>;
+}
+
+// @public (undocumented)
 export type SchemaView = 'query' | 'table' | 'list' | 'form' | 'detail';
 
 // @public (undocumented)
@@ -252,14 +269,20 @@ export type ValueType = Extract<keyof ValueTypeMap, string>;
 
 // @public
 export interface ValueTypeMap {
+    cascader: FieldOptionValue[];
     // (undocumented)
     checkbox: FieldOptionValue[];
     date: string;
     dateRange: [string, string];
+    datetime: string;
+    datetimeRange: [string, string];
+    multiSelect: FieldOptionValue[];
     // (undocumented)
     number: number;
+    password: string;
     // (undocumented)
     radio: FieldOptionValue;
+    remoteSelect: FieldOptionValue;
     // (undocumented)
     select: FieldOptionValue;
     // (undocumented)
@@ -268,6 +291,8 @@ export interface ValueTypeMap {
     text: string;
     // (undocumented)
     textarea: string;
+    time: string;
+    treeSelect: FieldOptionValue;
     upload: UploadItem[];
 }
 

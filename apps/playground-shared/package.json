@@ -16,6 +16,7 @@
     "@bizkit/core": "workspace:*",
     "@bizkit/shared": "workspace:*",
     "@bizkit/theme": "workspace:*",
+    "@bizkit/utils": "workspace:*",
     "@bizkit/vue": "workspace:*"
   },
   "peerDependencies": {

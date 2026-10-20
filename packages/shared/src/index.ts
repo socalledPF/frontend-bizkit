@@ -34,6 +34,8 @@ export interface FieldOption<V extends FieldOptionValue = FieldOptionValue> {
   value: V
   disabled?: boolean
   tone?: OptionTone
+  /** Nested options for `treeSelect` and `cascader`; values are unique across the tree. */
+  children?: FieldOption<V>[]
 }
 
 /** Loads dictionary options for schema fields with `dict`. */
@@ -105,6 +107,22 @@ export interface ValueTypeMap {
   dateRange: [string, string]
   /** Uploaded files; only completed uploads are part of the value. */
   upload: UploadItem[]
+  /** Masked input; read-only views never show the value. */
+  password: string
+  /** Several values picked from a dropdown. */
+  multiSelect: FieldOptionValue[]
+  /** `YYYY-MM-DD HH:mm:ss` */
+  datetime: string
+  /** `[start, end]`, both `YYYY-MM-DD HH:mm:ss` */
+  datetimeRange: [string, string]
+  /** `HH:mm:ss` */
+  time: string
+  /** The value of any node in a tree of options, e.g. a department. */
+  treeSelect: FieldOptionValue
+  /** The path of values from a root option to a leaf, e.g. province, city, district. */
+  cascader: FieldOptionValue[]
+  /** An option found by searching the backend; see `FieldSchema.remote`. */
+  remoteSelect: FieldOptionValue
 }
 
 export type ValueType = Extract<keyof ValueTypeMap, string>
@@ -120,13 +138,29 @@ export const BUILTIN_VALUE_TYPES = [
   'checkbox',
   'date',
   'dateRange',
-  'upload'
+  'upload',
+  'password',
+  'multiSelect',
+  'datetime',
+  'datetimeRange',
+  'time',
+  'treeSelect',
+  'cascader',
+  'remoteSelect'
 ] as const satisfies readonly ValueType[]
 
 export type BuiltinValueType = (typeof BUILTIN_VALUE_TYPES)[number]
 
 /** Value types whose control picks from `options`. */
-export const OPTION_VALUE_TYPES: readonly ValueType[] = ['select', 'radio', 'checkbox']
+export const OPTION_VALUE_TYPES: readonly ValueType[] = [
+  'select',
+  'radio',
+  'checkbox',
+  'multiSelect',
+  'treeSelect',
+  'cascader',
+  'remoteSelect'
+]
 
 export type FieldFlag<M> = boolean | ((model: M) => boolean)
 
@@ -150,6 +184,25 @@ export interface OptionsContext<M> {
 
 export type FieldOptionsSource<M> =
   FieldOption[] | ((context: OptionsContext<M>) => MaybePromise<FieldOption[]>)
+
+export interface RemoteContext<M> {
+  model: M
+  /** Aborted when a newer search starts or the field unmounts. */
+  signal: AbortSignal
+}
+
+/** How a `remoteSelect` field finds its options on the backend. */
+export interface RemoteOptions<M = Recordable> {
+  /** Options matching what the user typed; `''` when the dropdown opens. */
+  search: (keyword: string, context: RemoteContext<M>) => MaybePromise<FieldOption[]>
+  /**
+   * Options for values the searches have not returned, e.g. the saved manager when an edit
+   * form opens; without it such values show as they are.
+   */
+  resolve?: (values: FieldOptionValue[], context: RemoteContext<M>) => MaybePromise<FieldOption[]>
+  /** Milliseconds to wait after the last keystroke; default 300. */
+  debounce?: number
+}
 
 /** Display formats used by tables, descriptions and read-only views. */
 export type DisplayFormat<M = Recordable> =
@@ -187,6 +240,8 @@ export interface ColumnFacet<M> extends FacetBase<M> {
   /** Truncate long text with a tooltip; defaults to true. */
   ellipsis?: boolean
   format?: DisplayFormat<M>
+  /** Let users sort by this column; the table asks the backend through `useTable`. */
+  sortable?: boolean
 }
 
 /** Mobile list cards; extends the table facet, so set only what differs from the table. */
@@ -211,6 +266,8 @@ export interface FieldSchema<M extends object = Recordable> {
   placeholder?: string
   /** Static options, or a loader called with the model (re-run when `dependencies` change). */
   options?: FieldOptionsSource<M>
+  /** Backend search for `remoteSelect`; `options` may still list known choices. */
+  remote?: RemoteOptions<M>
   /** Dictionary type resolved through the host's dict loader. */
   dict?: string
   /** Props whose changes re-run `options` and clear this field's value. */

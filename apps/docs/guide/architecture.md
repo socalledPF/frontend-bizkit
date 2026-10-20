@@ -18,7 +18,7 @@
 
 1. **依赖只能自上而下**：业务应用 → UI 适配器 → `@bizkit/vue` → `@bizkit/core` → 基础包。`core` 与 `vue` 不引用任何 UI 库，适配器之间也互不引用。
 2. **反转发生在 L4 与 L3 之间**：适配器依赖 `@bizkit/vue` 并实现契约；`Biz*` 组件在运行时从注册表取出当前适配器的实现。页面只依赖 `@bizkit/vue`，换 UI 库只需换 `createBizKit({ adapter })` 这一行。
-3. **页面级组件不需要适配器额外实现**：`BizCrudPage`、`BizImportDialog` 只由注册表里的组件组合，任何满足契约 v4 的适配器都能渲染。
+3. **页面级组件不需要适配器额外实现**：`BizCrudPage`、`BizImportDialog` 只由注册表里的组件组合，任何满足契约的适配器都能渲染；`BizTableToolbar` 同理，由 `Button`、`Popover` 和内置字段组成。
 4. **后端差异收敛在 L0**：`@bizkit/adapter-ruoyi` 只依赖 `shared` 与 `request`，通过 `createBizKit` 的宿主能力（字典、上传、权限）注入；换后端只换这一层。
 5. **图表与大屏在左侧，不经过 UI 适配器**：`@bizkit/screen` → `@bizkit/charts` → `@bizkit/charts-core`，ECharts 与 UI 库无关；只有图表面板的按钮和表格视图通过注册表借用当前适配器。大屏页面可以完全不安装 UI 库（[ADR-0005](./adr-0005-charts-and-screen)）。
 6. **右侧是三端不走样的保证**：三个适配器跑同一套一致性测试和 e2e；脚手架与代码生成的产物也在 `pnpm verify` 中实际安装、类型检查并构建。

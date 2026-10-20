@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { NButton, NForm, NFormItem } from 'naive-ui'
-import { BizField, queryFormEmits, queryFormProps, useBizKit, useQueryLayout } from '@bizkit/vue'
+import {
+  BizField,
+  fieldBindings,
+  queryFormEmits,
+  queryFormProps,
+  useBizKit,
+  useQueryLayout
+} from '@bizkit/vue'
 import { restoreLabelWidth } from './labels'
 
 const props = defineProps(queryFormProps)
@@ -51,15 +58,7 @@ function reset() {
             }"
           >
             <BizField
-              :value-type="field.valueType"
-              :model-value="props.form.model[field.prop]"
-              :options="field.options"
-              :placeholder="field.placeholder"
-              :label="field.label"
-              :disabled="field.disabled"
-              :loading="field.optionsLoading"
-              :field-props="{ clearable: true, ...field.fieldProps }"
-              @update:model-value="props.form.setValue(field.prop, $event)"
+              v-bind="fieldBindings(props.form, field, { fieldProps: { clearable: true } })"
             />
           </slot>
         </NFormItem>

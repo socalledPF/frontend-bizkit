@@ -3,6 +3,7 @@ import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   BUILTIN_VALUE_TYPES,
+  type FieldOption,
   type FieldOptionValue,
   type UploadRequest,
   type ValueType
@@ -26,6 +27,21 @@ export interface AdapterDriver {
   pickDateRange(wrapper: VueWrapper, value: [string, string]): Promise<void>
   /** Whether the select field currently shows its loading state. */
   isLoading(wrapper: VueWrapper): boolean
+  /** Picks several options of a `multiSelect`, replacing the current ones. */
+  selectOptions(wrapper: VueWrapper, values: FieldOptionValue[]): Promise<void>
+  pickDatetime(wrapper: VueWrapper, value: string): Promise<void>
+  pickDatetimeRange(wrapper: VueWrapper, value: [string, string]): Promise<void>
+  pickTime(wrapper: VueWrapper, value: string): Promise<void>
+  /** Picks a node of a `treeSelect`, at any depth. */
+  pickTreeNode(wrapper: VueWrapper, value: FieldOptionValue): Promise<void>
+  /** Picks the leaf at the end of `path` in a `cascader`. */
+  pickCascaderPath(wrapper: VueWrapper, path: FieldOptionValue[]): Promise<void>
+  /** Types a keyword into a `remoteSelect`'s search; picking uses `selectOption`. */
+  searchRemote(wrapper: VueWrapper, keyword: string): Promise<void>
+  /** Labels of the options a select-like control currently offers. */
+  optionLabels(wrapper: VueWrapper): string[]
+  /** Shows a `password` field's value in plain text. */
+  revealPassword(wrapper: VueWrapper): Promise<void>
 }
 
 const options = [
@@ -33,6 +49,59 @@ const options = [
   { label: 'Beta', value: 'b' },
   { label: 'Gamma', value: 'c', disabled: true }
 ]
+
+const departments: FieldOption[] = [
+  {
+    label: 'Head office',
+    value: 'hq',
+    children: [
+      { label: 'Sales', value: 'sales' },
+      { label: 'R&D', value: 'rd', children: [{ label: 'Platform', value: 'platform' }] }
+    ]
+  },
+  { label: 'Branch', value: 'branch' }
+]
+
+const regions: FieldOption[] = [
+  {
+    label: 'Guangdong',
+    value: '44',
+    children: [
+      {
+        label: 'Shenzhen',
+        value: '4403',
+        children: [
+          { label: 'Nanshan', value: '440305' },
+          { label: 'Futian', value: '440304' }
+        ]
+      }
+    ]
+  },
+  { label: 'Zhejiang', value: '33', children: [{ label: 'Hangzhou', value: '3301' }] }
+]
+
+const people: FieldOption[] = [
+  { label: 'Ada', value: 1 },
+  { label: 'Grace', value: 2 },
+  { label: 'Linus', value: 3 }
+]
+
+/** A backend search over `people`, answering at once. */
+function peopleSearch() {
+  return {
+    search: vi.fn(async (keyword: string) =>
+      people.filter((person) => person.label.toLowerCase().includes(keyword.toLowerCase()))
+    ),
+    resolve: vi.fn(async (values: FieldOptionValue[]) =>
+      people.filter((person) => values.includes(person.value))
+    ),
+    debounce: 0
+  }
+}
+
+/** Options each value type is mounted with in the shared tests. */
+const optionsFor = (type: ValueType) =>
+  type === 'treeSelect' ? departments : type === 'cascader' ? regions : options
 
 /**
  * The adapter contract as executable tests. Every UI adapter package runs this suite against
@@ -94,14 +163,14 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
     })
 
     it.each(BUILTIN_VALUE_TYPES)('%s exposes the label as an accessible name', async (type) => {
-      const wrapper = await mountField(type, { label: 'Field name', options })
+      const wrapper = await mountField(type, { label: 'Field name', options: optionsFor(type) })
 
       expect(hasAccessibleName(wrapper, 'Field name')).toBe(true)
     })
 
     it.each(BUILTIN_VALUE_TYPES)('%s never writes back an empty model on mount', async (type) => {
       for (const modelValue of [undefined, null]) {
-        const wrapper = await mountField(type, { modelValue, options })
+        const wrapper = await mountField(type, { modelValue, options: optionsFor(type) })
         expect(updates(wrapper)).toBeUndefined()
       }
     })
@@ -390,6 +459,210 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
           true
         )
         expect(buttonNamed('Remove a.pdf')?.disabled).toBe(true)
+      })
+    })
+
+    describe('password', () => {
+      const control = (wrapper: VueWrapper) => wrapper.find('input')
+
+      it('masks the value in a password input and emits what is typed', async () => {
+        const wrapper = await mountField('password', { modelValue: 'secret' })
+
+        expect(control(wrapper).attributes('type')).toBe('password')
+        expect((control(wrapper).element as HTMLInputElement).value).toBe('secret')
+        await control(wrapper).setValue('s3cret')
+        expect(lastUpdate(wrapper)).toBe('s3cret')
+      })
+
+      it('reveals the value on request', async () => {
+        const wrapper = await mountField('password', { modelValue: 'secret' })
+
+        await driver.revealPassword(wrapper)
+        expect(control(wrapper).attributes('type')).toBe('text')
+      })
+
+      it('never shows the value when readonly', async () => {
+        const filled = await mountField('password', { modelValue: 'secret', readonly: true })
+        const empty = await mountField('password', { readonly: true })
+
+        expect(control(filled).exists()).toBe(false)
+        expect(filled.text()).toBe('••••••')
+        expect(empty.text()).toBe('-')
+      })
+    })
+
+    describe('multiSelect', () => {
+      it('shows the labels of the selected options', async () => {
+        const wrapper = await mountField('multiSelect', { modelValue: ['a', 'b'], options })
+
+        expect(shown(wrapper)).toContain('Alpha')
+        expect(shown(wrapper)).toContain('Beta')
+      })
+
+      it('emits the picked values as an array', async () => {
+        const wrapper = await mountField('multiSelect', { modelValue: ['a'], options })
+
+        await driver.selectOptions(wrapper, ['a', 'b'])
+        expect(lastUpdate(wrapper)).toEqual(['a', 'b'])
+      })
+
+      it('shows a loading state while options load', async () => {
+        const wrapper = await mountField('multiSelect', { options: [], loading: true })
+
+        expect(driver.isLoading(wrapper)).toBe(true)
+      })
+
+      it('renders the labels when readonly', async () => {
+        const wrapper = await mountField('multiSelect', {
+          modelValue: ['a', 'b'],
+          options,
+          readonly: true
+        })
+
+        expect(wrapper.text()).toBe('Alpha, Beta')
+      })
+    })
+
+    describe('datetime', () => {
+      it('shows the moment and emits YYYY-MM-DD HH:mm:ss strings', async () => {
+        const wrapper = await mountField('datetime', { modelValue: '2026-10-17 09:30:00' })
+
+        expect(shown(wrapper)).toContain('2026-10-17')
+        await driver.pickDatetime(wrapper, '2026-10-18 14:05:00')
+        expect(lastUpdate(wrapper)).toBe('2026-10-18 14:05:00')
+      })
+
+      it('renders the moment when readonly', async () => {
+        const wrapper = await mountField('datetime', {
+          modelValue: '2026-10-17 09:30:00',
+          readonly: true
+        })
+
+        expect(wrapper.text()).toBe('2026-10-17 09:30:00')
+      })
+    })
+
+    describe('datetimeRange', () => {
+      const range = ['2026-10-01 08:00:00', '2026-10-31 18:00:00']
+
+      it('shows both ends and emits a [start, end] pair', async () => {
+        const wrapper = await mountField('datetimeRange', { modelValue: range })
+
+        expect(shown(wrapper)).toContain('2026-10-01')
+        expect(shown(wrapper)).toContain('2026-10-31')
+        await driver.pickDatetimeRange(wrapper, ['2026-11-01 09:00:00', '2026-11-30 17:30:00'])
+        expect(lastUpdate(wrapper)).toEqual(['2026-11-01 09:00:00', '2026-11-30 17:30:00'])
+      })
+
+      it('renders the range when readonly', async () => {
+        const wrapper = await mountField('datetimeRange', { modelValue: range, readonly: true })
+
+        expect(wrapper.text()).toBe('2026-10-01 08:00:00 ~ 2026-10-31 18:00:00')
+      })
+    })
+
+    describe('time', () => {
+      it('shows the time and emits HH:mm:ss strings', async () => {
+        const wrapper = await mountField('time', { modelValue: '09:30:00' })
+
+        expect(shown(wrapper)).toContain('09:30')
+        await driver.pickTime(wrapper, '18:45:00')
+        expect(lastUpdate(wrapper)).toBe('18:45:00')
+      })
+
+      it('renders the time when readonly', async () => {
+        const wrapper = await mountField('time', { modelValue: '09:30:00', readonly: true })
+
+        expect(wrapper.text()).toBe('09:30:00')
+      })
+    })
+
+    describe('treeSelect', () => {
+      it('shows the label of a nested node', async () => {
+        const wrapper = await mountField('treeSelect', {
+          modelValue: 'platform',
+          options: departments
+        })
+
+        expect(shown(wrapper)).toContain('Platform')
+      })
+
+      it.each(['platform', 'rd'])('emits the value of the picked node %s', async (value) => {
+        const wrapper = await mountField('treeSelect', { options: departments })
+
+        await driver.pickTreeNode(wrapper, value)
+        expect(lastUpdate(wrapper)).toBe(value)
+      })
+
+      it('renders the node label when readonly', async () => {
+        const wrapper = await mountField('treeSelect', {
+          modelValue: 'rd',
+          options: departments,
+          readonly: true
+        })
+
+        expect(wrapper.text()).toBe('R&D')
+      })
+    })
+
+    describe('cascader', () => {
+      it('shows the path of the picked leaf', async () => {
+        const wrapper = await mountField('cascader', {
+          modelValue: ['44', '4403', '440305'],
+          options: regions
+        })
+
+        expect(shown(wrapper)).toContain('Nanshan')
+      })
+
+      it('emits the path of values to the picked leaf', async () => {
+        const wrapper = await mountField('cascader', { options: regions })
+
+        await driver.pickCascaderPath(wrapper, ['33', '3301'])
+        expect(lastUpdate(wrapper)).toEqual(['33', '3301'])
+      })
+
+      it('renders the path when readonly', async () => {
+        const wrapper = await mountField('cascader', {
+          modelValue: ['44', '4403', '440305'],
+          options: regions,
+          readonly: true
+        })
+
+        expect(wrapper.text()).toBe('Guangdong / Shenzhen / Nanshan')
+      })
+    })
+
+    describe('remoteSelect', () => {
+      it('looks up the label of a saved value', async () => {
+        const remote = peopleSearch()
+        const wrapper = await mountField('remoteSelect', { modelValue: 2, remote })
+
+        await vi.waitFor(() => expect(shown(wrapper)).toContain('Grace'))
+        expect(remote.resolve).toHaveBeenCalledWith([2], expect.anything())
+      })
+
+      it('searches with what the user types and emits the picked value', async () => {
+        const remote = peopleSearch()
+        const wrapper = await mountField('remoteSelect', { remote })
+
+        await driver.searchRemote(wrapper, 'li')
+        await vi.waitFor(() =>
+          expect(remote.search).toHaveBeenLastCalledWith('li', expect.anything())
+        )
+        await vi.waitFor(() => expect(driver.optionLabels(wrapper)).toEqual(['Linus']))
+        await driver.selectOption(wrapper, 3)
+        expect(lastUpdate(wrapper)).toBe(3)
+      })
+
+      it('renders the looked-up label when readonly', async () => {
+        const wrapper = await mountField('remoteSelect', {
+          modelValue: 2,
+          remote: peopleSearch(),
+          readonly: true
+        })
+
+        await vi.waitFor(() => expect(wrapper.text()).toBe('Grace'))
       })
     })
 

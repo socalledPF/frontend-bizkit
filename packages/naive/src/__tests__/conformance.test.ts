@@ -1,4 +1,4 @@
-import { NDatePicker, NSelect } from 'naive-ui'
+import { NCascader, NDatePicker, NSelect, NTimePicker, NTreeSelect } from 'naive-ui'
 import type { VueWrapper } from '@vue/test-utils'
 import { runAdapterConformance } from '@bizkit-internal/conformance'
 import { naiveAdapter } from '../index'
@@ -11,9 +11,27 @@ const emitFrom = async (wrapper: VueWrapper, component: object, event: string, v
 
 runAdapterConformance(naiveAdapter, {
   selectOption: (wrapper, value) => emitFrom(wrapper, NSelect, 'update:value', value),
+  selectOptions: (wrapper, values) => emitFrom(wrapper, NSelect, 'update:value', values),
   pickDate: (wrapper, value) => emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),
   pickDateRange: (wrapper, value) =>
     emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),
+  pickDatetime: (wrapper, value) => emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),
+  pickDatetimeRange: (wrapper, value) =>
+    emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),
+  pickTime: (wrapper, value) => emitFrom(wrapper, NTimePicker, 'update:formatted-value', value),
+  pickTreeNode: (wrapper, value) => emitFrom(wrapper, NTreeSelect, 'update:value', value),
+  // Naive's cascader reports the picked leaf.
+  pickCascaderPath: (wrapper, path) => emitFrom(wrapper, NCascader, 'update:value', path.at(-1)),
+  searchRemote: (wrapper, keyword) => emitFrom(wrapper, NSelect, 'search', keyword),
+  optionLabels: (wrapper) =>
+    (
+      (wrapper.findComponent(NSelect) as VueWrapper).props() as {
+        options: Array<{ label: string }>
+      }
+    ).options.map((option) => option.label),
+  async revealPassword(wrapper) {
+    await wrapper.find('.n-input__eye').trigger('click')
+  },
   isLoading: (wrapper) =>
     ((wrapper.findComponent(NSelect) as VueWrapper).props() as { loading?: boolean }).loading ===
     true

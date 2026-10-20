@@ -70,6 +70,23 @@ export const enUS: Messages;
 export function evaluatePermission(query: PermissionQuery, options?: PermissionOptions): boolean;
 
 // @public
+export function findOption(options: readonly FieldOption[], value: unknown): FieldOption | undefined;
+
+// @public
+export function findOptionPath(options: readonly FieldOption[], value: unknown): FieldOption[];
+
+// @public
+export interface FlatOption {
+    depth: number;
+    // (undocumented)
+    option: FieldOption;
+    path: FieldOption[];
+}
+
+// @public
+export function flattenOptions(options: readonly FieldOption[]): FlatOption[];
+
+// @public
 export function formatDisplay<M = Recordable>(value: unknown, options: DisplayOptions<M>): DisplayItem[];
 
 // @public (undocumented)
@@ -113,6 +130,9 @@ export type MessageKey = keyof typeof zhCN;
 
 // @public (undocumented)
 export type Messages = Record<MessageKey, string>;
+
+// @public
+export const PASSWORD_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022";
 
 // @public (undocumented)
 export interface PayloadOptions {
@@ -200,6 +220,14 @@ export const zhCN: {
     readonly 'common.selectPlaceholder': "请选择{label}";
     readonly 'common.startDate': "开始日期";
     readonly 'common.endDate': "结束日期";
+    readonly 'common.startTime': "开始时间";
+    readonly 'common.endTime': "结束时间";
+    readonly 'common.date': "日期";
+    readonly 'common.time': "时间";
+    readonly 'common.searchPlaceholder': "输入关键字搜索";
+    readonly 'common.noMatch': "无匹配数据";
+    readonly 'password.show': "显示密码";
+    readonly 'password.hide': "隐藏密码";
     readonly 'common.increase': "增加";
     readonly 'common.decrease': "减少";
     readonly 'table.total': "共 {total} 条";
@@ -207,6 +235,16 @@ export const zhCN: {
     readonly 'table.jumpToPage': "跳转页码";
     readonly 'table.selectAll': "全选";
     readonly 'table.selectRow': "选择行";
+    readonly 'table.summary': "合计";
+    readonly 'table.content': "表格内容";
+    readonly 'table.refresh': "刷新";
+    readonly 'table.density': "密度";
+    readonly 'table.densityLarge': "宽松";
+    readonly 'table.densityDefault': "默认";
+    readonly 'table.densitySmall': "紧凑";
+    readonly 'table.columns': "列设置";
+    readonly 'table.visibleColumns': "显示的列";
+    readonly 'table.resetColumns': "重置";
     readonly 'list.finished': "没有更多了";
     readonly 'upload.select': "选择文件";
     readonly 'upload.uploading': "上传中";

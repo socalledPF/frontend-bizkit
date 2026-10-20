@@ -248,3 +248,29 @@
 .bk-text-button.van-button--danger {
   color: var(--van-danger-color, #ee0a24);
 }
+
+.bk-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  color: var(--van-text-color-2);
+  font-size: 18px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bk-password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Long option lists scroll inside the sheet instead of growing past the screen. */
+.bk-option-sheet {
+  max-height: 50vh;
+  overflow-y: auto;
+}

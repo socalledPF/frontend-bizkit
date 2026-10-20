@@ -101,6 +101,7 @@ function describeField(
   const rules: string[] = []
   const dict = options.dicts[prop]
   const dateTime = schema.format === 'date-time'
+  const password = schema.format === 'password'
   const queried = options.query.includes(prop)
   const hidden = options.primary || schema.readOnly || dateTime
 
@@ -116,6 +117,7 @@ function describeField(
   else if (schema.type === 'integer' || schema.type === 'number')
     entries.push(`valueType: 'number'`)
   else if (schema.format === 'date') entries.push(`valueType: 'date'`)
+  else if (password) entries.push(`valueType: 'password'`)
   else if ((schema.maxLength ?? 0) > 200) entries.push(`valueType: 'textarea'`)
 
   if (options.required && !hidden) rules.push('{ required: true }')
@@ -133,6 +135,8 @@ function describeField(
   if (hidden) entries.push('form: false')
   if (options.primary) entries.push('list: false', 'detail: false')
   if (dateTime) entries.push(`table: { format: 'datetime' }`)
+  // A password is entered, never shown back.
+  if (password) entries.push('table: false', 'detail: false')
   if (queried) {
     if (dateTime) {
       entries.push(`query: { valueType: 'dateRange' }`)

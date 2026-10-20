@@ -20,7 +20,11 @@ import { orderSchema, type Order } from './schema'
 // the page is composed from the parts instead of BizCrudPage.
 const query = useForm({ schema: orderSchema, view: 'query' })
 const params = () => query.getPayload({ omitEmpty: true })
-const table = useTable<Order>({ request: orderApi.list, params })
+const table = useTable<Order>({
+  request: orderApi.list,
+  params,
+  defaultSort: { prop: 'createTime', order: 'desc' }
+})
 const exporter = useDownload(orderApi.export!, { successMessage: '导出成功' })
 const selected = shallowRef<Order[]>([])
 const shippable = computed(() => selected.value.filter((order) => order.status === '1'))

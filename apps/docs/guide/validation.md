@@ -16,15 +16,15 @@ BACKEND=http://localhost:8080 pnpm dev:example   # 改为连接真实的 RuoYi �
 - **真实 HTTP**：开发服务器内置一个模拟的 RuoYi 后端（`mock/server.ts`），遵循 RuoYi 的约定：`AjaxResult` 与 `TableDataInfo`、Bearer token、业务错误以 HTTP 200 加 `code` 401/403/500 返回、表单编码的导出、multipart 上传与导入、按角色的数据范围（店长只能看到自己的门店）。权限在后端校验，不依赖前端隐藏按钮。
 - **页面由代码生成起步**：用户、门店、订单的 `schema.ts`、`api.ts`、`Page.vue` 都由 `bizkit-codegen` 从后端的 OpenAPI 文档（`/dev-api/v3/api-docs`）生成，再像团队那样手工修改。
 
-| 页面       | 需求                                                                     | 用到的部分                                                                        |
-| ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| 登录       | 账号密码、记住来源页、两个演示账号                                       | `useForm`、`BizProForm`、`BizButton`                                              |
-| 布局与路由 | 按权限过滤菜单与路由、首页跳到第一个有权限的页面、403 页                 | `kit.can`、`ruoyiPermission`（数据来自 Pinia）                                    |
-| 用户管理   | 增删改查、行内启停用（带确认）、重置密码、导出、CSV 导入                 | `BizCrudPage`、`cell-*` 与 `actions` 插槽、`importOptions`、`ruoyiExport/Import`  |
-| 门店管理   | 店长下拉（来自用户接口）、门店照片上传、编辑前取详情                     | `options` 加载器、`upload` 字段、`parse`/`transform`、`CrudApi.detail`            |
-| 订单管理   | 无新增删除；按门店筛选（随数据范围）、批量发货只处理待发货、订单明细抽屉 | `BizQueryForm`、`BizProTable` 选择、`BizDescriptions`、`useDownload`              |
-| 经营看板   | 4 个指标、趋势、渠道占比、门店排行，周期切换                             | `defineMetrics`、`BizMetricCard`、`BizChartPanel`、`useChartData`                 |
-| 运营大屏   | SSE 实时推送、城市地图与门店点位、下钻、排行与订单滚动                   | `createRealtimeHub({ type: 'sse' })`、`BizGeoMap`、`BizScrollBoard`、`BizCountUp` |
+| 页面       | 需求                                                                                       | 用到的部分                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| 登录       | 账号密码、记住来源页、两个演示账号                                                         | `useForm`、`BizProForm`、`BizButton`                                              |
+| 布局与路由 | 按权限过滤菜单与路由、首页跳到第一个有权限的页面、403 页                                   | `kit.can`、`ruoyiPermission`（数据来自 Pinia）                                    |
+| 用户管理   | 增删改查（新增时设密码）、行内启停用（带确认）、重置密码、导出、CSV 导入                   | `BizCrudPage`、`password` 字段、`cell-*` 与 `actions` 插槽、`ruoyiExport/Import`  |
+| 门店管理   | 店长远程搜索（来自用户接口）、门店照片上传、编辑前取详情                                   | `remoteSelect`、`upload` 字段、`parse`/`transform`、`CrudApi.detail`              |
+| 订单管理   | 无新增删除；按门店筛选（随数据范围）、按金额与时间排序、批量发货只处理待发货、订单明细抽屉 | `BizQueryForm`、`BizProTable` 选择与排序、`BizDescriptions`、`useDownload`        |
+| 经营看板   | 4 个指标、趋势、渠道占比、门店排行，周期切换                                               | `defineMetrics`、`BizMetricCard`、`BizChartPanel`、`useChartData`                 |
+| 运营大屏   | SSE 实时推送、城市地图与门店点位、下钻、排行与订单滚动                                     | `createRealtimeHub({ type: 'sse' })`、`BizGeoMap`、`BizScrollBoard`、`BizCountUp` |
 
 `tests/e2e/store-ops.spec.ts` 覆盖以上流程：两种角色的菜单与数据范围、启停用与导入、照片保存后回显、批量发货与明细、会话过期、大屏实时数据与下钻。
 
@@ -58,18 +58,28 @@ BACKEND=http://localhost:8080 pnpm dev:example   # 改为连接真实的 RuoYi �
 - **首页重定向要等权限加载**：`redirect: () => firstAllowedPage()` 在路由守卫之前执行，此时权限还是空的，会跳到 403。把它放进 `beforeEach`，在 `getInfo` 之后计算。
 - **会话过期只问一次，且不要等待**：多个请求会同时失败，用一个标记只弹一次确认框；`onUnauthorized` 里不要 `await` 用户的选择，否则第一个请求会一直挂起。
 - **SSE 不能带 Authorization 头**：把 token 放在 URL 上，`url` 写成函数，每次重连读取最新的 token。
-- **选择器选项保留停用项**：店长下拉只加载启用用户时，由停用账号管理的门店会显示成 ID；加载全部用户、把停用的标为 `disabled`。
+- **选择器选项保留停用项**：搜索结果里的停用账号标为 `disabled`（可见但不能选），由停用账号管理的门店仍能通过 `resolve` 显示店长姓名，而不是 ID。
 - **Element Plus 的分组菜单**：`ElMenu` 里放 `ElMenuItemGroup` 会破坏 `menubar` 的 ARIA 结构（axe 报 `aria-required-children`），项目改用普通的导航链接。
 - **没有 transform 的表单**提交时可以直接用类型完整的 `form.model`；`getPayload()` 的类型是 `Recordable`，因为 `transform` 可能改变键名。
+
+### 契约 v5 补上的
+
+第一轮验证发现的缺口里，下面几项已由[契约 v5](./adr-0006-fields-and-table) 提供，项目也随之改写：
+
+| 需要                       | 第一轮的写法                                                               | 现在                                                                           |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 远程搜索选择（店长）       | 一次加载全部用户，停用的标为 `disabled`                                    | `remoteSelect`：按昵称搜索用户接口，编辑时用 `GET /system/user/{id}` 回显      |
+| 密码输入（登录、新增用户） | `fieldProps: { type: 'password', showPassword: true }`，属性名各 UI 库不同 | `password` 字段；新增用户必填，编辑时隐藏，列表与详情不显示                    |
+| 订单排序                   | 无                                                                         | 金额与下单时间可排序，默认按下单时间倒序（RuoYi 的 `orderByColumn` / `isAsc`） |
+
+`tests/e2e/store-ops.spec.ts` 相应增加了新增用户必须填写密码、门店编辑时按 id 回显店长、订单按金额排序三个用例。
 
 ### 确认需要、尚未提供
 
 项目里用手写代码补上的能力，印证了路线图中延后的组件确有需要：
 
-| 需要                                     | 项目里的写法                                                               | 对应的待办                                   |
-| ---------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
-| 行内状态开关（确认后调用接口，失败回滚） | `cell-status` 插槽 + `ElSwitch` + `ElMessageBox`                           | StatusSwitch                                 |
-| 远程搜索选择（店长、门店）               | 一次加载全部用户                                                           | RemoteSelect                                 |
-| 密码输入                                 | `fieldProps: { type: 'password', showPassword: true }`，属性名各 UI 库不同 | 新的 `password` 字段类型                     |
-| 抽屉式详情与明细表                       | `ElDrawer` + `BizDescriptions` + `ElTable`                                 | DrawerForm、只读数据表                       |
-| 金额等格式的推断                         | 生成后手工加 `table: { format: 'money' }`                                  | 代码生成：从 `format` 或扩展字段推断显示格式 |
+| 需要                                     | 项目里的写法                                     | 对应的待办                                   |
+| ---------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
+| 行内状态开关（确认后调用接口，失败回滚） | `cell-status` 插槽 + `ElSwitch` + `ElMessageBox` | StatusSwitch                                 |
+| 抽屉式详情与明细表                       | `ElDrawer` + `BizDescriptions` + `ElTable`       | DrawerForm、只读数据表                       |
+| 金额等格式的推断                         | 生成后手工加 `table: { format: 'money' }`        | 代码生成：从 `format` 或扩展字段推断显示格式 |

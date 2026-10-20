@@ -8,7 +8,8 @@ interface FieldSchema<M> {
   label: string
   valueType?: ValueType // 默认 'text'
   placeholder?: string // 默认按类型生成“请输入/请选择{label}”
-  options?: FieldOption[] | ((ctx: { model: M }) => Promise<FieldOption[]>)
+  options?: FieldOption[] | ((ctx: { model: M }) => Promise<FieldOption[]>) // 树形选项用 children
+  remote?: RemoteOptions<M> // remoteSelect 的后端搜索，见下文
   dict?: string // 通过 createBizKit({ dict }) 加载并缓存
   dependencies?: (keyof M)[] // 依赖变化时清空本字段并重新加载 options
   defaultValue?: unknown
@@ -26,7 +27,7 @@ interface FieldSchema<M> {
 }
 ```
 
-分面（facet）是视图级覆盖：`query: { valueType: 'dateRange' }` 让同一个字段在查询表单里变成日期范围，`table: { width: 120, format: 'money' }` 只影响表格列。查询视图会自动去掉 `rules`、`disabled` 和表单默认值。`list` 视图默认沿用 `table` 的包含规则与设置，只需写与表格不同的部分，例如 `list: false` 在手机卡片上隐藏编号。
+分面（facet）是视图级覆盖：`query: { valueType: 'dateRange' }` 让同一个字段在查询表单里变成日期范围，`table: { width: 120, format: 'money', sortable: true }` 只影响表格列。查询视图会自动去掉 `rules`、`disabled` 和表单默认值。`list` 视图默认沿用 `table` 的包含规则与设置，只需写与表格不同的部分，例如 `list: false` 在手机卡片上隐藏编号。
 
 后端格式与表单格式不同时，`transform` 负责提交方向，`parse` 负责回填方向。例如后端只保存一张图片的 URL，而上传字段的值是文件列表：
 
@@ -45,18 +46,46 @@ interface FieldSchema<M> {
 
 ### 内置字段类型
 
-| valueType   | 值类型                | 说明                                                          |
-| ----------- | --------------------- | ------------------------------------------------------------- |
-| `text`      | `string`              |                                                               |
-| `textarea`  | `string`              |                                                               |
-| `number`    | `number \| null`      | 清空时为 `null`                                               |
-| `switch`    | `boolean`             |                                                               |
-| `select`    | 选项值                | 移动端为底部弹出 Picker                                       |
-| `radio`     | 选项值                |                                                               |
-| `checkbox`  | 选项值数组            |                                                               |
-| `date`      | `'YYYY-MM-DD'`        |                                                               |
-| `dateRange` | `['YYYY-MM-DD', ...]` | 移动端为 Calendar                                             |
-| `upload`    | `UploadItem[]`        | 限制写在 `fieldProps`，见[宿主能力](./host-capabilities#上传) |
+| valueType       | 值类型                         | 说明                                                          |
+| --------------- | ------------------------------ | ------------------------------------------------------------- |
+| `text`          | `string`                       |                                                               |
+| `textarea`      | `string`                       |                                                               |
+| `password`      | `string`                       | 可切换明文；只读与详情只显示 `••••••`                         |
+| `number`        | `number \| null`               | 清空时为 `null`                                               |
+| `switch`        | `boolean`                      |                                                               |
+| `select`        | 选项值                         | 移动端为底部弹出 Picker                                       |
+| `multiSelect`   | 选项值数组                     | 下拉多选；移动端为带确认的复选列表                            |
+| `radio`         | 选项值                         |                                                               |
+| `checkbox`      | 选项值数组                     |                                                               |
+| `treeSelect`    | 任一节点的值                   | 选项用 `children` 组成树，父节点也能选；移动端为缩进的单列    |
+| `cascader`      | 从根到叶子的值路径             | 例如省市区 `['44', '4403', '440305']`，只能选到叶子           |
+| `remoteSelect`  | 选项值                         | 按关键字搜索后端，见下文                                      |
+| `date`          | `'YYYY-MM-DD'`                 |                                                               |
+| `dateRange`     | `['YYYY-MM-DD', ...]`          | 移动端为 Calendar                                             |
+| `datetime`      | `'YYYY-MM-DD HH:mm:ss'`        | 移动端为日期、时间两页的选择器                                |
+| `datetimeRange` | `['YYYY-MM-DD HH:mm:ss', ...]` |                                                               |
+| `time`          | `'HH:mm:ss'`                   |                                                               |
+| `upload`        | `UploadItem[]`                 | 限制写在 `fieldProps`，见[宿主能力](./host-capabilities#上传) |
+
+### 远程搜索
+
+选项太多、不能一次加载时（用户、门店、商品），用 `remoteSelect`：
+
+```ts
+{
+  prop: 'managerId',
+  label: '店长',
+  valueType: 'remoteSelect',
+  remote: {
+    // 打开下拉时以 '' 调用一次，之后随输入调用（默认防抖 300 ms，新的搜索会中止旧的）
+    search: (keyword, { signal }) => userApi.options({ nickName: keyword }, { signal }),
+    // 编辑时已保存的值不在搜索结果里，用它取名称
+    resolve: (ids, { signal }) => userApi.options({ userIds: ids.join(',') }, { signal })
+  }
+}
+```
+
+`search` 与 `resolve` 的上下文里还有 `model`（当前表单值），可以按其他字段过滤，例如只搜当前门店的员工。选中项在之后的搜索结果里消失时，名称仍然保留。表格与详情里，`remoteSelect` 列只能显示已知选项的名称，通常改为显示记录里的名称字段（`table: { format: (_, row) => row.managerName }`）。
 
 ### 校验规则
 
@@ -107,6 +136,22 @@ const table = useTable<User>({
 
 默认识别 `{ rows, total }`（RuoYi）、`{ list, total }`、`{ data: { list, total } }` 与数组响应，也可以传 `responseAdapter`。新请求会中止并忽略之前未完成的请求。`load`、`search`、`setPage` 等方法从不 reject，错误写入 `table.error` 并调用 `onError`。
 
+### 排序
+
+列写 `table: { sortable: true }` 后，用户点击表头时由控制器向后端请求排序后的数据，并回到第一页：
+
+```ts
+const table = useTable({
+  request: api.list,
+  defaultSort: { prop: 'createTime', order: 'desc' }, // 可选
+  // 默认发送 RuoYi 的 { orderByColumn: prop, isAsc: 'asc' | 'desc' }；其他后端自己映射：
+  sortParams: ({ prop, order }) => ({ sort: `${prop},${order}` })
+})
+
+table.sort // { prop, order } 或 undefined
+table.setSort({ prop: 'userName', order: 'asc' }) // undefined 取消排序
+```
+
 ## useList（移动端）
 
 ```ts
@@ -121,16 +166,52 @@ const list = useList<User>({
 
 ## Pro 组件
 
-| 组件              | 绑定                   | 插槽                                        | 事件                       |
-| ----------------- | ---------------------- | ------------------------------------------- | -------------------------- |
-| `BizProForm`      | `form`                 | `field-<prop>`、`actions`                   |                            |
-| `BizQueryForm`    | `form`（query 视图）   | `field-<prop>`                              | `search(payload)`、`reset` |
-| `BizProTable`     | `table`、`schema`      | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
-| `BizProList`      | `list`、`schema`       | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
-| `BizDescriptions` | `schema`、`data`       | `item-<prop>`                               |                            |
-| `BizModalForm`    | `form`、`v-model:open` | 同 `BizProForm`                             | `success(payload)`         |
-| `BizProvider`     |                        | 默认插槽                                    |                            |
+| 组件              | 绑定                    | 插槽                                        | 事件                       |
+| ----------------- | ----------------------- | ------------------------------------------- | -------------------------- |
+| `BizProForm`      | `form`                  | `field-<prop>`、`actions`                   |                            |
+| `BizQueryForm`    | `form`（query 视图）    | `field-<prop>`                              | `search(payload)`、`reset` |
+| `BizProTable`     | `table`、`schema`       | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
+| `BizProList`      | `list`、`schema`        | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
+| `BizDescriptions` | `schema`、`data`        | `item-<prop>`                               |                            |
+| `BizModalForm`    | `form`、`v-model:open`  | 同 `BizProForm`                             | `success(payload)`         |
+| `BizTableToolbar` | `table`、`settings`     | 默认插槽（左侧的业务按钮）                  |                            |
+| `BizPopover`      | `v-model:open`、`label` | 默认插槽（面板内容）                        |                            |
+| `BizProvider`     |                         | 默认插槽                                    |                            |
 
 `field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`BizModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）。
 
 `BizQueryForm` 按容器宽度自动减少列数，收起时至少保留第一个字段，并把操作按钮放在当前行最后一格。
+
+### 表格的其他能力
+
+`BizProTable` 还接受：
+
+| Prop               | 说明                                                                            |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `columns`          | 要显示的列及顺序，例如 `['userName', 'phonenumber']`；默认为 table 视图的全部列 |
+| `size`             | `'small' \| 'default' \| 'large'`，行密度                                       |
+| `summary`          | `(rows) => ({ amount: 1234.5 })`：合计行，值按所在列的格式显示                  |
+| `childrenKey`      | 默认 `'children'`：行里这个键是数组时显示为可展开的子行                         |
+| `defaultExpandAll` | 每次加载后展开全部子行                                                          |
+
+树形数据通常由后端返回平铺列表，用 `@bizkit/utils` 的 `listToTree` 组装，例如 RuoYi 部门：`listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })`，并关闭分页（`:pagination="false"`）。
+
+### 工具栏与列设置
+
+```vue
+<script setup lang="ts">
+const settings = useTableSettings(userSchema, { storageKey: 'system-user' })
+</script>
+
+<template>
+  <BizProTable :table :schema="userSchema" :columns="settings.columns" :size="settings.size">
+    <template #toolbar>
+      <BizTableToolbar :table :settings>
+        <BizButton type="primary" @click="create">新增</BizButton>
+      </BizTableToolbar>
+    </template>
+  </BizProTable>
+</template>
+```
+
+工具栏右侧是刷新、密度和列设置；左侧是默认插槽。传了 `storageKey` 时，隐藏的列和密度会记在 `localStorage`（`bizkit:table:<storageKey>`）；存储不可用时（隐私模式等）设置只在当前页面有效。最后一个显示的列不能隐藏。`BizCrudPage` 在 PC 端默认带上这些工具。

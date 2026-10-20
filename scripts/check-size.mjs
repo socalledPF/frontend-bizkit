@@ -11,8 +11,9 @@ const budgets = {
   request: { js: 4 * KiB },
   'adapter-ruoyi': { js: 2 * KiB },
   theme: { js: 3 * KiB },
-  core: { js: 6 * KiB },
-  vue: { js: 12 * KiB },
+  // Raised from 6 and 12 KiB for contract v5: option trees, remote search, table settings.
+  core: { js: 7 * KiB },
+  vue: { js: 15 * KiB },
   'charts-core': { js: 5 * KiB },
   // echarts is a peer dependency and not counted.
   charts: { js: 8 * KiB, css: 2 * KiB },
@@ -20,7 +21,8 @@ const budgets = {
   screen: { js: 12 * KiB, css: 3 * KiB },
   'element-plus': { js: 12 * KiB, css: 2 * KiB },
   naive: { js: 12 * KiB, css: 2 * KiB },
-  vant: { js: 12 * KiB, css: 2 * KiB }
+  // Raised from 12 KiB for the eight v5 field types, drawn as mobile sheets.
+  vant: { js: 14 * KiB, css: 2 * KiB }
 }
 
 const format = (bytes) => `${(bytes / KiB).toFixed(2)} KiB`

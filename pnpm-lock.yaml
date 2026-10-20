@@ -167,6 +167,9 @@ importers:
       '@bizkit/theme':
         specifier: workspace:*
         version: link:../../packages/theme
+      '@bizkit/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@bizkit/vue':
         specifier: workspace:*
         version: link:../../packages/vue

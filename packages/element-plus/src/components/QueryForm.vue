@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElButton, ElForm, ElFormItem } from 'element-plus'
-import { BizField, queryFormEmits, queryFormProps, useBizKit, useQueryLayout } from '@bizkit/vue'
+import {
+  BizField,
+  fieldBindings,
+  queryFormEmits,
+  queryFormProps,
+  useBizKit,
+  useQueryLayout
+} from '@bizkit/vue'
 
 const props = defineProps(queryFormProps)
 const emit = defineEmits(queryFormEmits)
@@ -47,15 +54,7 @@ function reset() {
             }"
           >
             <BizField
-              :value-type="field.valueType"
-              :model-value="props.form.model[field.prop]"
-              :options="field.options"
-              :placeholder="field.placeholder"
-              :label="field.label"
-              :disabled="field.disabled"
-              :loading="field.optionsLoading"
-              :field-props="{ clearable: true, ...field.fieldProps }"
-              @update:model-value="props.form.setValue(field.prop, $event)"
+              v-bind="fieldBindings(props.form, field, { fieldProps: { clearable: true } })"
             />
           </slot>
         </ElFormItem>

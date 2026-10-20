@@ -21,6 +21,19 @@ export interface Shop {
   remark?: string
 }
 
+interface SysUserRow {
+  userId: number
+  nickName: string
+  userName: string
+  status: string
+}
+
+const userOption = (user: SysUserRow) => ({
+  label: `${user.nickName}（${user.userName}）`,
+  value: user.userId,
+  disabled: user.status === '1'
+})
+
 export const shopSchema = defineSchema<Shop>([
   {
     prop: 'shopId',
@@ -57,18 +70,20 @@ export const shopSchema = defineSchema<Shop>([
   {
     prop: 'managerId',
     label: '店长',
-    valueType: 'select',
-    // The backend has no user picker endpoint; the user list is small enough to load whole.
-    // Disabled accounts stay in the list, so a store still run by one shows its name.
-    options: async () => {
-      const { rows } = await request.get<{
-        rows: Array<{ userId: number; nickName: string; userName: string; status: string }>
-      }>('/system/user/list', { params: { pageSize: 200 } })
-      return rows.map((user) => ({
-        label: `${user.nickName}（${user.userName}）`,
-        value: user.userId,
-        disabled: user.status === '1'
-      }))
+    valueType: 'remoteSelect',
+    // Searched by nickname as the user types; an edit form looks its manager up by id.
+    // Disabled accounts are offered but cannot be picked.
+    remote: {
+      search: async (keyword, { signal }) => {
+        const { rows } = await request.get<{ rows: SysUserRow[] }>('/system/user/list', {
+          params: { nickName: keyword, pageSize: 20 },
+          signal
+        })
+        return rows.map(userOption)
+      },
+      resolve: async ([userId], { signal }) => [
+        userOption(await request.get<SysUserRow>(`/system/user/${userId}`, { signal }))
+      ]
     },
     table: false,
     detail: false

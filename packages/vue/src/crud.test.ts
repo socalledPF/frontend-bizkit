@@ -10,6 +10,7 @@ import {
   createBizKit,
   defineAdapter,
   modalFormProps,
+  popoverProps,
   proListProps,
   proTableProps,
   queryFormProps,
@@ -34,6 +35,12 @@ const Button = defineComponent({
         },
         slots.default?.()
       )
+})
+
+// The trigger only: the panels of the table tools are covered by the conformance suites.
+const Popover = defineComponent({
+  props: popoverProps,
+  setup: (props) => () => h('button', { 'aria-haspopup': 'dialog' }, props.label)
 })
 
 const QueryForm = defineComponent({
@@ -120,11 +127,11 @@ const ModalForm = defineComponent({
 const adapter = (platform: 'pc' | 'mobile' = 'pc') =>
   defineAdapter({
     name: 'stub',
-    contract: 4,
+    contract: 5,
     platform,
     fields: {},
     feedback: { message: vi.fn(), confirm: vi.fn(async () => true) },
-    components: { Button, QueryForm, ProTable, ProList, ModalForm }
+    components: { Button, Popover, QueryForm, ProTable, ProList, ModalForm }
   })
 
 interface User {
@@ -222,7 +229,13 @@ describe('BizCrudPage actions', () => {
       grants: ['user:list']
     })
     await flush()
-    expect(limited.wrapper.findAll('button').map((b) => b.text())).toEqual(['View', 'View'])
+    expect(limited.wrapper.findAll('button').map((b) => b.text())).toEqual([
+      'Refresh',
+      'Density',
+      'Columns',
+      'View',
+      'View'
+    ])
   })
 
   it('creates and edits records in the dialog, then reloads', async () => {
@@ -427,6 +440,48 @@ describe('BizCrudPage actions', () => {
     expect(wrapper.find('.list').attributes('data-title')).toBe('name')
     expect(button(wrapper, 'Delete selected')).toBeUndefined()
     expect(wrapper.text()).toContain('Grace')
+  })
+
+  it('adds table tools on PC, sorts by default and remembers the column settings', async () => {
+    const calls = api()
+    const { wrapper } = mountPage({
+      api: calls,
+      props: { defaultSort: { prop: 'id', order: 'desc' }, storageKey: 'crud-users' }
+    })
+    await flush()
+
+    expect(calls.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ orderByColumn: 'id', isAsc: 'desc' }),
+      expect.anything()
+    )
+    for (const tool of ['Refresh', 'Density', 'Columns']) {
+      expect(button(wrapper, tool)).toBeDefined()
+    }
+    const table = wrapper.findComponent(ProTable)
+    expect(table.props()).toMatchObject({ columns: ['id', 'name'], size: 'default' })
+
+    const page = wrapper.vm as unknown as { settings: { setColumns(columns: string[]): void } }
+    page.settings.setColumns(['name'])
+    await nextTick()
+    expect(table.props('columns')).toEqual(['name'])
+    expect(JSON.parse(localStorage.getItem('bizkit:table:crud-users')!)).toMatchObject({
+      hidden: ['id']
+    })
+    localStorage.clear()
+
+    await button(wrapper, 'Refresh')!.trigger('click')
+    expect(calls.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('leaves the tools out when tableTools is off, and on mobile', async () => {
+    const plain = mountPage({ props: { tableTools: false } })
+    const mobile = mountPage({ platform: 'mobile' })
+    await flush()
+
+    for (const wrapper of [plain.wrapper, mobile.wrapper]) {
+      expect(button(wrapper, 'Refresh')).toBeUndefined()
+    }
+    expect(plain.wrapper.findComponent(ProTable).props('columns')).toBeUndefined()
   })
 
   it('searches through the query form and forwards custom slots', async () => {

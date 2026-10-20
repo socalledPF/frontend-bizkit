@@ -52,6 +52,14 @@ export const openapi = {
               userId: { type: 'integer', format: 'int64', description: '用户ID' },
               userName: { type: 'string', description: '用户账号', minLength: 2, maxLength: 30 },
               nickName: { type: 'string', description: '用户昵称', maxLength: 30 },
+              password: {
+                type: 'string',
+                format: 'password',
+                writeOnly: true,
+                description: '用户密码',
+                minLength: 5,
+                maxLength: 20
+              },
               phonenumber: {
                 type: 'string',
                 description: '手机号码',

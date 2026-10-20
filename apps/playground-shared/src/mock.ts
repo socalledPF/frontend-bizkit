@@ -1,5 +1,11 @@
-import type { FieldOption, PermissionOptions, Recordable, UploadRequest } from '@bizkit/shared'
-import type { User } from './schema'
+import type {
+  FieldOption,
+  FieldOptionValue,
+  PermissionOptions,
+  Recordable,
+  UploadRequest
+} from '@bizkit/shared'
+import type { Department, User } from './schema'
 import { buildStats, type StatsPeriod } from './stats'
 
 const dicts: Record<string, FieldOption[]> = {
@@ -30,6 +36,140 @@ let nextId = users.length + 1
 
 const delay = <T>(value: T, ms = 120) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(structuredClone(value)), ms))
+
+/** RuoYi's sort parameters: `orderByColumn` is the prop, `isAsc` is `asc` or `desc`. */
+function sortRows<T extends object>(rows: T[], params: Recordable) {
+  const { orderByColumn, isAsc } = params
+  if (!orderByColumn) return rows
+  const key = String(orderByColumn) as keyof T
+  const direction = isAsc === 'desc' ? -1 : 1
+  return [...rows].sort((a, b) => {
+    const left = a[key] ?? ''
+    const right = b[key] ?? ''
+    return (left < right ? -1 : left > right ? 1 : 0) * direction
+  })
+}
+
+const departments: Department[] = [
+  {
+    deptId: 100,
+    parentId: 0,
+    deptName: '总部',
+    leader: '张伟',
+    members: 0,
+    budget: 0,
+    status: '0'
+  },
+  {
+    deptId: 101,
+    parentId: 100,
+    deptName: '研发中心',
+    leader: '王芳',
+    members: 0,
+    budget: 0,
+    status: '0'
+  },
+  {
+    deptId: 102,
+    parentId: 101,
+    deptName: '平台组',
+    leader: '李娜',
+    members: 12,
+    budget: 1800000,
+    status: '0'
+  },
+  {
+    deptId: 103,
+    parentId: 101,
+    deptName: '移动组',
+    leader: '刘洋',
+    members: 8,
+    budget: 960000,
+    status: '0'
+  },
+  {
+    deptId: 104,
+    parentId: 100,
+    deptName: '市场部',
+    leader: '陈静',
+    members: 6,
+    budget: 1200000,
+    status: '0'
+  },
+  {
+    deptId: 105,
+    parentId: 100,
+    deptName: '客服部',
+    leader: '杨磊',
+    members: 15,
+    budget: 720000,
+    status: '1'
+  },
+  {
+    deptId: 106,
+    parentId: 0,
+    deptName: '华东分公司',
+    leader: '赵敏',
+    members: 9,
+    budget: 1500000,
+    status: '0'
+  }
+]
+
+/** The same departments as tree options for `treeSelect` fields. */
+export const departmentOptions: FieldOption[] = [
+  {
+    label: '总部',
+    value: 'hq',
+    children: [
+      {
+        label: '研发中心',
+        value: 'rd',
+        children: [
+          { label: '平台组', value: 'platform' },
+          { label: '移动组', value: 'mobile' }
+        ]
+      },
+      { label: '市场部', value: 'marketing' },
+      { label: '客服部', value: 'support', disabled: true }
+    ]
+  },
+  { label: '华东分公司', value: 'east' }
+]
+
+export const regionOptions: FieldOption[] = [
+  {
+    label: '浙江省',
+    value: '33',
+    children: [
+      {
+        label: '杭州市',
+        value: '3301',
+        children: [
+          { label: '西湖区', value: '330106' },
+          { label: '滨江区', value: '330108' }
+        ]
+      },
+      { label: '宁波市', value: '3302', children: [{ label: '鄞州区', value: '330212' }] }
+    ]
+  },
+  {
+    label: '广东省',
+    value: '44',
+    children: [
+      {
+        label: '深圳市',
+        value: '4403',
+        children: [
+          { label: '南山区', value: '440305' },
+          { label: '福田区', value: '440304' }
+        ]
+      }
+    ]
+  }
+]
+
+const userOption = (user: User): FieldOption => ({ label: user.name, value: user.id })
 
 function filterUsers(params: Recordable) {
   const { name, gender, status, email, roles, beginTime, endTime } = params
@@ -77,7 +217,7 @@ export const mockApi = {
   permission: { permissions: () => permissions } satisfies PermissionOptions,
   list(params: Recordable) {
     const { pageNum = 1, pageSize = 10 } = params
-    const matches = filterUsers(params)
+    const matches = sortRows(filterUsers(params), params)
     const start = (Number(pageNum) - 1) * Number(pageSize)
     return delay({
       code: 200,
@@ -103,6 +243,19 @@ export const mockApi = {
     return delay({ data: new Blob([csv], { type: 'text/csv' }), fileName: '用户数据.csv' })
   },
   stats: (period: StatsPeriod) => delay(buildStats(period), 300),
+  /** Department rows as RuoYi returns them: one flat list with parent ids. */
+  departments: () => delay({ code: 200, data: departments }),
+  /** A user search for `remoteSelect`: at most 8 names matching the keyword. */
+  searchUsers: (keyword: string) =>
+    delay(
+      users
+        .filter((user) => user.name.includes(keyword))
+        .slice(0, 8)
+        .map(userOption),
+      200
+    ),
+  resolveUsers: (ids: FieldOptionValue[]) =>
+    delay(users.filter((user) => ids.includes(user.id)).map(userOption)),
   /** Demo only: reports what a real backend would import from the sheet. */
   import(file: File, { updateSupport }: { updateSupport: boolean }) {
     return delay({

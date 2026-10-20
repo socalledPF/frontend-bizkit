@@ -18,7 +18,7 @@ function kit(options: Partial<BizKitOptions> = {}) {
   return createBizKit({
     adapter: defineAdapter({
       name: 'stub',
-      contract: 4,
+      contract: 5,
       platform: 'pc',
       fields: {},
       feedback: { message: vi.fn(), confirm: vi.fn(async () => true) }

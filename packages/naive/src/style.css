@@ -165,3 +165,16 @@
   object-fit: cover;
   border-radius: 4px;
 }
+
+.bk-table-settings {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* One option per line: column names and densities read as a list. NSpace lays its items
+   out with inline styles, hence the priority. */
+.bk-table-settings .n-space {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}

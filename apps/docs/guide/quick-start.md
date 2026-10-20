@@ -1,7 +1,7 @@
 # 快速开始
 
 ::: info 当前进度
-Phase 4 进行中：10 种内置字段与全部复合组件在 Element Plus、Naive UI 与 Vant 上可用；页面级组件 [`BizCrudPage`](./crud-page)、[脚手架与代码生成](./tooling)、权限、导出导入与 [RuoYi 适配](./ruoyi)均已提供。适配器契约为 v4。从 frontend-kit 迁移见[迁移指南](./migration)。
+Phase 4 进行中：18 种内置字段与全部复合组件在 Element Plus、Naive UI 与 Vant 上可用；页面级组件 [`BizCrudPage`](./crud-page)、[脚手架与代码生成](./tooling)、权限、导出导入与 [RuoYi 适配](./ruoyi)均已提供。适配器契约为 v5。从 frontend-kit 迁移见[迁移指南](./migration)。
 :::
 
 ## 新建项目

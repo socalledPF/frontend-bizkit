@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
-import { BizField, useBizKit, useForm } from '@bizkit/vue'
+import { BizField, fieldBindings, useBizKit, useForm } from '@bizkit/vue'
 import PageHeader from './PageHeader.vue'
 import PgIcon from './PgIcon.vue'
 import { demoSchema } from './schema'
@@ -13,7 +13,7 @@ const confirmResult = ref('')
 const columns = shallowRef<1 | 2>(2)
 // Set once the form has been validated, so rules show passed instead of pending.
 const checked = shallowRef(false)
-const wide = new Set(['textarea', 'upload'])
+const wide = new Set(['textarea', 'upload', 'datetimeRange'])
 
 async function save() {
   checked.value = true
@@ -97,7 +97,7 @@ const linkage = computed(() => [
       title="字段"
       title-id="fields-title"
       description="每种内置字段类型各一个，校验与联动由 useForm 处理，页面只依赖 @bizkit/vue。"
-      :apis="['useForm', 'BizField', 'defineSchema']"
+      :apis="['useForm', 'BizField', 'fieldBindings', 'defineSchema']"
     >
       <template #actions>
         <label class="pg-switch">
@@ -140,18 +140,7 @@ const linkage = computed(() => [
               {{ field.label }}
             </span>
             <div class="demo__control">
-              <BizField
-                :value-type="field.valueType"
-                :model-value="form.model[field.prop]"
-                :options="field.options"
-                :label="field.label"
-                :placeholder="field.placeholder"
-                :disabled="field.disabled"
-                :loading="field.optionsLoading"
-                :readonly="readonly"
-                :field-props="field.fieldProps"
-                @update:model-value="form.setValue(field.prop, $event)"
-              />
+              <BizField v-bind="fieldBindings(form, field, { readonly })" />
               <p v-if="field.error" class="demo__error" role="alert">
                 <PgIcon name="failed" :size="12" />{{ field.error }}
               </p>

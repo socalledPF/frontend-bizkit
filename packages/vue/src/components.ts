@@ -5,6 +5,7 @@ import {
   buttonProps,
   descriptionsProps,
   modalFormProps,
+  popoverProps,
   proFormProps,
   proListProps,
   proTableProps,
@@ -35,6 +36,7 @@ function adapterComponent<P extends ComponentObjectPropsOptions>(name: ProCompon
 }
 
 export const BizButton = adapterComponent('Button', buttonProps)
+export const BizPopover = adapterComponent('Popover', popoverProps)
 /** Applies the adapter's locale and theme configuration to its subtree. */
 export const BizProvider = adapterComponent('Provider', {})
 export const BizProForm = adapterComponent('ProForm', proFormProps)
@@ -46,6 +48,7 @@ export const BizModalForm = adapterComponent('ModalForm', modalFormProps)
 
 export const adapterComponents = {
   BizButton,
+  BizPopover,
   BizProvider,
   BizProForm,
   BizQueryForm,

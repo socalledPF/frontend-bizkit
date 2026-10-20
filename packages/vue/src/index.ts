@@ -16,6 +16,7 @@ export {
   BizButton,
   BizDescriptions,
   BizModalForm,
+  BizPopover,
   BizProForm,
   BizProList,
   BizProTable,
@@ -31,13 +32,17 @@ export {
   fieldComponentProps,
   modalFormEmits,
   modalFormProps,
+  popoverEmits,
+  popoverProps,
   proFormProps,
   proListProps,
   proTableEmits,
   proTableProps,
   queryFormEmits,
   queryFormProps,
-  type FieldComponentProps
+  type FieldComponentProps,
+  type FieldRemote,
+  type TableSize
 } from './contracts'
 export {
   BizCrudPage,
@@ -47,6 +52,7 @@ export {
   type CrudPermissions
 } from './crud'
 export { createDictStore, type DictLoader, type DictStore } from './dict'
+export { fieldBindings, type FieldBindingOptions } from './fieldBindings'
 export { BizImportDialog, importDialogProps, type ImportRequest } from './importDialog'
 export { useDisplayText } from './display'
 export { createBizKit, type BizKit, type BizKitOptions } from './kit'
@@ -56,7 +62,15 @@ export { useForm, type FormController, type FormField, type UseFormOptions } fro
 export { useDownload, type DownloadFile, type UseDownloadOptions } from './useDownload'
 export { useList, type ListController, type UseListOptions } from './useList'
 export { useQueryLayout, type QueryLayoutOptions } from './useQueryLayout'
+export { useRemoteSelect } from './useRemoteSelect'
 export { useSchemaView } from './useSchemaView'
+export {
+  BizTableToolbar,
+  tableToolbarProps,
+  useTableSettings,
+  type TableSettings,
+  type UseTableSettingsOptions
+} from './tableSettings'
 export { useUpload, type UploadEntry, type UploadFieldOptions } from './useUpload'
 export {
   resolvePageResult,
@@ -64,5 +78,6 @@ export {
   type TableController,
   type TableFieldMap,
   type TableRequestContext,
+  type TableSort,
   type UseTableOptions
 } from './useTable'

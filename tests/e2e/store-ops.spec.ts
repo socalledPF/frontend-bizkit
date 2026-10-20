@@ -95,6 +95,26 @@ test('users are switched off in place and imported from a file', async ({ page }
   await expect(page.getByText('共 27 条')).toBeVisible()
 })
 
+test('a new user needs a password, which is never shown back', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: '用户管理' }).click()
+  await page.getByRole('button', { name: '新增', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '新增用户' })
+  await dialog.getByRole('textbox', { name: '用户账号' }).fill('clerk01')
+  await dialog.getByRole('textbox', { name: '用户昵称' }).fill('收银员')
+  await dialog.getByRole('button', { name: '提交' }).click()
+  await expect(dialog.getByText('用户密码不能为空')).toBeVisible()
+
+  const password = dialog.getByLabel('用户密码', { exact: true })
+  await expect(password).toHaveAttribute('type', 'password')
+  await password.fill('s3cret')
+  await dialog.getByRole('button', { name: '提交' }).click()
+  await expect(page.getByText('新增成功')).toBeVisible()
+  // Appended after the 26 seeded users.
+  await expect(page.getByText('共 27 条')).toBeVisible()
+  await expect(page.locator('body')).not.toContainText('s3cret')
+})
+
 test('a store photo is kept as a URL and shown again when editing', async ({ page }) => {
   await signIn(page)
   await page.getByRole('link', { name: '门店管理' }).click()
@@ -102,6 +122,8 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
   await edit().click()
   const dialog = page.getByRole('dialog', { name: '编辑门店' })
   await expect(dialog.getByRole('combobox', { name: '店长' })).toBeVisible()
+  // The manager is looked up by id, not loaded with every user.
+  await expect(dialog.locator('[data-prop="managerId"]')).toContainText(/（\w+）/)
   await dialog.locator('[data-prop="photo"] input[type="file"]').setInputFiles({
     name: 'shop.png',
     mimeType: 'image/png',
@@ -143,6 +165,24 @@ test('orders ship in a batch of the pending ones and show their items', async ({
   await expect(drawer.getByRole('heading', { name: '商品明细' })).toBeVisible()
   await expect(drawer.locator('.el-table__row').first()).toBeVisible()
   await expect(drawer.getByText(/合计 \d/)).toBeVisible()
+})
+
+test('orders sort by amount on the backend', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: '订单管理' }).click()
+  const time = page.getByRole('columnheader', { name: /下单时间/ })
+  await expect(time).toHaveAttribute('aria-sort', 'descending')
+
+  const amount = page.getByRole('columnheader', { name: /订单金额/ })
+  await amount.click()
+  await expect(amount).toHaveAttribute('aria-sort', 'ascending')
+  await amount.click()
+  await expect(amount).toHaveAttribute('aria-sort', 'descending')
+  await expect(time).toHaveAttribute('aria-sort', 'none')
+  const amounts = await page.locator('.bk-pro-table tbody tr td:nth-child(6)').allTextContents()
+  const values = amounts.map((text) => Number(text.replace(/[^\d.]/g, '')))
+  expect(values).toEqual([...values].sort((a, b) => b - a))
+  await expectAccessible(page)
 })
 
 test('an expired session asks once to sign in again, without error toasts', async ({ page }) => {

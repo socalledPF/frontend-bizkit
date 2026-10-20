@@ -7,16 +7,20 @@ import {
   BizCrudPage,
   BizDescriptions,
   BizModalForm,
+  BizPopover,
   BizProForm,
   BizProList,
   BizProTable,
   BizProvider,
   BizQueryForm,
+  BizTableToolbar,
   createBizKit,
   useForm,
   useList,
   useTable,
+  useTableSettings,
   type BizKitOptions,
+  type TableSize,
   type UIAdapter
 } from '@bizkit/vue'
 import { namesOf } from './a11y'
@@ -31,6 +35,10 @@ export interface ProDriver {
   pullRefresh?(wrapper: VueWrapper): Promise<void>
   /** Whether the form item rendered for `prop` shows the library's required mark. */
   isMarkedRequired(wrapper: VueWrapper, prop: string): boolean
+  /** PC: the library's sort gesture on a column header; `null` clears the sort. */
+  sortBy?(wrapper: VueWrapper, prop: string, order: 'asc' | 'desc' | null): Promise<void>
+  /** PC: the row density the table renders with. */
+  tableSize?(wrapper: VueWrapper): TableSize
 }
 
 interface User {
@@ -52,8 +60,22 @@ const schema = defineSchema<User>([
     defaultValue: '1',
     query: true
   },
-  { prop: 'age', label: 'Age', valueType: 'number', query: true, form: { tooltip: 'In years' } },
-  { prop: 'joined', label: 'Joined', valueType: 'date', query: true, form: false }
+  {
+    prop: 'age',
+    label: 'Age',
+    valueType: 'number',
+    query: true,
+    form: { tooltip: 'In years' },
+    table: { sortable: true }
+  },
+  {
+    prop: 'joined',
+    label: 'Joined',
+    valueType: 'date',
+    query: true,
+    form: false,
+    table: { sortable: true }
+  }
 ])
 
 const rows: User[] = [
@@ -75,6 +97,25 @@ const hasButton = (name: string) =>
 // Adapters word the query toggle differently (Vant counts the folded fields), so find it by state.
 const queryToggle = () =>
   document.body.querySelector<HTMLButtonElement>('.bk-query-form button[aria-expanded]')
+/** The checkbox or radio inside `root` named `name`, by ARIA or by its wrapping label. */
+const choice = (root: Element, name: string) => {
+  const controls = root.querySelectorAll<HTMLElement>(
+    'input[type="checkbox"], input[type="radio"], [role="checkbox"], [role="radio"]'
+  )
+  const found = [...controls].find(
+    (control) =>
+      namesOf(control).includes(name) || control.closest('label')?.textContent?.trim() === name
+  )
+  if (!found) throw new Error(`No choice named "${name}"`)
+  return found
+}
+
+/** Header texts of the table, left to right. */
+const headers = (wrapper: VueWrapper) =>
+  wrapper
+    .findAll('thead th')
+    .map((cell) => cell.text().trim())
+    .filter(Boolean)
 const countButtons = (name: string) =>
   [...document.body.querySelectorAll('button')].filter((el) => el.textContent?.trim() === name)
     .length
@@ -204,6 +245,63 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const native = element.element as HTMLButtonElement
 
         expect(native.disabled || native.getAttribute('aria-disabled') === 'true').toBe(true)
+      })
+    })
+
+    describe.runIf(adapter.platform === 'pc')('Popover', () => {
+      function mountPopover(initial = false) {
+        const open = ref(initial)
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () =>
+            h(
+              BizPopover,
+              {
+                label: 'Columns',
+                title: 'Column settings',
+                open: open.value,
+                'onUpdate:open': (value: boolean) => (open.value = value)
+              },
+              () => h('button', { type: 'button' }, 'Inside')
+            )
+        }))
+        return { wrapper, open }
+      }
+      const trigger = () => button('Columns')
+      const panel = () =>
+        [...document.body.querySelectorAll('[role="dialog"]')].find(
+          (dialog) => dialogName(dialog) === 'Column settings'
+        )
+      const visible = (element: Element | undefined) =>
+        Boolean(element) && (element as HTMLElement).style.display !== 'none'
+
+      it('opens a named panel from a button that reports its state', async () => {
+        const { open } = mountPopover()
+        await flush()
+
+        expect(trigger().attributes('aria-expanded')).toBe('false')
+        expect(trigger().attributes('aria-haspopup')).toBe('dialog')
+        await trigger().trigger('click')
+        await flush()
+        expect(open.value).toBe(true)
+        await vi.waitFor(() => expect(visible(panel())).toBe(true))
+        expect(panel()!.textContent).toContain('Inside')
+        expect(trigger().attributes('aria-expanded')).toBe('true')
+      })
+
+      it('closes on Escape and from the trigger', async () => {
+        const { open } = mountPopover(true)
+        await vi.waitFor(() => expect(visible(panel())).toBe(true))
+
+        panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        await flush()
+        expect(open.value).toBe(false)
+
+        open.value = true
+        await flush()
+        await trigger().trigger('click')
+        await flush()
+        expect(open.value).toBe(false)
       })
     })
 
@@ -523,9 +621,13 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
     })
 
     describe.runIf(adapter.platform === 'pc')('ProTable', () => {
-      function mountTable(slots = {}, props: Record<string, unknown> = {}) {
+      function mountTable(
+        slots = {},
+        props: Record<string, unknown> = {},
+        data: Array<User & { children?: User[] }> = rows
+      ) {
         const request = vi.fn(async ({ pageNum }: Record<string, unknown>) => ({
-          rows: pageNum === 1 ? rows : [],
+          rows: pageNum === 1 ? data : [],
           total: 42
         }))
         const result = mountWith(() => {
@@ -588,6 +690,78 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(onSelectionChange).toHaveBeenLastCalledWith([rows[1]])
       })
 
+      it('sorts sortable columns through the controller and marks the sorted header', async () => {
+        const { wrapper, request, state: table } = mountTable()
+        await flush()
+        await driver.changePage!(wrapper, 2)
+        await flush()
+
+        await driver.sortBy!(wrapper, 'joined', 'desc')
+        await flush()
+        expect(table.sort).toEqual({ prop: 'joined', order: 'desc' })
+        expect(request).toHaveBeenLastCalledWith(
+          expect.objectContaining({ pageNum: 1, orderByColumn: 'joined', isAsc: 'desc' }),
+          expect.anything()
+        )
+        await vi.waitFor(() =>
+          expect(wrapper.find('th[aria-sort="descending"]').text()).toContain('Joined')
+        )
+
+        await driver.sortBy!(wrapper, 'joined', null)
+        await flush()
+        expect(table.sort).toBeUndefined()
+        expect(wrapper.find('th[aria-sort="descending"]').exists()).toBe(false)
+      })
+
+      it('reflects a sort set on the controller', async () => {
+        const { wrapper, state: table } = mountTable()
+        await flush()
+
+        await table.setSort({ prop: 'age', order: 'asc' })
+        await flush()
+        await vi.waitFor(() =>
+          expect(wrapper.find('th[aria-sort="ascending"]').text()).toContain('Age')
+        )
+      })
+
+      it('shows only the given columns, in their order', async () => {
+        const { wrapper } = mountTable({}, { columns: ['name', 'id'] })
+        await flush()
+
+        expect(headers(wrapper)).toEqual(['Name', 'ID'])
+      })
+
+      it('renders a summary row formatted like its columns', async () => {
+        // One row only, so the summary is the only place reading 99 and Disabled.
+        const summary = vi.fn(() => ({ age: 99, status: '0' }))
+        const { wrapper } = mountTable({}, { summary }, [rows[0]])
+        await flush()
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Disabled'))
+        expect(wrapper.text()).toContain('Total')
+        expect(wrapper.text()).toContain('99')
+        expect(summary).toHaveBeenLastCalledWith([rows[0]])
+      })
+
+      it('shows child rows of tree data', async () => {
+        const tree = [{ ...rows[0], children: [{ ...rows[1], id: 3, name: 'Lin' }] }]
+        const { wrapper } = mountTable({}, { defaultExpandAll: true, pagination: false }, tree)
+        await flush()
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Lin'))
+        const names = wrapper
+          .findAll('tbody tr')
+          .filter((row) => (row.element as HTMLElement).style.display !== 'none')
+        expect(names.map((row) => row.text()).join('|')).toMatch(/Ada.*\|.*Lin/)
+      })
+
+      it.each(['small', 'large'] as const)('renders %s density', async (size) => {
+        const { wrapper } = mountTable({}, { size })
+        await flush()
+
+        expect(driver.tableSize!(wrapper)).toBe(size)
+      })
+
       it('pages through the controller and shows the empty text', async () => {
         const { wrapper, request } = mountTable()
         await flush()
@@ -599,6 +773,67 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           expect.anything()
         )
         expect(wrapper.text()).toContain('No data')
+      })
+    })
+    describe.runIf(adapter.platform === 'pc')('TableToolbar', () => {
+      function mountToolbar() {
+        const request = vi.fn(async () => ({ rows, total: rows.length }))
+        const result = mountWith(() => {
+          const table = useTable<User>({ request })
+          const settings = useTableSettings(schema)
+          return {
+            state: { table, settings },
+            render: () =>
+              h(
+                BizProTable,
+                { table, schema, columns: settings.columns, size: settings.size },
+                {
+                  toolbar: () =>
+                    h(BizTableToolbar, { table, settings }, () => h('button', 'Create'))
+                }
+              )
+          }
+        })
+        return { ...result, request }
+      }
+
+      it('refreshes the table', async () => {
+        const { request } = mountToolbar()
+        await flush()
+
+        await button('Refresh').trigger('click')
+        await flush()
+        expect(request).toHaveBeenCalledTimes(2)
+        expect(hasButton('Create')).toBe(true)
+      })
+
+      it('hides columns from the column settings and resets them', async () => {
+        const { wrapper, state } = mountToolbar()
+        await flush()
+
+        await button('Columns').trigger('click')
+        await flush()
+        const panel = dialogNamed('Columns')
+        choice(panel, 'Status').click()
+        await flush()
+        expect(state.settings.columns).not.toContain('status')
+        await vi.waitFor(() => expect(headers(wrapper)).not.toContain('Status'))
+
+        await button('Reset', panel).trigger('click')
+        await flush()
+        await vi.waitFor(() => expect(headers(wrapper)).toContain('Status'))
+      })
+
+      it('changes the density', async () => {
+        const { wrapper, state } = mountToolbar()
+        await flush()
+
+        await button('Density').trigger('click')
+        await flush()
+        choice(dialogNamed('Density'), 'Compact').click()
+        await flush()
+        expect(state.settings.size).toBe('small')
+        await vi.waitFor(() => expect(driver.tableSize!(wrapper)).toBe('small'))
       })
     })
     describe('CrudPage', () => {
@@ -636,6 +871,9 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(hasButton('Create')).toBe(true)
         expect(hasButton('Import')).toBe(true)
         expect(hasButton('Delete selected')).toBe(adapter.platform === 'pc')
+        for (const tool of ['Refresh', 'Density', 'Columns']) {
+          expect(hasButton(tool)).toBe(adapter.platform === 'pc')
+        }
         for (const action of ['View', 'Edit', 'Delete']) expect(countButtons(action)).toBe(2)
       })
 

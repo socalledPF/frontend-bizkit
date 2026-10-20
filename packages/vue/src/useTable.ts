@@ -14,6 +14,18 @@ export interface TableRequestContext {
   signal?: AbortSignal
 }
 
+/** The column a table is sorted by. */
+export interface TableSort {
+  prop: string
+  order: 'asc' | 'desc'
+}
+
+/** RuoYi's parameters, which also accept `asc` / `desc`. */
+const ruoyiSortParams = ({ prop, order }: TableSort): Recordable => ({
+  orderByColumn: prop,
+  isAsc: order
+})
+
 export interface UseTableOptions<T> {
   request: (params: Recordable, context: TableRequestContext) => MaybePromise<unknown>
   /** Read on every load, e.g. `() => query.getPayload({ omitEmpty: true })`. */
@@ -22,6 +34,9 @@ export interface UseTableOptions<T> {
   pageSize?: number
   fieldMap?: TableFieldMap
   responseAdapter?: (response: unknown) => PageResult<T>
+  defaultSort?: TableSort
+  /** Request parameters for a sort; default RuoYi's `{ orderByColumn: prop, isAsc: order }`. */
+  sortParams?: (sort: TableSort) => Recordable
   /** Keep the current rows when a load fails; defaults to true. */
   keepDataOnError?: boolean
   onError?: (error: unknown) => void
@@ -35,12 +50,16 @@ export interface TableController<T = Recordable> {
   readonly pageSize: number
   readonly loading: boolean
   readonly error: unknown
+  /** The backend sort, if any; sortable table columns read and change it. */
+  readonly sort: TableSort | undefined
   load(): Promise<PageResult<T> | undefined>
   refresh(): Promise<PageResult<T> | undefined>
   /** Back to the first page with fresh params. */
   search(): Promise<PageResult<T> | undefined>
   setPage(page: number): Promise<PageResult<T> | undefined>
   setPageSize(size: number): Promise<PageResult<T> | undefined>
+  /** Sorts by a column (`undefined` clears it) and goes back to the first page. */
+  setSort(sort: TableSort | undefined): Promise<PageResult<T> | undefined>
   cancel(): void
 }
 
@@ -74,6 +93,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
   const pageSize = ref(options.pageSize ?? 10)
   const loading = ref(false)
   const error = shallowRef<unknown>()
+  const sort = shallowRef<TableSort | undefined>(options.defaultSort)
   let controller: AbortController | undefined
   let sequence = 0
 
@@ -93,6 +113,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
     try {
       const params = {
         ...options.params?.(),
+        ...(sort.value && (options.sortParams ?? ruoyiSortParams)(sort.value)),
         [fieldMap.pageNum ?? 'pageNum']: pageNum.value,
         [fieldMap.pageSize ?? 'pageSize']: pageSize.value
       }
@@ -123,6 +144,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
     pageSize,
     loading,
     error,
+    sort,
     load,
     refresh: load,
     search() {
@@ -135,6 +157,11 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
     },
     setPageSize(size: number) {
       pageSize.value = size
+      pageNum.value = 1
+      return load()
+    },
+    setSort(next: TableSort | undefined) {
+      sort.value = next && { prop: next.prop, order: next.order }
       pageNum.value = 1
       return load()
     },

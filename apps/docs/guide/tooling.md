@@ -78,6 +78,7 @@ pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
 | `--dict` 指定的属性                       | `select` 与 `dict`                                |
 | `boolean` / `integer`、`number` / `date`  | `switch` / `number` / `date`                      |
 | `maxLength > 200` 的字符串                | `textarea`                                        |
+| `format: password`                        | `password`，不出现在表格与详情                    |
 | 主键、`readOnly`、`format: date-time`     | 不出现在编辑表单                                  |
 | 没有描述的 `readOnly` 属性（如 `admin`）  | 跳过                                              |
 | `allOf` 继承的属性（如 `BaseEntity`）     | 排在实体自己的属性之后                            |

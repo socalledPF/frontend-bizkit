@@ -10,5 +10,24 @@ runProConformance(elementPlusAdapter, {
   },
   // Element Plus draws the asterisk with CSS on `.is-required` items.
   isMarkedRequired: (wrapper, prop) =>
-    wrapper.find(`[data-prop="${prop}"]`).classes().includes('is-required')
+    wrapper.find(`[data-prop="${prop}"]`).classes().includes('is-required'),
+  // Header carets set their order, and clear it when clicked again.
+  async sortBy(wrapper, prop, order) {
+    const header = wrapper.find(`th.bk-col-${prop}`)
+    const current = header.classes().includes('ascending')
+      ? 'ascending'
+      : header.classes().includes('descending')
+        ? 'descending'
+        : undefined
+    const caret = order ? (order === 'asc' ? 'ascending' : 'descending') : current
+    await header.find(`.sort-caret.${caret}`).trigger('click')
+  },
+  tableSize(wrapper) {
+    const classes = wrapper.find('.el-table').classes()
+    return classes.includes('el-table--small')
+      ? 'small'
+      : classes.includes('el-table--large')
+        ? 'large'
+        : 'default'
+  }
 })
