@@ -23,7 +23,7 @@ const kit = () =>
   createBizKit({
     adapter: defineAdapter({
       name: 'stub',
-      contract: 5,
+      contract: 7,
       platform: 'pc',
       fields: {},
       feedback: { message: vi.fn(), confirm: vi.fn(async () => true) }

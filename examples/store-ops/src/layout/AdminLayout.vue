@@ -54,7 +54,7 @@ async function onCommand(command: string) {
             :key="String(page.name)"
             :to="{ name: page.name! }"
             class="layout__link"
-            :aria-current="route.name === page.name ? 'page' : undefined"
+            :aria-current="(route.meta.menu ?? route.name) === page.name ? 'page' : undefined"
           >
             {{ page.meta?.title }}
           </RouterLink>

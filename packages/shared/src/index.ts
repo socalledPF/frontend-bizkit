@@ -123,6 +123,8 @@ export interface ValueTypeMap {
   cascader: FieldOptionValue[]
   /** An option found by searching the backend; see `FieldSchema.remote`. */
   remoteSelect: FieldOptionValue
+  /** Rows of a detail table, e.g. an order's items; `FieldSchema.columns` describes a row. */
+  subTable: Recordable[]
 }
 
 export type ValueType = Extract<keyof ValueTypeMap, string>
@@ -146,7 +148,8 @@ export const BUILTIN_VALUE_TYPES = [
   'time',
   'treeSelect',
   'cascader',
-  'remoteSelect'
+  'remoteSelect',
+  'subTable'
 ] as const satisfies readonly ValueType[]
 
 export type BuiltinValueType = (typeof BUILTIN_VALUE_TYPES)[number]
@@ -268,6 +271,11 @@ export interface FieldSchema<M extends object = Recordable> {
   options?: FieldOptionsSource<M>
   /** Backend search for `remoteSelect`; `options` may still list known choices. */
   remote?: RemoteOptions<M>
+  /**
+   * The fields of one row of a `subTable`: their `form` facet edits a row, their `detail` facet
+   * shows it, and their rules, defaults, `parse` and `transform` apply to every row.
+   */
+  columns?: FieldSchema<any>[]
   /** Dictionary type resolved through the host's dict loader. */
   dict?: string
   /** Props whose changes re-run `options` and clear this field's value. */

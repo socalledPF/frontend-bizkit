@@ -18,6 +18,7 @@ runProConformance(naiveAdapter, {
     })
     await wrapper.vm.$nextTick()
   },
+  isDrawer: (dialog) => dialog.classList.contains('n-drawer'),
   tableSize(wrapper) {
     const { size } = (wrapper.findComponent(NDataTable) as VueWrapper).props() as {
       size: 'small' | 'medium' | 'large'

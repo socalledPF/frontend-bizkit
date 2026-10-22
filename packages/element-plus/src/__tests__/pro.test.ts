@@ -22,6 +22,7 @@ runProConformance(elementPlusAdapter, {
     const caret = order ? (order === 'asc' ? 'ascending' : 'descending') : current
     await header.find(`.sort-caret.${caret}`).trigger('click')
   },
+  isDrawer: (dialog) => dialog.classList.contains('el-drawer'),
   tableSize(wrapper) {
     const classes = wrapper.find('.el-table').classes()
     return classes.includes('el-table--small')

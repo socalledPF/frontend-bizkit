@@ -92,7 +92,7 @@ export function viewSchema<M extends object, V extends SchemaView>(
  * fields with `parse` read their value from it.
  */
 export function createModel<M extends object = Recordable>(
-  fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse'>>,
+  fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse' | 'columns'>>,
   source: Partial<NoInfer<M>> = {}
 ): M {
   const model = cloneValue(source) as Recordable
@@ -101,6 +101,12 @@ export function createModel<M extends object = Recordable>(
     const parsed = fromRecord && field.parse ? field.parse(source as Recordable) : undefined
     if (parsed !== undefined) model[field.prop] = cloneValue(parsed)
     else if (!Object.hasOwn(model, field.prop)) model[field.prop] = cloneValue(field.defaultValue)
+    // Rows of a sub table get their own defaults and `parse`, like the record around them.
+    const rows = model[field.prop]
+    if (field.columns && Array.isArray(rows)) {
+      const columns = viewSchema(field.columns, 'form')
+      model[field.prop] = rows.map((row: Recordable) => createModel(columns, row))
+    }
   }
   return model as M
 }
@@ -112,15 +118,22 @@ export interface PayloadOptions {
 
 /**
  * The values to submit: every model key, with hidden fields removed and `transform` applied
- * (a transformed field is replaced by the keys it returns).
+ * (a transformed field is replaced by the keys it returns), in sub table rows too.
  */
 export function buildPayload<M extends object>(
-  fields: Array<Pick<FieldSchema<M>, 'prop' | 'visible' | 'transform'>>,
+  fields: Array<Pick<FieldSchema<M>, 'prop' | 'visible' | 'transform' | 'columns'>>,
   model: M,
   options: PayloadOptions = {}
 ): Recordable {
   const payload = cloneValue(model) as Recordable
   for (const field of fields) {
+    // Each row of a sub table drops its hidden cells and transforms the others.
+    if (field.columns && Array.isArray(payload[field.prop])) {
+      const columns = viewSchema(field.columns, 'form')
+      payload[field.prop] = (payload[field.prop] as Recordable[]).map((row) =>
+        buildPayload(columns, row)
+      )
+    }
     const value = payload[field.prop]
     if (!isFieldVisible(field, model)) {
       delete payload[field.prop]

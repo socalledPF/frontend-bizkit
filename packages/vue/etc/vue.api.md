@@ -117,6 +117,90 @@ export const BizButton: vue.DefineComponent<vue.ExtractPropTypes<{
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 
 // @public
+export const BizCrudForm: vue.DefineComponent<vue.ExtractPropTypes<{
+    readonly schema: {
+        readonly type: PropType<FieldSchema<any>[]>;
+        readonly required: true;
+    };
+    readonly api: {
+        readonly type: PropType<CrudApi<any>>;
+        readonly required: true;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly record: {
+        readonly type: PropType<object>;
+        readonly default: undefined;
+    };
+    readonly readonly: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+    readonly columns: {
+        readonly type: NumberConstructor;
+        readonly default: 2;
+    };
+    readonly labelWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly title: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+}>, () => vue.VNode<vue.RendererNode, vue.RendererElement, {
+    [key: string]: any;
+}>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
+    saved: (_payload: Recordable) => boolean;
+    cancel: () => boolean;
+}, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
+    readonly schema: {
+        readonly type: PropType<FieldSchema<any>[]>;
+        readonly required: true;
+    };
+    readonly api: {
+        readonly type: PropType<CrudApi<any>>;
+        readonly required: true;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly record: {
+        readonly type: PropType<object>;
+        readonly default: undefined;
+    };
+    readonly readonly: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+    readonly columns: {
+        readonly type: NumberConstructor;
+        readonly default: 2;
+    };
+    readonly labelWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly title: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+}>> & Readonly<{
+    onCancel?: (() => any) | undefined;
+    onSaved?: ((_payload: Recordable) => any) | undefined;
+}>, {
+    readonly title: string;
+    readonly columns: number;
+    readonly readonly: boolean;
+    readonly labelWidth: string | number;
+    readonly entity: string;
+    readonly record: object;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
+
+// @public
 export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
     readonly schema: {
         readonly type: PropType<FieldSchema<any>[]>;
@@ -166,6 +250,10 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<TableSort>;
         readonly default: undefined;
     };
+    readonly mode: {
+        readonly type: PropType<"modal" | "drawer" | "page">;
+        readonly default: "modal";
+    };
     readonly tableTools: {
         readonly type: BooleanConstructor;
         readonly default: true;
@@ -176,7 +264,11 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
     };
 }>, () => VNode<vue.RendererNode, vue.RendererElement, {
     [key: string]: any;
-}>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
+}>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
+    create: () => boolean;
+    edit: (_row: object) => boolean;
+    view: (_row: object) => boolean;
+}, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
     readonly schema: {
         readonly type: PropType<FieldSchema<any>[]>;
         readonly required: true;
@@ -225,6 +317,10 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<TableSort>;
         readonly default: undefined;
     };
+    readonly mode: {
+        readonly type: PropType<"modal" | "drawer" | "page">;
+        readonly default: "modal";
+    };
     readonly tableTools: {
         readonly type: BooleanConstructor;
         readonly default: true;
@@ -233,8 +329,13 @@ export const BizCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: StringConstructor;
         readonly default: undefined;
     };
-}>> & Readonly<{}>, {
+}>> & Readonly<{
+    onView?: ((_row: object) => any) | undefined;
+    onCreate?: (() => any) | undefined;
+    onEdit?: ((_row: object) => any) | undefined;
+}>, {
     readonly pageSize: number;
+    readonly mode: "drawer" | "modal" | "page";
     readonly rowKey: string | ((row: Recordable) => string | number);
     readonly actionsWidth: string | number;
     readonly titleProp: string;
@@ -353,6 +454,14 @@ export const BizField: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<FieldRemote>;
         readonly default: undefined;
     };
+    columns: {
+        readonly type: PropType<_bizkit_shared.FieldSchema<any>[]>;
+        readonly default: undefined;
+    };
+    errors: {
+        readonly type: PropType<Record<string, string>>;
+        readonly default: () => {};
+    };
     valueType: {
         type: PropType<ValueType>;
         default: string;
@@ -398,6 +507,14 @@ export const BizField: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<FieldRemote>;
         readonly default: undefined;
     };
+    columns: {
+        readonly type: PropType<_bizkit_shared.FieldSchema<any>[]>;
+        readonly default: undefined;
+    };
+    errors: {
+        readonly type: PropType<Record<string, string>>;
+        readonly default: () => {};
+    };
     valueType: {
         type: PropType<ValueType>;
         default: string;
@@ -411,8 +528,10 @@ export const BizField: vue.DefineComponent<vue.ExtractPropTypes<{
     placeholder: string;
     options: _bizkit_shared.FieldOption<_bizkit_shared.FieldOptionValue>[];
     remote: FieldRemote;
+    columns: _bizkit_shared.FieldSchema<any>[];
     fieldProps: _bizkit_shared.Recordable;
     loading: boolean;
+    errors: Record<string, string>;
     modelValue: any;
     readonly: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
@@ -547,6 +666,10 @@ export const BizModalForm: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: StringConstructor;
         readonly default: undefined;
     };
+    readonly placement: {
+        readonly type: vue.PropType<"dialog" | "drawer">;
+        readonly default: "dialog";
+    };
     readonly form: {
         readonly type: vue.PropType<FormController<any>>;
         readonly required: true;
@@ -606,6 +729,10 @@ export const BizModalForm: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: StringConstructor;
         readonly default: undefined;
     };
+    readonly placement: {
+        readonly type: vue.PropType<"dialog" | "drawer">;
+        readonly default: "dialog";
+    };
     readonly form: {
         readonly type: vue.PropType<FormController<any>>;
         readonly required: true;
@@ -657,10 +784,11 @@ export const BizModalForm: vue.DefineComponent<vue.ExtractPropTypes<{
 }>> & Readonly<{}>, {
     readonly width: string | number;
     readonly title: string;
+    readonly columns: number;
     readonly submit: (payload: _bizkit_shared.Recordable) => _bizkit_shared.MaybePromise<unknown>;
     readonly readonly: boolean;
     readonly open: boolean;
-    readonly columns: number;
+    readonly placement: "dialog" | "drawer";
     readonly labelWidth: string | number;
     readonly submitText: string;
     readonly cancelText: string;
@@ -833,8 +961,8 @@ export const BizProForm: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly default: false;
     };
 }>> & Readonly<{}>, {
-    readonly readonly: boolean;
     readonly columns: number;
+    readonly readonly: boolean;
     readonly labelWidth: string | number;
     readonly labelPosition: "left" | "right" | "top";
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
@@ -1001,8 +1129,8 @@ export const BizProTable: vue.DefineComponent<vue.ExtractPropTypes<{
 }>> & Readonly<{}>, {
     readonly childrenKey: string;
     readonly summary: (rows: _bizkit_shared.Recordable[]) => _bizkit_shared.Recordable;
-    readonly size: TableSize;
     readonly columns: string[];
+    readonly size: TableSize;
     readonly rowKey: string | ((row: _bizkit_shared.Recordable) => string | number);
     readonly selection: boolean;
     readonly pagination: boolean;
@@ -1078,10 +1206,131 @@ export const BizQueryForm: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly default: false;
     };
 }>> & Readonly<{}>, {
-    readonly loading: boolean;
     readonly columns: number;
+    readonly loading: boolean;
     readonly labelWidth: string | number;
     readonly collapsedRows: number;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
+
+// @public
+export const BizStatusSwitch: vue.DefineComponent<vue.ExtractPropTypes<{
+    readonly modelValue: {
+        readonly type: null;
+        readonly default: undefined;
+    };
+    readonly activeValue: {
+        readonly type: null;
+        readonly default: true;
+    };
+    readonly inactiveValue: {
+        readonly type: null;
+        readonly default: false;
+    };
+    readonly request: {
+        readonly type: PropType<(value: unknown) => MaybePromise<unknown>>;
+        readonly required: true;
+    };
+    readonly label: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly name: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly activeText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly inactiveText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly confirm: {
+        readonly type: PropType<boolean | ((value: unknown) => string)>;
+        readonly default: true;
+    };
+    readonly successMessage: {
+        readonly type: BooleanConstructor;
+        readonly default: true;
+    };
+    readonly disabled: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+}>, () => vue.VNode<vue.RendererNode, vue.RendererElement, {
+    [key: string]: any;
+}>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
+    'update:modelValue': (_value: unknown) => boolean;
+    change: (_value: unknown) => boolean;
+}, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
+    readonly modelValue: {
+        readonly type: null;
+        readonly default: undefined;
+    };
+    readonly activeValue: {
+        readonly type: null;
+        readonly default: true;
+    };
+    readonly inactiveValue: {
+        readonly type: null;
+        readonly default: false;
+    };
+    readonly request: {
+        readonly type: PropType<(value: unknown) => MaybePromise<unknown>>;
+        readonly required: true;
+    };
+    readonly label: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly name: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly activeText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly inactiveText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly confirm: {
+        readonly type: PropType<boolean | ((value: unknown) => string)>;
+        readonly default: true;
+    };
+    readonly successMessage: {
+        readonly type: BooleanConstructor;
+        readonly default: true;
+    };
+    readonly disabled: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+}>> & Readonly<{
+    "onUpdate:modelValue"?: ((_value: unknown) => any) | undefined;
+    onChange?: ((_value: unknown) => any) | undefined;
+}>, {
+    readonly disabled: boolean;
+    readonly label: string;
+    readonly name: string;
+    readonly modelValue: any;
+    readonly entity: string;
+    readonly activeValue: any;
+    readonly inactiveValue: any;
+    readonly activeText: string;
+    readonly inactiveText: string;
+    readonly confirm: boolean | ((value: unknown) => string);
+    readonly successMessage: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 
 // @public
@@ -1165,7 +1414,7 @@ export interface ConfirmOptions {
 }
 
 // @public
-export const CONTRACT_VERSION = 5;
+export const CONTRACT_VERSION = 7;
 
 // @public
 export function createBizKit(options: BizKitOptions): BizKit;
@@ -1192,6 +1441,48 @@ export interface CrudApi<T extends object = Recordable> {
     update?: (payload: Recordable) => MaybePromise<unknown>;
 }
 
+// @public (undocumented)
+export const crudFormEmits: {
+    saved: (_payload: Recordable) => boolean;
+    cancel: () => boolean;
+};
+
+// @public (undocumented)
+export const crudFormProps: {
+    readonly schema: {
+        readonly type: PropType<FieldSchema<any>[]>;
+        readonly required: true;
+    };
+    readonly api: {
+        readonly type: PropType<CrudApi<any>>;
+        readonly required: true;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly record: {
+        readonly type: PropType<object>;
+        readonly default: undefined;
+    };
+    readonly readonly: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+    readonly columns: {
+        readonly type: NumberConstructor;
+        readonly default: 2;
+    };
+    readonly labelWidth: {
+        readonly type: PropType<string | number>;
+        readonly default: undefined;
+    };
+    readonly title: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+};
+
 // @public
 export interface CrudImportOptions {
     accept?: string;
@@ -1201,6 +1492,13 @@ export interface CrudImportOptions {
     // (undocumented)
     updateLabel?: string;
 }
+
+// @public (undocumented)
+export const crudPageEmits: {
+    create: () => boolean;
+    edit: (_row: object) => boolean;
+    view: (_row: object) => boolean;
+};
 
 // @public (undocumented)
 export const crudPageProps: {
@@ -1251,6 +1549,10 @@ export const crudPageProps: {
     readonly defaultSort: {
         readonly type: PropType<TableSort>;
         readonly default: undefined;
+    };
+    readonly mode: {
+        readonly type: PropType<"modal" | "drawer" | "page">;
+        readonly default: "modal";
     };
     readonly tableTools: {
         readonly type: BooleanConstructor;
@@ -1352,6 +1654,8 @@ export function fieldBindings(form: FormController<any>, field: FormField<any>, 
     readonly: boolean;
     fieldProps: Recordable;
     remote: FieldRemote | undefined;
+    columns: _bizkit_shared.FieldSchema<any>[] | undefined;
+    errors: Record<string, string>;
     'onUpdate:modelValue': (value: unknown) => void;
 };
 
@@ -1363,7 +1667,11 @@ export const fieldComponentEmits: {
 // @public (undocumented)
 export interface FieldComponentProps {
     // (undocumented)
+    columns?: FieldSchema<any>[];
+    // (undocumented)
     disabled?: boolean;
+    // (undocumented)
+    errors?: Record<string, string>;
     // (undocumented)
     fieldProps?: Recordable;
     // (undocumented)
@@ -1420,7 +1728,18 @@ export const fieldComponentProps: {
         readonly type: PropType<FieldRemote>;
         readonly default: undefined;
     };
+    readonly columns: {
+        readonly type: PropType<FieldSchema<any>[]>;
+        readonly default: undefined;
+    };
+    readonly errors: {
+        readonly type: PropType<Record<string, string>>;
+        readonly default: () => {};
+    };
 };
+
+// @public
+export function fieldPlaceholder(valueType: ValueType, label: string, t: Translator): string;
 
 // @public (undocumented)
 export type FieldRegistry = Partial<Record<ValueType, Component>>;
@@ -1471,6 +1790,8 @@ export interface FormController<M extends object = Recordable> {
 
 // @public
 export interface FormField<M extends object = Recordable> {
+    cellErrors: Record<string, string>;
+    columns?: FieldSchema<any>[];
     // (undocumented)
     disabled: boolean;
     // (undocumented)
@@ -1580,6 +1901,10 @@ export const modalFormProps: {
     readonly title: {
         readonly type: StringConstructor;
         readonly default: undefined;
+    };
+    readonly placement: {
+        readonly type: PropType<"dialog" | "drawer">;
+        readonly default: "dialog";
     };
     readonly form: {
         readonly type: PropType<AnyForm>;
@@ -1806,6 +2131,126 @@ export interface QueryLayoutOptions {
 
 // @public (undocumented)
 export function resolvePageResult<T>(response: unknown, fieldMap?: TableFieldMap): PageResult<T>;
+
+// @public (undocumented)
+export const statusSwitchEmits: {
+    'update:modelValue': (_value: unknown) => boolean;
+    change: (_value: unknown) => boolean;
+};
+
+// @public (undocumented)
+export const statusSwitchProps: {
+    readonly modelValue: {
+        readonly type: null;
+        readonly default: undefined;
+    };
+    readonly activeValue: {
+        readonly type: null;
+        readonly default: true;
+    };
+    readonly inactiveValue: {
+        readonly type: null;
+        readonly default: false;
+    };
+    readonly request: {
+        readonly type: PropType<(value: unknown) => MaybePromise<unknown>>;
+        readonly required: true;
+    };
+    readonly label: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly name: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly entity: {
+        readonly type: StringConstructor;
+        readonly default: "";
+    };
+    readonly activeText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly inactiveText: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
+    readonly confirm: {
+        readonly type: PropType<boolean | ((value: unknown) => string)>;
+        readonly default: true;
+    };
+    readonly successMessage: {
+        readonly type: BooleanConstructor;
+        readonly default: true;
+    };
+    readonly disabled: {
+        readonly type: BooleanConstructor;
+        readonly default: false;
+    };
+};
+
+// @public
+export interface SubTableCell {
+    bindings: SubTableCellBindings;
+    // (undocumented)
+    disabled: boolean;
+    display: DisplayItem[];
+    // (undocumented)
+    error?: string;
+    // (undocumented)
+    fieldProps: Recordable;
+    hidden: boolean;
+    label: string;
+    // (undocumented)
+    loading: boolean;
+    // (undocumented)
+    modelValue: unknown;
+    // (undocumented)
+    options: FieldOption[];
+    // (undocumented)
+    placeholder: string;
+    // (undocumented)
+    prop: string;
+    // (undocumented)
+    valueType: ValueType;
+}
+
+// @public
+export interface SubTableCellBindings {
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    fieldProps: Recordable;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    loading: boolean;
+    // (undocumented)
+    modelValue: unknown;
+    // (undocumented)
+    options: FieldOption[];
+    // (undocumented)
+    placeholder: string;
+    // (undocumented)
+    valueType: ValueType;
+}
+
+// @public
+export interface SubTableColumn {
+    // (undocumented)
+    fieldProps: Recordable;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    prop: string;
+    // (undocumented)
+    required: boolean;
+    // (undocumented)
+    valueType: ValueType;
+    // (undocumented)
+    width?: number | string;
+}
 
 // @public
 export interface TableController<T = Recordable> {
@@ -2036,6 +2481,36 @@ export function useSchemaView<M extends object, V extends 'table' | 'list' | 'de
     t: _bizkit_core.Translator;
 };
 
+// @public
+export function useSubTable(props: {
+    modelValue?: unknown;
+    columns?: FieldSchema<any>[];
+    errors?: Record<string, string>;
+    fieldProps: Recordable;
+    disabled: boolean;
+    readonly: boolean;
+}, emit: (rows: Recordable[]) => void): {
+    rows: vue.ComputedRef<Recordable[]>;
+    keys: vue.ShallowRef<string[], string[]>;
+    columns: vue.ComputedRef<SubTableColumn[]>;
+    cells: (row: Recordable, index: number) => SubTableCell[];
+    canAdd: vue.ComputedRef<boolean>;
+    canRemove: vue.ComputedRef<boolean>;
+    editable: vue.ComputedRef<boolean>;
+    passthrough: vue.ComputedRef<{
+        [x: string]: unknown;
+    }>;
+    add: () => void;
+    remove: (index: number) => void;
+    update: (index: number, prop: string, value: unknown) => void;
+    labels: {
+        add: vue.ComputedRef<string>;
+        remove: (index: number) => string;
+        row: (index: number) => string;
+        index: vue.ComputedRef<string>;
+    };
+};
+
 // @public (undocumented)
 export function useTable<T = Recordable>(options: UseTableOptions<T>): TableController<T>;
 
@@ -2089,9 +2564,9 @@ export function useUpload(props: {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:522:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:538:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:556:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:540:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:556:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:580:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

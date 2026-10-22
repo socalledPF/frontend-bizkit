@@ -127,7 +127,7 @@ const ModalForm = defineComponent({
 const adapter = (platform: 'pc' | 'mobile' = 'pc') =>
   defineAdapter({
     name: 'stub',
-    contract: 5,
+    contract: 7,
     platform,
     fields: {},
     feedback: { message: vi.fn(), confirm: vi.fn(async () => true) },

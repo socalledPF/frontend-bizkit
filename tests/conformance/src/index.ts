@@ -15,6 +15,7 @@ import {
   type BizKitOptions,
   type UIAdapter
 } from '@bizkit/vue'
+import { defineSchema } from '@bizkit/core'
 import { namesOf } from './a11y'
 
 /**
@@ -99,9 +100,34 @@ function peopleSearch() {
   }
 }
 
+interface Item {
+  name: string
+  qty: number | null
+  unit: string
+}
+
+/** The row fields of the `subTable` tests. */
+const itemColumns = defineSchema<Item>([
+  { prop: 'name', label: 'Item', rules: [{ required: true }] },
+  { prop: 'qty', label: 'Qty', valueType: 'number', defaultValue: 1 },
+  {
+    prop: 'unit',
+    label: 'Unit',
+    valueType: 'select',
+    defaultValue: 'pc',
+    options: [
+      { label: 'Box', value: 'box' },
+      { label: 'Piece', value: 'pc' }
+    ]
+  }
+])
+const items: Item[] = [{ name: 'Tea', qty: 2, unit: 'box' }]
+
 /** Options each value type is mounted with in the shared tests. */
 const optionsFor = (type: ValueType) =>
   type === 'treeSelect' ? departments : type === 'cascader' ? regions : options
+/** Extra props each value type needs in the shared tests. */
+const extraFor = (type: ValueType) => (type === 'subTable' ? { columns: itemColumns } : {})
 
 /**
  * The adapter contract as executable tests. Every UI adapter package runs this suite against
@@ -163,14 +189,22 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
     })
 
     it.each(BUILTIN_VALUE_TYPES)('%s exposes the label as an accessible name', async (type) => {
-      const wrapper = await mountField(type, { label: 'Field name', options: optionsFor(type) })
+      const wrapper = await mountField(type, {
+        label: 'Field name',
+        options: optionsFor(type),
+        ...extraFor(type)
+      })
 
       expect(hasAccessibleName(wrapper, 'Field name')).toBe(true)
     })
 
     it.each(BUILTIN_VALUE_TYPES)('%s never writes back an empty model on mount', async (type) => {
       for (const modelValue of [undefined, null]) {
-        const wrapper = await mountField(type, { modelValue, options: optionsFor(type) })
+        const wrapper = await mountField(type, {
+          modelValue,
+          options: optionsFor(type),
+          ...extraFor(type)
+        })
         expect(updates(wrapper)).toBeUndefined()
       }
     })
@@ -663,6 +697,94 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
         })
 
         await vi.waitFor(() => expect(wrapper.text()).toBe('Grace'))
+      })
+    })
+
+    describe('subTable', () => {
+      const cell = (wrapper: VueWrapper, name: string) =>
+        wrapper.findAll('input').find((input) => namesOf(input.element).includes(name)) ??
+        wrapper.find('[data-bizkit-missing]')
+      const buttonNamed = (name: string) =>
+        [...document.body.querySelectorAll('button')].find(
+          (button) => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === name
+        )
+      const english = { locale: { locale: 'en-US' } }
+
+      it('names every cell by its column and row and emits new rows when one changes', async () => {
+        const original = structuredClone(items)
+        const wrapper = await mountField(
+          'subTable',
+          { modelValue: items, columns: itemColumns },
+          english
+        )
+
+        const name = cell(wrapper, 'Item (row 1)')
+        expect((name.element as HTMLInputElement).value).toBe('Tea')
+        await name.setValue('Green tea')
+        expect(lastUpdate(wrapper)).toEqual([{ name: 'Green tea', qty: 2, unit: 'box' }])
+        expect(items).toEqual(original)
+        expect(shown(wrapper)).toContain('Unit')
+      })
+
+      it('adds rows with the column defaults and removes them by name', async () => {
+        const wrapper = await mountField(
+          'subTable',
+          { modelValue: items, columns: itemColumns },
+          english
+        )
+
+        buttonNamed('Add row')!.click()
+        await nextTick()
+        expect(lastUpdate(wrapper)).toEqual([items[0], { qty: 1, unit: 'pc' }])
+
+        buttonNamed('Remove row 1')!.click()
+        await nextTick()
+        expect(lastUpdate(wrapper)).toEqual([])
+      })
+
+      it('shows the cell errors it is given', async () => {
+        const wrapper = await mountField(
+          'subTable',
+          {
+            modelValue: [{ name: '' }],
+            columns: itemColumns,
+            errors: { '0.name': 'Item is required' }
+          },
+          english
+        )
+
+        expect(wrapper.text()).toContain('Item is required')
+      })
+
+      it('renders the rows as text when readonly', async () => {
+        const wrapper = await mountField(
+          'subTable',
+          { modelValue: items, columns: itemColumns, readonly: true },
+          english
+        )
+
+        expect(wrapper.find('input').exists()).toBe(false)
+        for (const text of ['Item', 'Tea', '2', 'Box']) expect(wrapper.text()).toContain(text)
+        expect(buttonNamed('Add row')).toBeUndefined()
+      })
+
+      it('keeps rows within the limits and stops editing when disabled', async () => {
+        const full = await mountField(
+          'subTable',
+          { modelValue: items, columns: itemColumns, fieldProps: { maxRows: 1, minRows: 1 } },
+          english
+        )
+        expect(buttonNamed('Add row')?.disabled).toBe(true)
+        expect(buttonNamed('Remove row 1')?.disabled).toBe(true)
+        full.unmount()
+
+        const disabled = await mountField(
+          'subTable',
+          { modelValue: items, columns: itemColumns, disabled: true },
+          english
+        )
+        expect(buttonNamed('Add row')).toBeUndefined()
+        expect((cell(disabled, 'Item (row 1)').element as HTMLInputElement).disabled).toBe(true)
       })
     })
 

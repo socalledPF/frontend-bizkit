@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import { ElDrawer, ElMessage, ElMessageBox, ElTable, ElTableColumn } from 'element-plus'
+import { ElDrawer, ElMessage, ElMessageBox } from 'element-plus'
 import { formatMoney } from '@bizkit/utils'
 import {
   BizButton,
@@ -128,19 +128,8 @@ async function ship(orders: Order[]) {
       size="640px"
     >
       <template v-if="detail">
+        <!-- The items are a sub table of the schema: the details show them read-only. -->
         <BizDescriptions :schema="orderSchema" :data="detail" :columns="2" />
-        <h3 class="orders__subtitle">商品明细</h3>
-        <ElTable :data="detail.items" border size="small">
-          <ElTableColumn prop="productName" label="商品" min-width="160" />
-          <ElTableColumn prop="sku" label="SKU" width="100" />
-          <ElTableColumn label="单价" width="100" align="right">
-            <template #default="{ row }">{{ formatMoney(row.price) }}</template>
-          </ElTableColumn>
-          <ElTableColumn prop="quantity" label="数量" width="70" align="right" />
-          <ElTableColumn label="小计" width="110" align="right">
-            <template #default="{ row }">{{ formatMoney(row.price * row.quantity) }}</template>
-          </ElTableColumn>
-        </ElTable>
         <p class="orders__total">合计 {{ formatMoney(itemsTotal) }}</p>
         <BizButton v-if="canShip && detail.status === '1'" type="primary" @click="ship([detail])">
           标记发货
@@ -170,11 +159,6 @@ async function ship(orders: Order[]) {
   background: none;
   border: 0;
   cursor: pointer;
-}
-
-.orders__subtitle {
-  margin: 20px 0 8px;
-  font-size: 15px;
 }
 
 .orders__total {

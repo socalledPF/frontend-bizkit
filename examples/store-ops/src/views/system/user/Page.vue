@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
-import { ElMessage, ElMessageBox, ElSwitch } from 'element-plus'
-import { BizButton, BizCrudPage, BizPermission, type CrudPermissions } from '@bizkit/vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import {
+  BizButton,
+  BizCrudPage,
+  BizPermission,
+  BizStatusSwitch,
+  type CrudPermissions
+} from '@bizkit/vue'
 import { kit, request } from '@/bizkit'
 import { userApi } from './api'
 import { userSchema, type User } from './schema'
@@ -14,25 +19,10 @@ const permissions: CrudPermissions = {
   import: 'system:user:import'
 }
 
-const page = useTemplateRef<{ reload: () => Promise<void> }>('page')
-
-// RuoYi's list toggles an account in place, after confirming.
-async function toggleStatus(row: User, enabled: boolean) {
-  const action = enabled ? '启用' : '停用'
-  try {
-    await ElMessageBox.confirm(`确认要${action}“${row.userName}”用户吗？`, '系统提示', {
-      type: 'warning'
-    })
-    await request.put('/system/user/changeStatus', {
-      userId: row.userId,
-      status: enabled ? '0' : '1'
-    })
-    ElMessage.success(`${action}成功`)
-  } catch {
-    // Cancelled, or reported by the request layer.
-  }
-  await page.value?.reload()
-}
+// RuoYi's list toggles an account in place: BizStatusSwitch confirms, saves and goes back if
+// the backend refuses.
+const changeStatus = (row: User) => (status: unknown) =>
+  request.put('/system/user/changeStatus', { userId: row.userId, status })
 
 async function resetPassword(row: User) {
   try {
@@ -51,7 +41,6 @@ async function resetPassword(row: User) {
 
 <template>
   <BizCrudPage
-    ref="page"
     :schema="userSchema"
     :api="userApi"
     entity="用户"
@@ -62,11 +51,15 @@ async function resetPassword(row: User) {
     :import-options="{ accept: '.csv', title: '导入用户', maxSize: 2 }"
   >
     <template #cell-status="{ row }">
-      <ElSwitch
-        :model-value="row.status === '0'"
-        :disabled="row.admin || !kit.can('system:user:edit')"
-        :aria-label="`${row.userName} 账号启用`"
-        @change="toggleStatus(row as User, Boolean($event))"
+      <BizStatusSwitch
+        :model-value="row.status"
+        active-value="0"
+        inactive-value="1"
+        :label="`${row.userName} 账号启用`"
+        :name="String(row.userName)"
+        entity="用户"
+        :disabled="Boolean(row.admin) || !kit.can('system:user:edit')"
+        :request="changeStatus(row as User)"
       />
     </template>
     <template #actions="{ row }">

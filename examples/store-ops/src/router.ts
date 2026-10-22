@@ -9,6 +9,8 @@ declare module 'vue-router' {
     group?: string
     /** Permission needed to open the page, checked with `kit.can`. */
     permission?: string
+    /** The menu entry a page outside the menu belongs to, e.g. a store's edit page. */
+    menu?: string
     public?: boolean
   }
 }
@@ -63,6 +65,23 @@ export const router = createRouter({
         // Resolved in the guard: a redirect would run before permissions have loaded.
         { path: '', name: 'home', component: { render: () => null } },
         ...pages,
+        // The store pages of BizCrudPage's page mode; not in the menu.
+        ...(
+          [
+            ['store/shop/new', 'shop-create', '新增门店', 'store:shop:add', false],
+            ['store/shop/:shopId/edit', 'shop-edit', '编辑门店', 'store:shop:edit', false],
+            ['store/shop/:shopId', 'shop-view', '门店详情', 'store:shop:query', true]
+          ] as const
+        ).map(([path, name, title, permission, readonly]) => ({
+          path,
+          name,
+          component: () => import('@/views/store/shop/FormView.vue'),
+          props: (route: { params: Record<string, unknown> }) => ({
+            shopId: route.params.shopId,
+            readonly
+          }),
+          meta: { title, permission, menu: 'shop' }
+        })),
         {
           path: '403',
           name: 'forbidden',

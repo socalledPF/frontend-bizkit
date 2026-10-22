@@ -11,6 +11,7 @@ export {
   deptSchema,
   demoSchema,
   userSchema,
+  type Contact,
   type Department,
   type DemoProfile,
   type User

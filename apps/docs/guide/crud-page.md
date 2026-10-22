@@ -41,22 +41,23 @@ schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决�
 
 ## Props
 
-| Prop            | 默认           | 说明                                                                                  |
-| --------------- | -------------- | ------------------------------------------------------------------------------------- |
-| `schema`        | 必填           | 一份 schema 驱动全部视图                                                              |
-| `api`           | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮                                            |
-| `entity`        | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”                                        |
-| `titleProp`     | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题                                        |
-| `rowKey`        | `'id'`         | 字段名或 `(row) => key`                                                               |
-| `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查                                  |
-| `pageSize`      | `10`           |                                                                                       |
-| `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560                                   |
-| `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用                                              |
-| `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整                                              |
-| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`                                |
-| `defaultSort`   |                | 初始排序，例如 `{ prop: 'createTime', order: 'desc' }`；可排序的列见 `table.sortable` |
-| `tableTools`    | `true`         | PC：工具栏右侧的刷新、密度、列设置                                                    |
-| `storageKey`    |                | 把列设置与密度记在 `localStorage` 的这个键下                                          |
+| Prop            | 默认           | 说明                                                                                             |
+| --------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| `schema`        | 必填           | 一份 schema 驱动全部视图                                                                         |
+| `api`           | 必填           | 见下文 `CrudApi`；缺少的操作不显示对应按钮                                                       |
+| `entity`        | `''`           | 记录的名称，用于标题与确认文案，例如“新增用户”                                                   |
+| `titleProp`     | 第一个表单字段 | 删除确认里称呼记录的字段，也是移动端卡片的标题                                                   |
+| `rowKey`        | `'id'`         | 字段名或 `(row) => key`                                                                          |
+| `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查                                             |
+| `pageSize`      | `10`           |                                                                                                  |
+| `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560                                              |
+| `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用                                                         |
+| `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整                                                         |
+| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`                                           |
+| `defaultSort`   |                | 初始排序，例如 `{ prop: 'createTime', order: 'desc' }`；可排序的列见 `table.sortable`            |
+| `tableTools`    | `true`         | PC：工具栏右侧的刷新、密度、列设置                                                               |
+| `storageKey`    |                | 把列设置与密度记在 `localStorage` 的这个键下                                                     |
+| `mode`          | `'modal'`      | 新增、编辑、详情在哪里进行：`modal`（弹窗）、`drawer`（PC 右侧抽屉）、`page`（独立页面，见下文） |
 
 ```ts
 interface CrudApi<T> {
@@ -107,6 +108,80 @@ interface CrudApi<T> {
 ```
 
 查看弹窗显示 schema 的 `detail` 分面（与 `BizDescriptions` 一致），编辑弹窗显示 `form` 分面。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
+
+## 抽屉与独立页面
+
+字段多的记录不适合挤在弹窗里。`mode="drawer"` 让编辑与详情从右侧滑出（移动端仍是底部弹层）。
+
+`mode="page"` 则把它们交给项目自己的路由：`BizCrudPage` 不再打开弹窗，而是发出事件，由项目跳转到一个放着 `BizCrudForm` 的页面。页面有自己的 URL，可以刷新、收藏和分享：
+
+```vue
+<!-- views/store/shop/Page.vue：列表 -->
+<BizCrudPage
+  :schema="shopSchema"
+  :api="shopApi"
+  entity="门店"
+  row-key="shopId"
+  mode="page"
+  @create="router.push({ name: 'shop-create' })"
+  @edit="(row) => router.push({ name: 'shop-edit', params: { shopId: row.shopId } })"
+  @view="(row) => router.push({ name: 'shop-view', params: { shopId: row.shopId } })"
+/>
+```
+
+```vue
+<!-- views/store/shop/FormView.vue：/store/shop/new、/store/shop/:shopId/edit、/store/shop/:shopId -->
+<script setup lang="ts">
+const props = defineProps<{ shopId?: string; readonly?: boolean }>()
+const record = computed(() => (props.shopId ? { shopId: Number(props.shopId) } : undefined))
+const back = () => router.push({ name: 'shop' })
+</script>
+
+<template>
+  <BizCrudForm
+    :schema="shopSchema"
+    :api="shopApi"
+    entity="门店"
+    :record="record"
+    :readonly="props.readonly"
+    @saved="back"
+    @cancel="back"
+  />
+</template>
+```
+
+| `BizCrudForm` 的 Prop   | 说明                                                                        |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `schema` / `api`        | 与列表页相同；用 `api.detail` 加载记录，`create` / `update` 保存            |
+| `record`                | 要编辑或查看的记录，可以只有主键（来自路由参数），省略时为新增              |
+| `readonly`              | 只读显示 `detail` 分面，按钮只有“关闭”                                      |
+| `entity`、`title`       | 标题默认为“新增 / 编辑{entity}”或“{entity}详情”，同时是页面区域的无障碍名称 |
+| `columns`、`labelWidth` | 表单列数（默认 2）与标签宽度                                                |
+
+事件 `saved(payload)`（保存成功并已提示之后）与 `cancel`；插槽 `field-<prop>` 与 `actions`（追加在内置按钮之后）。加载失败时显示“加载失败”和“重新加载”。
+
+## 行内状态开关
+
+`BizStatusSwitch` 用于在列表里直接启用、停用记录：先确认，确认后立即显示新状态并调用接口，失败时回到原状态（错误由请求层提示）：
+
+```vue
+<BizCrudPage :schema="userSchema" :api="userApi" entity="用户">
+  <template #cell-status="{ row }">
+    <BizStatusSwitch
+      :model-value="row.status"
+      active-value="0"
+      inactive-value="1"
+      :label="`${row.userName} 账号启用`"
+      :name="row.userName"
+      entity="用户"
+      :disabled="!kit.can('system:user:edit')"
+      :request="(status) => request.put('/system/user/changeStatus', { userId: row.userId, status })"
+    />
+  </template>
+</BizCrudPage>
+```
+
+确认文案默认为“确认要停用用户“user003”吗？”，成功提示为“停用成功”。`active-text` / `inactive-text` 可以换掉“启用 / 停用”（例如“上架 / 下架”），`:confirm="false"` 不再确认，`:confirm="(value) => '...'"` 使用自己的文案，`:success-message="false"` 不显示成功提示。保存成功后触发 `update:modelValue` 与 `change`。列表的行不是响应式的，开关自己保存当前显示的值，列表重新加载后跟随 `modelValue`。
 
 ## 移动端
 

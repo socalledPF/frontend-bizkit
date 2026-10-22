@@ -44,6 +44,8 @@ test('an administrator lands on the dashboard with every page in the menu', asyn
 })
 
 test('a store manager sees their own store and only what they may do', async ({ page }) => {
+  // Visits five pages, one of them reloaded: more than the default budget under a full run.
+  test.slow()
   const denied: string[] = []
   page.on('response', async (response) => {
     if (!response.url().includes('/dev-api/')) return
@@ -64,9 +66,20 @@ test('a store manager sees their own store and only what they may do', async ({ 
   await page.getByRole('link', { name: '门店管理' }).click()
   await expect(page.locator('.bk-pro-table tbody tr')).toHaveCount(1)
   await expect(page.getByRole('button', { name: '新增' })).toHaveCount(0)
+  // Stores open on pages of their own, which a reload or a shared link brings back.
   await page.getByRole('button', { name: '查看' }).click()
-  await expect(page.getByRole('dialog', { name: '门店详情' })).toContainText('旗舰店')
+  await expect(page).toHaveURL(/\/store\/shop\/\d+$/)
+  const detail = page.getByRole('region', { name: '门店详情' })
+  await expect(detail).toContainText('旗舰店')
+  await page.reload()
+  await expect(detail).toContainText('旗舰店')
+  await expect(page.getByRole('link', { name: '门店管理' })).toHaveAttribute('aria-current', 'page')
+  await detail.getByRole('button', { name: '关闭' }).click()
+  await expect(page).toHaveURL(/\/store\/shop$/)
   expect(denied).toEqual([])
+
+  await page.goto(`${url}/store/shop/1/edit`)
+  await expect(page.getByRole('heading', { name: '403 · 无权访问' })).toBeVisible()
 
   await page.goto(`${url}/system/user`)
   await expect(page.getByRole('heading', { name: '403 · 无权访问' })).toBeVisible()
@@ -78,10 +91,12 @@ test('users are switched off in place and imported from a file', async ({ page }
   // Element Plus hides the native switch behind its track.
   const toggle = page.getByRole('switch', { name: 'user003 账号启用' })
   await page.locator('.el-switch', { has: toggle }).click()
-  await expect(page.getByText('确认要停用“user003”用户吗？')).toBeVisible()
+  await expect(page.getByText('确认要停用用户“user003”吗？')).toBeVisible()
   await page.getByRole('button', { name: '确定' }).click()
   await expect(page.getByText('停用成功')).toBeVisible()
   await expect(toggle).not.toBeChecked()
+  // The backend refuses to touch the administrator; the switch is not offered.
+  await expect(page.getByRole('switch', { name: 'admin 账号启用' })).toBeDisabled()
 
   await page.getByRole('button', { name: '导入', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '导入用户' })
@@ -120,11 +135,12 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
   await page.getByRole('link', { name: '门店管理' }).click()
   const edit = () => page.locator('.bk-pro-table').getByRole('button', { name: '编辑' }).first()
   await edit().click()
-  const dialog = page.getByRole('dialog', { name: '编辑门店' })
-  await expect(dialog.getByRole('combobox', { name: '店长' })).toBeVisible()
+  await expect(page).toHaveURL(/\/store\/shop\/\d+\/edit$/)
+  const form = page.getByRole('region', { name: '编辑门店' })
+  await expect(form.getByRole('combobox', { name: '店长' })).toBeVisible()
   // The manager is looked up by id, not loaded with every user.
-  await expect(dialog.locator('[data-prop="managerId"]')).toContainText(/（\w+）/)
-  await dialog.locator('[data-prop="photo"] input[type="file"]').setInputFiles({
+  await expect(form.locator('[data-prop="managerId"]')).toContainText(/（\w+）/)
+  await form.locator('[data-prop="photo"] input[type="file"]').setInputFiles({
     name: 'shop.png',
     mimeType: 'image/png',
     buffer: Buffer.from(
@@ -132,12 +148,13 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
       'base64'
     )
   })
-  await expect(dialog.locator('[data-prop="photo"] img')).toHaveCount(1)
-  await dialog.getByRole('button', { name: '提交' }).click()
+  await expect(form.locator('[data-prop="photo"] img')).toHaveCount(1)
+  await form.getByRole('button', { name: '提交' }).click()
   await expect(page.getByText('修改成功')).toBeVisible()
+  await expect(page).toHaveURL(/\/store\/shop$/)
 
   await edit().click()
-  await expect(dialog.locator('[data-prop="photo"] img')).toHaveAttribute(
+  await expect(form.locator('[data-prop="photo"] img')).toHaveAttribute(
     'src',
     /\/dev-api\/profile\/upload\/.+shop\.png$/
   )
@@ -162,7 +179,8 @@ test('orders ship in a batch of the pending ones and show their items', async ({
 
   await rows.first().getByRole('button', { name: '详情' }).click()
   const drawer = page.getByRole('dialog', { name: /订单详情/ })
-  await expect(drawer.getByRole('heading', { name: '商品明细' })).toBeVisible()
+  // The items are a sub table of the order schema, shown read-only by BizDescriptions.
+  await expect(drawer.getByRole('group', { name: '商品明细' })).toBeVisible()
   await expect(drawer.locator('.el-table__row').first()).toBeVisible()
   await expect(drawer.getByText(/合计 \d/)).toBeVisible()
 })

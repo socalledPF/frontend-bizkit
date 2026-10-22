@@ -29,5 +29,11 @@ export {
 export { findOption, findOptionPath, flattenOptions, type FlatOption } from './options'
 export { evaluatePermission } from './permission'
 export { matchesAccept, screenFiles, type UploadLimits, type UploadRejection } from './upload'
-export { isRequired, validateValue, type ValidationContext } from './validation'
+export {
+  isRequired,
+  validateRows,
+  validateValue,
+  type RowField,
+  type ValidationContext
+} from './validation'
 export { cloneValue, isEmptyValue, isEqualValue } from './value'

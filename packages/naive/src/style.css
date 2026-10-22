@@ -178,3 +178,33 @@
   flex-direction: column !important;
   align-items: flex-start !important;
 }
+
+/* A drawer as wide as a two-column dialog still fits narrow windows. */
+.bk-modal-form--drawer.n-drawer {
+  max-width: 100vw;
+}
+
+/* One track as wide as the form column: a wide table scrolls inside it, not the page. */
+.bk-sub-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.bk-sub-table__required {
+  margin-right: 4px;
+  color: var(--n-required-color, #d03050);
+}
+
+.bk-sub-table__error {
+  margin-top: 2px;
+  color: #d03050;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.bk-sub-table__add {
+  justify-self: start;
+}

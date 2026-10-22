@@ -266,6 +266,13 @@ export const mockApi = {
     const csv = '\uFEFF姓名,性别,状态,邮箱\n'
     return delay({ data: new Blob([csv], { type: 'text/csv' }), fileName: '用户导入模板.csv' })
   },
+  /** The full record, as RuoYi's `GET /system/user/{id}` returns it. */
+  detail: (id: number) => delay(users.find((user) => user.id === id)),
+  /** RuoYi's `PUT /system/user/changeStatus`. */
+  changeStatus(id: number, status: string) {
+    users = users.map((user) => (user.id === id ? { ...user, status } : user))
+    return delay(true, 300)
+  },
   remove(ids: number[]) {
     users = users.filter((user) => !ids.includes(user.id))
     return delay(true)

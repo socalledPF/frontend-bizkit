@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { NDescriptions, NDescriptionsItem } from 'naive-ui'
 import type { Recordable } from '@bizkit/shared'
-import { descriptionsProps, useSchemaView } from '@bizkit/vue'
+import { BizField, descriptionsProps, useSchemaView } from '@bizkit/vue'
 import { toCssLength } from './labels'
 import ValueDisplay from './ValueDisplay.vue'
 
@@ -23,14 +23,23 @@ const labelStyle = computed(() =>
     :label-style="labelStyle"
     bordered
   >
+    <!-- A sub table takes the whole row and shows its rows as a read-only table. -->
     <NDescriptionsItem
       v-for="field in fields"
       :key="field.prop"
       :label="field.label"
-      :span="field.span ?? 1"
+      :span="field.valueType === 'subTable' ? props.columns : (field.span ?? 1)"
     >
       <slot :name="`item-${field.prop}`" v-bind="{ value: data[field.prop], field, data }">
-        <ValueDisplay :items="display(field, data)" />
+        <BizField
+          v-if="field.valueType === 'subTable'"
+          value-type="subTable"
+          readonly
+          :model-value="data[field.prop]"
+          :columns="field.columns"
+          :label="field.label"
+        />
+        <ValueDisplay v-else :items="display(field, data)" />
       </slot>
     </NDescriptionsItem>
   </NDescriptions>

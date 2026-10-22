@@ -6,7 +6,7 @@ import { fields } from './fields'
 export function elementPlusAdapter(): UIAdapter {
   return defineAdapter({
     name: 'element-plus',
-    contract: 5,
+    contract: 7,
     platform: 'pc',
     fields,
     components,

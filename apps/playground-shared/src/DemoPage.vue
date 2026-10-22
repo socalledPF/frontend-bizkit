@@ -13,7 +13,7 @@ const confirmResult = ref('')
 const columns = shallowRef<1 | 2>(2)
 // Set once the form has been validated, so rules show passed instead of pending.
 const checked = shallowRef(false)
-const wide = new Set(['textarea', 'upload', 'datetimeRange'])
+const wide = new Set(['textarea', 'upload', 'datetimeRange', 'subTable'])
 
 async function save() {
   checked.value = true

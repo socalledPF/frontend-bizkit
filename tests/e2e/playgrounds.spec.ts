@@ -194,6 +194,32 @@ for (const { adapter, url } of playgrounds) {
       await expect.poll(() => shownText(page.getByTestId('field-leader'))).toContain('刘洋')
     })
 
+    test('edits, validates and removes the rows of a sub table', async ({ page }) => {
+      const contacts = page.getByRole('group', { name: '紧急联系人' })
+      await expect(contacts.getByRole('textbox', { name: '联系人（第 1 行）' })).toHaveValue('李雷')
+
+      await contacts.getByRole('button', { name: '添加一行' }).click()
+      await page.getByRole('textbox', { name: '姓名' }).fill('Ada')
+      await page.getByRole('button', { name: '保存' }).click()
+      await expect(contacts.getByText('联系人不能为空')).toBeVisible()
+      await expectAccessible(page)
+
+      await contacts.getByRole('textbox', { name: '联系人（第 2 行）' }).fill('韩梅梅')
+      await contacts.getByRole('textbox', { name: '手机号（第 2 行）' }).fill('13900000000')
+      await expect(contacts.getByText('联系人不能为空')).toHaveCount(0)
+      await expectModel(page, {
+        contacts: [
+          { name: '李雷', phone: '13800000000', relation: 'friend' },
+          { name: '韩梅梅', phone: '13900000000', relation: 'family' }
+        ]
+      })
+
+      await contacts.getByRole('button', { name: '删除第 1 行' }).click()
+      await expectModel(page, {
+        contacts: [{ name: '韩梅梅', phone: '13900000000', relation: 'family' }]
+      })
+    })
+
     test('confirms through the adapter feedback service', async ({ page }) => {
       await page.getByRole('textbox', { name: '姓名' }).fill('Ada')
       await page.getByRole('button', { name: '保存' }).click()
@@ -516,6 +542,40 @@ for (const { adapter, url, records, check } of quickPages) {
       await expect(records(page).nth(1)).not.toContainText('王芳')
     })
 
+    test('switches a user off in place after confirming', async ({ page }) => {
+      const status = records(page).first().getByRole('switch', { name: '张伟 账号状态' })
+      await expect(status).toHaveAttribute('aria-checked', 'true')
+      // Keyboard is the gesture every library's role="switch" element answers to.
+      await status.focus()
+      await status.press('Space')
+      await expect(page.getByText('确认要停用用户“张伟”吗？')).toBeVisible()
+      await page.getByRole('button', { name: '确定' }).click()
+      await expect(page.getByText('停用成功')).toBeVisible()
+      await expect(status).toHaveAttribute('aria-checked', 'false')
+
+      await page
+        .getByRole('button', { name: '刷新' })
+        .or(page.getByRole('button', { name: '查询' }))
+        .first()
+        .click()
+      await expect(status).toHaveAttribute('aria-checked', 'false')
+    })
+
+    test('edits a user on a page of its own', async ({ page }) => {
+      // The axe scan of a full page takes a while under a parallel run.
+      test.slow()
+      await page.getByRole('button', { name: '独立页' }).click()
+      await records(page).first().getByRole('button', { name: '编辑' }).click()
+      const form = page.getByRole('region', { name: '编辑用户' })
+      await expect(form.getByRole('textbox', { name: '姓名' })).toHaveValue('张伟')
+      await expectAccessible(page)
+
+      await form.getByRole('textbox', { name: '姓名' }).fill('张伟伟')
+      await form.getByRole('button', { name: '提交' }).click()
+      await expect(page.getByText('修改成功')).toBeVisible()
+      await expect(records(page).first()).toContainText('张伟伟')
+    })
+
     test('imports a spreadsheet and downloads the template', async ({ page }) => {
       await page.getByRole('button', { name: '导入', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: '导入数据' })
@@ -542,6 +602,26 @@ for (const { adapter, url, records, check } of quickPages) {
     })
 
     if (check) {
+      test('edits a user in a drawer', async ({ page }) => {
+        // The axe scan of a full page takes a while under a parallel run.
+        test.slow()
+        await page.getByRole('button', { name: '抽屉' }).click()
+        await records(page).first().getByRole('button', { name: '编辑' }).click()
+        const drawer = page.getByRole('dialog', { name: '编辑用户' })
+        await expect(drawer.getByRole('textbox', { name: '姓名' })).toHaveValue('张伟')
+        // Once it has slid in, the drawer sits against the right edge, within the window.
+        const edges = async () => {
+          const box = await drawer.boundingBox()
+          return [Math.round(box!.x) >= 0, Math.round(box!.x + box!.width)]
+        }
+        await expect.poll(edges).toEqual([true, page.viewportSize()!.width])
+        await expectAccessible(page)
+
+        await drawer.getByRole('button', { name: '提交' }).click()
+        await expect(page.getByText('修改成功')).toBeVisible()
+        await expect(drawer).toBeHidden()
+      })
+
       test('sorts on the backend from a column header', async ({ page }) => {
         const age = page.getByRole('columnheader', { name: /年龄/ })
         await expect(age).toHaveAttribute('aria-sort', 'none')

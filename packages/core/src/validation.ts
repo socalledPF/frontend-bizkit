@@ -1,5 +1,6 @@
-import type { FieldRule, Recordable } from '@bizkit/shared'
+import type { FieldRule, Recordable, ValueType } from '@bizkit/shared'
 import type { MessageKey, Translator } from './locale'
+import { isFieldVisible } from './schema'
 import { isEmptyValue } from './value'
 
 const formats = {
@@ -12,6 +13,8 @@ export interface ValidationContext<M> {
   label: string
   model: M
   t: Translator
+  /** Lets bounds read as rows for `subTable` values. */
+  valueType?: ValueType
 }
 
 export function isRequired<M>(rules: FieldRule<M>[] | undefined): boolean {
@@ -20,13 +23,19 @@ export function isRequired<M>(rules: FieldRule<M>[] | undefined): boolean {
 
 type Fail = (key: MessageKey, params?: Recordable) => string
 
-function checkBounds(min: number | undefined, max: number | undefined, value: unknown, fail: Fail) {
+function checkBounds(
+  min: number | undefined,
+  max: number | undefined,
+  value: unknown,
+  fail: Fail,
+  valueType?: ValueType
+) {
   if (min === undefined && max === undefined) return undefined
-  const [size, kind]: [number, 'Value' | 'Items' | 'Length'] =
+  const [size, kind]: [number, 'Value' | 'Items' | 'Rows' | 'Length'] =
     typeof value === 'number'
       ? [value, 'Value']
       : Array.isArray(value)
-        ? [value.length, 'Items']
+        ? [value.length, valueType === 'subTable' ? 'Rows' : 'Items']
         : [String(value).length, 'Length']
   if (min !== undefined && size < min) return fail(`validation.min${kind}`, { min })
   if (max !== undefined && size > max) return fail(`validation.max${kind}`, { max })
@@ -40,7 +49,7 @@ async function checkRule<M>(rule: FieldRule<M>, value: unknown, context: Validat
   if (isEmptyValue(value)) {
     if (rule.required) return fail('validation.required')
   } else {
-    const bounds = checkBounds(rule.min, rule.max, value, fail)
+    const bounds = checkBounds(rule.min, rule.max, value, fail, context.valueType)
     if (bounds) return bounds
     if (rule.pattern) {
       rule.pattern.lastIndex = 0
@@ -70,4 +79,40 @@ export async function validateValue<M>(
     if (error) return error
   }
   return undefined
+}
+
+/** A row field of a `subTable`, as its `form` facet projects it. */
+export interface RowField {
+  prop: string
+  label: string
+  rules?: FieldRule<any>[]
+  visible?: boolean | ((row: any) => boolean)
+}
+
+/**
+ * Validates every cell of a `subTable` against its row fields and resolves the errors keyed
+ * `<row index>.<prop>`, e.g. `{ '0.price': '单价不能为空' }`. Fields hidden for a row are skipped;
+ * a cell's rules see its row as the model.
+ */
+export async function validateRows(
+  fields: RowField[],
+  rows: readonly Recordable[],
+  t: Translator
+): Promise<Record<string, string>> {
+  const errors: Record<string, string> = {}
+  await Promise.all(
+    rows.flatMap((row, index) =>
+      fields
+        .filter((field) => field.rules?.length && isFieldVisible(field, row))
+        .map(async (field) => {
+          const error = await validateValue(field.rules, row[field.prop], {
+            label: field.label,
+            model: row,
+            t
+          })
+          if (error) errors[`${index}.${field.prop}`] = error
+        })
+    )
+  )
+  return errors
 }

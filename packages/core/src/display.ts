@@ -43,6 +43,9 @@ export function formatDisplay<M = Recordable>(
   if (format === 'percent') return [{ text: formatPercent(value as number) }]
   if (format === 'datetime') return [{ text: formatDate(value as string) }]
   if (valueType === 'password') return [{ text: PASSWORD_MASK }]
+  if (valueType === 'subTable' && Array.isArray(value)) {
+    return [{ text: t('table.rowCount', { count: value.length }) }]
+  }
   if (valueType === 'upload' && Array.isArray(value)) {
     return value.map((item) => ({ text: String((item as { name?: unknown }).name ?? '') }))
   }

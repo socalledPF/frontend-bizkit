@@ -5,10 +5,10 @@ import { modalFormEmits, modalFormProps, useBizKit } from '@bizkit/vue'
 import { namedOverlay } from '../overlay'
 import ProForm from './ProForm.vue'
 
-// A bottom sheet on mobile: full width, so `width` and `columns` do not apply. The popup
-// root is role="dialog" and receives our attrs, so `aria-label` names it. Vant's close icon
-// and its click-to-close overlay are unnamed role="button"s: the icon is replaced by the
-// cancel button and the overlay is named.
+// A bottom sheet on mobile whatever the `placement`: full width, so `width` and `columns` do
+// not apply. The popup root is role="dialog" and receives our attrs, so `aria-label` names it.
+// Vant's close icon and its click-to-close overlay are unnamed role="button"s: the icon is
+// replaced by the cancel button and the overlay is named.
 const props = defineProps(modalFormProps)
 const emit = defineEmits(modalFormEmits)
 const { t } = useBizKit()

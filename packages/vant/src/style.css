@@ -274,3 +274,83 @@
   max-height: 50vh;
   overflow-y: auto;
 }
+
+.bk-sub-table {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.bk-sub-table__empty {
+  margin: 0;
+  color: var(--van-text-color-3);
+  font-size: 13px;
+}
+
+.bk-sub-table__card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--van-border-color);
+  border-radius: 8px;
+}
+
+.bk-sub-table__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--van-text-color-2);
+  font-size: 13px;
+}
+
+.bk-sub-table__remove {
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--van-danger-color);
+  font: inherit;
+  background: none;
+  border: 0;
+}
+
+.bk-sub-table__remove:disabled {
+  opacity: 0.5;
+}
+
+.bk-sub-table__cell {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.bk-sub-table__label {
+  color: var(--van-text-color-2);
+}
+
+.bk-sub-table__required {
+  margin-right: 2px;
+  color: var(--van-danger-color);
+}
+
+.bk-sub-table__error {
+  margin-top: 2px;
+  color: var(--van-danger-color);
+  font-size: 12px;
+}
+
+/* Fields inside a card drop their own cell padding, as in the form rows. */
+.bk-sub-table__control .van-cell {
+  padding: 0;
+}
+
+.bk-descriptions__block {
+  display: grid;
+  gap: 8px;
+  padding: 10px var(--van-cell-horizontal-padding, 16px);
+}
+
+.bk-descriptions__block-title {
+  color: var(--van-cell-text-color, #323233);
+  font-size: var(--van-cell-font-size, 14px);
+}

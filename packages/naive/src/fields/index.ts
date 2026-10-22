@@ -11,6 +11,7 @@ import PasswordField from './PasswordField.vue'
 import RadioField from './RadioField.vue'
 import RemoteSelectField from './RemoteSelectField.vue'
 import SelectField from './SelectField.vue'
+import SubTableField from './SubTableField.vue'
 import SwitchField from './SwitchField.vue'
 import TextareaField from './TextareaField.vue'
 import TextField from './TextField.vue'
@@ -36,5 +37,6 @@ export const fields: FieldRegistry = {
   time: TimeField,
   treeSelect: TreeSelectField,
   cascader: CascaderField,
-  remoteSelect: RemoteSelectField
+  remoteSelect: RemoteSelectField,
+  subTable: SubTableField
 }

@@ -10,6 +10,7 @@ interface FieldSchema<M> {
   placeholder?: string // 默认按类型生成“请输入/请选择{label}”
   options?: FieldOption[] | ((ctx: { model: M }) => Promise<FieldOption[]>) // 树形选项用 children
   remote?: RemoteOptions<M> // remoteSelect 的后端搜索，见下文
+  columns?: FieldSchema[] // subTable 一行的字段，见下文
   dict?: string // 通过 createBizKit({ dict }) 加载并缓存
   dependencies?: (keyof M)[] // 依赖变化时清空本字段并重新加载 options
   defaultValue?: unknown
@@ -66,6 +67,7 @@ interface FieldSchema<M> {
 | `datetimeRange` | `['YYYY-MM-DD HH:mm:ss', ...]` |                                                               |
 | `time`          | `'HH:mm:ss'`                   |                                                               |
 | `upload`        | `UploadItem[]`                 | 限制写在 `fieldProps`，见[宿主能力](./host-capabilities#上传) |
+| `subTable`      | 行对象数组                     | 订单明细这类可增删的行，见下文                                |
 
 ### 远程搜索
 
@@ -86,6 +88,44 @@ interface FieldSchema<M> {
 ```
 
 `search` 与 `resolve` 的上下文里还有 `model`（当前表单值），可以按其他字段过滤，例如只搜当前门店的员工。选中项在之后的搜索结果里消失时，名称仍然保留。表格与详情里，`remoteSelect` 列只能显示已知选项的名称，通常改为显示记录里的名称字段（`table: { format: (_, row) => row.managerName }`）。
+
+### 子表格
+
+一条记录带若干行（订单与商品明细、报销单与费用行）时，用 `subTable`。值是行对象的数组，`columns` 写一行的字段：
+
+```ts
+const itemColumns = defineSchema<OrderItem>([
+  {
+    prop: 'productId',
+    label: '商品',
+    valueType: 'select',
+    dict: 'product',
+    rules: [{ required: true }]
+  },
+  { prop: 'price', label: '单价', valueType: 'number', rules: [{ required: true }, { min: 0 }] },
+  { prop: 'quantity', label: '数量', valueType: 'number', defaultValue: 1, table: { width: 100 } },
+  { prop: 'remark', label: '备注', visible: (row) => row.quantity > 10 }
+])
+
+defineSchema<Order>([
+  { prop: 'customer', label: '客户', rules: [{ required: true }] },
+  {
+    prop: 'items',
+    label: '商品明细',
+    valueType: 'subTable',
+    columns: itemColumns,
+    defaultValue: [],
+    rules: [{ required: true }, { max: 50 }], // 至少一行、最多 50 行
+    fieldProps: { maxRows: 50 } // 到达上限时禁用“添加一行”
+  }
+])
+```
+
+- **编辑**：PC 为表格，移动端为逐行卡片；“添加一行”使用各列的默认值，每行有“删除第 n 行”。子表格在表单里占满一整行。
+- **校验**：字段本身的规则作用于整个数组（`required`、`min` / `max` 为行数），列的规则作用于每个单元格，并以这一行作为模型（`visible`、`disabled`、`validator` 拿到的是行）。单元格的错误在 `form.errors` 里的键为 `items.0.price`，显示在单元格下方；改正后自动重新校验。
+- **载荷与回填**：提交时每一行去掉隐藏的单元格并执行列的 `transform`；从记录填充时每一行补默认值并执行列的 `parse`。
+- **只读**：详情（`BizDescriptions`、只读表单）用列的 `detail` 分面显示为表格，例如 `detail: { format: 'money' }`。
+- 列的选项（`options`、`dict`）每列加载一次，所有行共用；暂不支持按行加载的选项和行的拖拽排序。
 
 ### 校验规则
 
@@ -166,19 +206,21 @@ const list = useList<User>({
 
 ## Pro 组件
 
-| 组件              | 绑定                    | 插槽                                        | 事件                       |
-| ----------------- | ----------------------- | ------------------------------------------- | -------------------------- |
-| `BizProForm`      | `form`                  | `field-<prop>`、`actions`                   |                            |
-| `BizQueryForm`    | `form`（query 视图）    | `field-<prop>`                              | `search(payload)`、`reset` |
-| `BizProTable`     | `table`、`schema`       | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
-| `BizProList`      | `list`、`schema`        | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
-| `BizDescriptions` | `schema`、`data`        | `item-<prop>`                               |                            |
-| `BizModalForm`    | `form`、`v-model:open`  | 同 `BizProForm`                             | `success(payload)`         |
-| `BizTableToolbar` | `table`、`settings`     | 默认插槽（左侧的业务按钮）                  |                            |
-| `BizPopover`      | `v-model:open`、`label` | 默认插槽（面板内容）                        |                            |
-| `BizProvider`     |                         | 默认插槽                                    |                            |
+| 组件              | 绑定                      | 插槽                                        | 事件                       |
+| ----------------- | ------------------------- | ------------------------------------------- | -------------------------- |
+| `BizProForm`      | `form`                    | `field-<prop>`、`actions`                   |                            |
+| `BizQueryForm`    | `form`（query 视图）      | `field-<prop>`                              | `search(payload)`、`reset` |
+| `BizProTable`     | `table`、`schema`         | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
+| `BizProList`      | `list`、`schema`          | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
+| `BizDescriptions` | `schema`、`data`          | `item-<prop>`                               |                            |
+| `BizModalForm`    | `form`、`v-model:open`    | 同 `BizProForm`                             | `success(payload)`         |
+| `BizTableToolbar` | `table`、`settings`       | 默认插槽（左侧的业务按钮）                  |                            |
+| `BizPopover`      | `v-model:open`、`label`   | 默认插槽（面板内容）                        |                            |
+| `BizStatusSwitch` | `v-model`、`request`      |                                             | `change(value)`            |
+| `BizCrudForm`     | `schema`、`api`、`record` | `field-<prop>`、`actions`                   | `saved(payload)`、`cancel` |
+| `BizProvider`     |                           | 默认插槽                                    |                            |
 
-`field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`BizModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）。
+`field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`BizModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）；`placement="drawer"` 在 PC 上改为右侧抽屉。`BizStatusSwitch` 与 `BizCrudForm` 见[一键页面](./crud-page#行内状态开关)。
 
 `BizQueryForm` 按容器宽度自动减少列数，收起时至少保留第一个字段，并把操作按钮放在当前行最后一格。
 

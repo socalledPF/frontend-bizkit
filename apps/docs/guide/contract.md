@@ -1,15 +1,17 @@
 # 适配器契约
 
 ::: tip 状态
-当前版本 **v5**（2026-10-20）。Element Plus 与 Naive UI 实现了全部 PC 组件，Vant 实现了全部移动端组件，三者都通过同一套一致性测试。
+当前版本 **v7**（2026-10-22）。Element Plus 与 Naive UI 实现了全部 PC 组件，Vant 实现了全部移动端组件，三者都通过同一套一致性测试。
 
-| 版本 | 日期       | 变化                                                                                                     | 决策                                        |
-| ---- | ---------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| v1   | 2026-10-17 | 字段、反馈服务与 PC 复合组件                                                                             | [ADR-0001](./adr-0001-adapter-architecture) |
-| v2   | 2026-10-17 | 新增移动端列表 `ProList`（移动端必需）；明确移动端组件的单列与底部弹层                                   | [ADR-0002](./adr-0002-mobile-list)          |
-| v3   | 2026-10-17 | 新增内置字段类型 `upload`                                                                                | [ADR-0003](./adr-0003-upload-field)         |
-| v4   | 2026-10-17 | 新增按钮原语 `Button`（两端必需），页面级组件因此可以跨 UI 库                                            | [ADR-0004](./adr-0004-button-and-pages)     |
-| v5   | 2026-10-20 | 新增 8 种内置字段与字段 prop `remote`；`Popover`（PC 必需）；ProTable 的排序、树形数据、合计行、列与密度 | [ADR-0006](./adr-0006-fields-and-table)     |
+| 版本 | 日期       | 变化                                                                                                     | 决策                                          |
+| ---- | ---------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| v1   | 2026-10-17 | 字段、反馈服务与 PC 复合组件                                                                             | [ADR-0001](./adr-0001-adapter-architecture)   |
+| v2   | 2026-10-17 | 新增移动端列表 `ProList`（移动端必需）；明确移动端组件的单列与底部弹层                                   | [ADR-0002](./adr-0002-mobile-list)            |
+| v3   | 2026-10-17 | 新增内置字段类型 `upload`                                                                                | [ADR-0003](./adr-0003-upload-field)           |
+| v4   | 2026-10-17 | 新增按钮原语 `Button`（两端必需），页面级组件因此可以跨 UI 库                                            | [ADR-0004](./adr-0004-button-and-pages)       |
+| v5   | 2026-10-20 | 新增 8 种内置字段与字段 prop `remote`；`Popover`（PC 必需）；ProTable 的排序、树形数据、合计行、列与密度 | [ADR-0006](./adr-0006-fields-and-table)       |
+| v6   | 2026-10-22 | `ModalForm` 新增 `placement: 'drawer'`（PC 必需：右侧抽屉）                                              | [ADR-0007](./adr-0007-drawer-page-and-status) |
+| v7   | 2026-10-22 | 新增内置字段 `subTable` 与字段 props `columns`、`errors`；`Descriptions` 只读显示子表格                  | [ADR-0008](./adr-0008-sub-table)              |
 
 :::
 
@@ -17,7 +19,7 @@
 
 ## 版本规则
 
-- `@bizkit/vue` 导出 `CONTRACT_VERSION`（当前为 `5`）。适配器用**字面量**声明自己实现的版本：`contract: 5`。不要引用 `CONTRACT_VERSION`，否则任何版本都会自动“匹配”。
+- `@bizkit/vue` 导出 `CONTRACT_VERSION`（当前为 `7`）。适配器用**字面量**声明自己实现的版本：`contract: 7`。不要引用 `CONTRACT_VERSION`，否则任何版本都会自动“匹配”。
 - `createBizKit` 在版本不一致时直接抛错，尽早暴露不兼容的组合。
 - 只有当适配器**必须修改**才能保持一致时才升级版本：新增必须实现的字段类型或组件、改变一致性测试断言的行为、修改已有 props/事件/插槽的含义。升级需要一份 ADR、一个破坏性 changeset（1.0 之前为 minor，之后为 major），并同步更新三个官方适配器。
 - 不需要适配器改动的变化（`useForm` 新增方法、新的展示格式、文档）不升级契约版本。
@@ -27,7 +29,7 @@
 ```ts
 interface UIAdapter {
   readonly name: string
-  readonly contract: number // 字面量，当前为 5
+  readonly contract: number // 字面量，当前为 7
   readonly platform: 'pc' | 'mobile'
   readonly fields: Partial<Record<ValueType, Component>> // 必须覆盖 BUILTIN_VALUE_TYPES
   readonly feedback: AdapterFeedback
@@ -47,17 +49,19 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 
 用 `defineProps(fieldComponentProps)` 和 `defineEmits(fieldComponentEmits)` 声明。表单组件用 `v-bind="fieldBindings(form, field, { readonly })"` 渲染 `BizField`，字段的全部 props（包括以后新增的）就都会传到控件。
 
-| Prop          | 类型                      | 语义                                                      |
-| ------------- | ------------------------- | --------------------------------------------------------- |
-| `modelValue`  | 任意（由 valueType 决定） | `undefined` 与 `null` 都表示空                            |
-| `options`     | `FieldOption[]`           | 选项类控件的选项；`disabled` 的选项不可选                 |
-| `placeholder` | `string`                  | 未传时不显示任何占位文本（包括 UI 库的默认文案）          |
-| `label`       | `string`                  | 必须成为原生控件或控件组的无障碍名称                      |
-| `disabled`    | `boolean`                 | 不可交互，且不回写                                        |
-| `loading`     | `boolean`                 | 选项加载中；选项类控件显示加载状态                        |
-| `readonly`    | `boolean`                 | 以 `useDisplayText` 的文本展示（开关为禁用态开关）        |
-| `fieldProps`  | `Record<string, unknown>` | 原样透传给 UI 库组件；契约 props 优先                     |
-| `remote`      | `FieldRemote`             | `remoteSelect` 的后端搜索（已绑定表单模型），其他类型忽略 |
+| Prop          | 类型                      | 语义                                                          |
+| ------------- | ------------------------- | ------------------------------------------------------------- |
+| `modelValue`  | 任意（由 valueType 决定） | `undefined` 与 `null` 都表示空                                |
+| `options`     | `FieldOption[]`           | 选项类控件的选项；`disabled` 的选项不可选                     |
+| `placeholder` | `string`                  | 未传时不显示任何占位文本（包括 UI 库的默认文案）              |
+| `label`       | `string`                  | 必须成为原生控件或控件组的无障碍名称                          |
+| `disabled`    | `boolean`                 | 不可交互，且不回写                                            |
+| `loading`     | `boolean`                 | 选项加载中；选项类控件显示加载状态                            |
+| `readonly`    | `boolean`                 | 以 `useDisplayText` 的文本展示（开关为禁用态开关）            |
+| `fieldProps`  | `Record<string, unknown>` | 原样透传给 UI 库组件；契约 props 优先                         |
+| `remote`      | `FieldRemote`             | `remoteSelect` 的后端搜索（已绑定表单模型），其他类型忽略     |
+| `columns`     | `FieldSchema[]`           | `subTable` 一行的字段，其他类型忽略                           |
+| `errors`      | `Record<string, string>`  | `subTable` 单元格的错误，键为 `<行序号>.<prop>`，其他类型忽略 |
 
 事件：`update:modelValue(value)`。
 
@@ -78,6 +82,7 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 | `dateRange`     | `['YYYY-MM-DD', 'YYYY-MM-DD']` | `remoteSelect` | 选项值                                 |
 | `datetime`      | `'YYYY-MM-DD HH:mm:ss'`        | `time`         | `'HH:mm:ss'`                           |
 | `datetimeRange` | `['YYYY-MM-DD HH:mm:ss', ...]` | `upload`       | `UploadItem[]`（只含已上传完成的文件） |
+| `subTable`      | 行对象数组                     |                |                                        |
 
 ### password
 
@@ -89,6 +94,14 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 - 选项通过 `FieldOption.children` 组成树，值在整棵树内唯一；
 - `treeSelect` 的任一未禁用节点都可以选，嵌套节点的名称在展开之前就能显示；
 - `cascader` 只能选到叶子，值是从根到叶子的路径（例如 `['44', '4403', '440305']`），只读文本为各级名称以 `/` 连接。UI 库以叶子为值时（Naive、Vant），由适配器换算成路径。
+
+### subTable
+
+- 用 `useSubTable(props, emit)` 驱动：它给出行与稳定的行 key、每列的表头（含必填标记）、每个单元格的 `BizField` 绑定（无障碍名称为“{列名}（第 n 行）”）、错误、只读文本，以及 `add()`、`remove(index)`、`update(index, prop, value)`，每次都发出新数组；
+- PC 为表格，移动端为逐行卡片；每行有名为 `subTable.remove`（“删除第 n 行”）的删除按钮，下方有名为 `subTable.add`（“添加一行”）的添加按钮；`fieldProps.minRows` / `maxRows` 达到时禁用对应按钮，这两个键不透传；
+- 单元格的错误来自 `errors`，显示在该单元格下方；
+- 只读时显示 `detail` 分面的文本，没有输入与按钮；禁用时单元格不可编辑、没有按钮；
+- 根节点为 `role="group"`，以 `label` 为名称；宽表格在自己的容器里横向滚动，不撑宽页面。
 
 ### remoteSelect
 
@@ -233,23 +246,26 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 
 ### Descriptions
 
-`schema`（使用 `detail` 视图）、`data`、`columns`（默认 `2`）、`title`、`labelWidth`。插槽 `item-<prop>`（`{ value, field, data }`）。
+`schema`（使用 `detail` 视图）、`data`、`columns`（默认 `2`）、`title`、`labelWidth`。插槽 `item-<prop>`（`{ value, field, data }`）。`subTable` 字段占满一整行，以只读的 `subTable` 控件显示其中的行。
 
 ### ModalForm
 
-| Prop                               | 默认                 | 语义                       |
-| ---------------------------------- | -------------------- | -------------------------- |
-| `open`（`v-model:open`）           | `false`              |                            |
-| `form`                             | 必填                 | `useForm` 控制器           |
-| `title`                            |                      | 同时作为对话框的无障碍名称 |
-| `submit`                           |                      | `(payload) => unknown`     |
-| `readonly`                         | `false`              | 只显示“关闭”按钮           |
-| `width` / `columns` / `labelWidth` | `560` / `1` / 自适应 |                            |
-| `submitText` / `cancelText`        | kit 文案             |                            |
+| Prop                               | 默认                 | 语义                                          |
+| ---------------------------------- | -------------------- | --------------------------------------------- |
+| `open`（`v-model:open`）           | `false`              |                                               |
+| `form`                             | 必填                 | `useForm` 控制器                              |
+| `title`                            |                      | 同时作为对话框的无障碍名称                    |
+| `placement`                        | `'dialog'`           | `'drawer'`：PC 上从右侧滑出的抽屉；移动端忽略 |
+| `submit`                           |                      | `(payload) => unknown`                        |
+| `readonly`                         | `false`              | 只显示“关闭”按钮                              |
+| `width` / `columns` / `labelWidth` | `560` / `1` / 自适应 |                                               |
+| `submitText` / `cancelText`        | kit 文案             |                                               |
 
 事件：`update:open`、`success(payload)`。插槽同 `ProForm`。
 
 行为：提交按钮调用 `form.submit(submit)`；校验失败或 `submit` reject 时保持打开；成功时先触发 `success` 再关闭；关闭后清除错误。
+
+`placement: 'drawer'`（仅 PC）：贴着视口右边缘显示，宽度为 `width`、最多与视口同宽；与对话框一样是以 `title` 命名的 `role="dialog"`，提交、取消、校验与关闭行为相同。移动端无论哪种都渲染为底部弹层。
 
 ## 一致性验证
 

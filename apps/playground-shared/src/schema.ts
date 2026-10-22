@@ -22,8 +22,32 @@ export interface DemoProfile {
   remindAt: string
   period: [string, string] | null
   shift: [string, string] | null
+  contacts: Contact[]
   attachments: UploadItem[]
 }
+
+export interface Contact {
+  name: string
+  phone: string
+  relation: string
+}
+
+/** One row of the contacts sub table: its own rules, defaults and options. */
+const contactColumns = defineSchema<Contact>([
+  { prop: 'name', label: '联系人', rules: [{ required: true }] },
+  { prop: 'phone', label: '手机号', rules: [{ required: true }, { format: 'mobile' }] },
+  {
+    prop: 'relation',
+    label: '关系',
+    valueType: 'select',
+    defaultValue: 'family',
+    options: [
+      { label: '家人', value: 'family' },
+      { label: '朋友', value: 'friend' },
+      { label: '同事', value: 'colleague' }
+    ]
+  }
+])
 
 const cities: FieldOption[] = [
   { label: '杭州', value: 'hz' },
@@ -126,6 +150,15 @@ export const demoSchema = defineSchema<DemoProfile>([
   { prop: 'remindAt', label: '每日提醒', valueType: 'time', defaultValue: '09:30:00' },
   { prop: 'period', label: '有效期', valueType: 'dateRange' },
   { prop: 'shift', label: '值班时段', valueType: 'datetimeRange' },
+  {
+    prop: 'contacts',
+    label: '紧急联系人',
+    valueType: 'subTable',
+    columns: contactColumns,
+    defaultValue: [{ name: '李雷', phone: '13800000000', relation: 'friend' }],
+    rules: [{ required: true }, { max: 3 }],
+    fieldProps: { maxRows: 3 }
+  },
   {
     prop: 'attachments',
     label: '附件',

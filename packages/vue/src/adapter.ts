@@ -51,12 +51,12 @@ export type ComponentRegistry = Partial<Record<ProComponentName, Component>>
  * Version of the adapter contract: the field and component props, events, slots and
  * behaviours asserted by the conformance suites. It changes only when adapters must change.
  */
-export const CONTRACT_VERSION = 5
+export const CONTRACT_VERSION = 7
 
 /** What a UI library has to provide for bizkit components to render on it. */
 export interface UIAdapter {
   readonly name: string
-  /** The contract version this adapter implements, written as a literal (e.g. `5`). */
+  /** The contract version this adapter implements, written as a literal (e.g. `7`). */
   readonly contract: number
   readonly platform: 'pc' | 'mobile'
   readonly fields: FieldRegistry

@@ -29,6 +29,8 @@ export function fieldBindings(
       ? { ...options.fieldProps, ...field.fieldProps }
       : field.fieldProps,
     remote: field.remote,
+    columns: field.columns,
+    errors: field.cellErrors,
     'onUpdate:modelValue': (value: unknown) => form.setValue(field.prop, value)
   }
 }

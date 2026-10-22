@@ -32,7 +32,7 @@ const align = computed(() => props.labelAlign)
       class="bk-mobile-item"
       :label="field.label"
       :label-width="props.labelWidth"
-      :label-align="align"
+      :label-align="field.valueType === 'subTable' ? 'top' : align"
       :required="field.required && !props.readonly"
       :error-message="field.error"
       :data-prop="field.prop"

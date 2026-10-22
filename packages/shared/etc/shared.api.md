@@ -24,7 +24,7 @@ export interface ApiResponse<T = unknown> extends Recordable {
 }
 
 // @public
-export const BUILTIN_VALUE_TYPES: readonly ["text", "textarea", "number", "switch", "select", "radio", "checkbox", "date", "dateRange", "upload", "password", "multiSelect", "datetime", "datetimeRange", "time", "treeSelect", "cascader", "remoteSelect"];
+export const BUILTIN_VALUE_TYPES: readonly ["text", "textarea", "number", "switch", "select", "radio", "checkbox", "date", "dateRange", "upload", "password", "multiSelect", "datetime", "datetimeRange", "time", "treeSelect", "cascader", "remoteSelect", "subTable"];
 
 // @public (undocumented)
 export type BuiltinValueType = (typeof BUILTIN_VALUE_TYPES)[number];
@@ -99,6 +99,7 @@ export interface FieldRule<M = Recordable> {
 
 // @public
 export interface FieldSchema<M extends object = Recordable> {
+    columns?: FieldSchema<any>[];
     // (undocumented)
     defaultValue?: unknown;
     dependencies?: Extract<keyof M, string>[];
@@ -285,6 +286,7 @@ export interface ValueTypeMap {
     remoteSelect: FieldOptionValue;
     // (undocumented)
     select: FieldOptionValue;
+    subTable: Recordable[];
     // (undocumented)
     switch: boolean;
     // (undocumented)

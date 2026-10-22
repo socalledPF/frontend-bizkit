@@ -65,11 +65,26 @@ export const crudPageProps = {
   pageSize: { type: Number, default: 10 },
   formColumns: { type: Number, default: 2 },
   defaultSort: { type: Object as PropType<TableSort>, default: undefined },
+  /**
+   * Where records are created, edited and viewed: a dialog, a drawer from the right (PC), or
+   * pages of their own: `page` emits `create`, `edit` and `view` for the host to route to a
+   * `BizCrudForm`.
+   */
+  mode: { type: String as PropType<'modal' | 'drawer' | 'page'>, default: 'modal' },
   /** PC: refresh, density and column settings on the right of the toolbar. */
   tableTools: { type: Boolean, default: true },
   /** Remembers the column settings in `localStorage` under this key. */
   storageKey: { type: String, default: undefined }
 } as const
+
+export const crudPageEmits = {
+  /** `mode: 'page'`: the user asked for a new record. */
+  create: () => true,
+  /** `mode: 'page'`: the user asked to edit this row. */
+  edit: (_row: object) => true,
+  /** `mode: 'page'`: the user asked to view this row. */
+  view: (_row: object) => true
+}
 
 const prefixed = (slots: Record<string, unknown>, prefix: string) =>
   Object.fromEntries(Object.entries(slots).filter(([name]) => name.startsWith(prefix)))
@@ -84,7 +99,8 @@ const prefixed = (slots: Record<string, unknown>, prefix: string) =>
 export const BizCrudPage = defineComponent({
   name: 'BizCrudPage',
   props: crudPageProps,
-  setup(props, { slots, expose }) {
+  emits: crudPageEmits,
+  setup(props, { slots, expose, emit }) {
     const kit = useBizKit()
     const { t } = kit
     const mobile = kit.adapter.platform === 'mobile'
@@ -133,6 +149,7 @@ export const BizCrudPage = defineComponent({
 
     // Without `detail` the dialogs open from the row at once.
     async function open(row?: Recordable) {
+      if (props.mode === 'page') return row ? emit('edit', row) : emit('create')
       const record = row && props.api.detail ? await load(row) : row
       if (row && !record) return
       state.creating = !row
@@ -141,6 +158,7 @@ export const BizCrudPage = defineComponent({
     }
 
     async function view(row: Recordable) {
+      if (props.mode === 'page') return emit('view', row)
       const record = props.api.detail ? await load(row) : row
       if (!record) return
       viewer.reset(record)
@@ -215,8 +233,10 @@ export const BizCrudPage = defineComponent({
     // minmax(0, 1fr) keeps wide tables scrolling inside their column instead of widening it.
     const layout = { display: 'grid', gap: '16px', gridTemplateColumns: 'minmax(0, 1fr)' }
 
-    return () =>
-      h('div', { class: 'bk-crud-page', style: layout }, [
+    return () => {
+      const dialogs = props.mode !== 'page'
+      const placement = props.mode === 'drawer' ? 'drawer' : 'dialog'
+      return h('div', { class: 'bk-crud-page', style: layout }, [
         h(BizQueryForm, {
           form: query,
           loading: table ? table.loading : list!.loading && !list!.refreshing,
@@ -243,29 +263,33 @@ export const BizCrudPage = defineComponent({
               },
               { toolbar: toolbarRow, actions, ...cells }
             ),
-        h(
-          BizModalForm,
-          {
-            open: state.editing,
-            title: title(state.creating ? 'crud.createTitle' : 'crud.editTitle'),
-            form: editor,
-            submit: save,
+        dialogs &&
+          h(
+            BizModalForm,
+            {
+              open: state.editing,
+              placement,
+              title: title(state.creating ? 'crud.createTitle' : 'crud.editTitle'),
+              form: editor,
+              submit: save,
+              columns: props.formColumns,
+              width: props.formColumns > 1 ? 720 : 560,
+              'onUpdate:open': (value: boolean) => (state.editing = value),
+              onSuccess: saved
+            },
+            prefixed(slots, 'field-')
+          ),
+        dialogs &&
+          h(BizModalForm, {
+            open: state.viewing,
+            placement,
+            title: title('crud.viewTitle'),
+            form: viewer,
+            readonly: true,
             columns: props.formColumns,
             width: props.formColumns > 1 ? 720 : 560,
-            'onUpdate:open': (value: boolean) => (state.editing = value),
-            onSuccess: saved
-          },
-          prefixed(slots, 'field-')
-        ),
-        h(BizModalForm, {
-          open: state.viewing,
-          title: title('crud.viewTitle'),
-          form: viewer,
-          readonly: true,
-          columns: props.formColumns,
-          width: props.formColumns > 1 ? 720 : 560,
-          'onUpdate:open': (value: boolean) => (state.viewing = value)
-        }),
+            'onUpdate:open': (value: boolean) => (state.viewing = value)
+          }),
         allowed('import') &&
           h(BizImportDialog, {
             ...props.importOptions,
@@ -276,5 +300,6 @@ export const BizCrudPage = defineComponent({
             onSuccess: () => void reload()
           })
       ])
+    }
   }
 })

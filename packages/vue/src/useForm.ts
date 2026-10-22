@@ -16,9 +16,11 @@ import {
   isFieldDisabled,
   isFieldVisible,
   isRequired,
+  validateRows,
   validateValue,
   viewSchema,
   type PayloadOptions,
+  type Translator,
   type ViewField
 } from '@bizkit/core'
 import { BIZKIT_KEY } from './context'
@@ -41,6 +43,10 @@ export interface FormField<M extends object = Recordable> {
   error?: string
   /** Backend search of `remoteSelect` fields, bound to the form's model. */
   remote?: FieldRemote
+  /** The row fields of a `subTable`. */
+  columns?: FieldSchema<any>[]
+  /** Errors of a `subTable`'s cells, keyed `<row index>.<prop>`. */
+  cellErrors: Record<string, string>
 }
 
 /** Headless form state. Reactive: read `form.fields` or `form.submitting` directly. */
@@ -78,6 +84,16 @@ const pickerTypes: readonly ValueType[] = [
   'datetimeRange',
   'time'
 ]
+
+/** The localized `请输入…` / `请选择…` text a field shows when its schema sets no placeholder. */
+export function fieldPlaceholder(valueType: ValueType, label: string, t: Translator) {
+  return t(
+    pickerTypes.includes(valueType) ? 'common.selectPlaceholder' : 'common.inputPlaceholder',
+    {
+      label
+    }
+  )
+}
 
 export function useForm<M extends object = Recordable>(
   options: UseFormOptions<M>
@@ -141,28 +157,47 @@ export function useForm<M extends object = Recordable>(
     }
   }
 
+  /** The field's own error and, for sub tables, its cells' (`<prop>.<row>.<column>`). */
+  const ownKeys = (prop: string) =>
+    Object.keys(errors).filter((key) => key === prop || key.startsWith(`${prop}.`))
+
   async function validateField(prop: string) {
     const field = find(prop)
     if (!field || !isFieldVisible(field, model)) {
-      delete errors[prop]
+      for (const key of ownKeys(prop)) delete errors[key]
       return true
     }
     touched.add(prop)
     const version = (versions.get(prop) ?? 0) + 1
     versions.set(prop, version)
-    const error = await validateValue(field.rules, values[prop], { label: field.label, model, t })
+    const value = values[prop]
+    const valueType = field.valueType
+    const [error, cells] = await Promise.all([
+      validateValue(field.rules, value, { label: field.label, model, t, valueType }),
+      field.columns && Array.isArray(value)
+        ? validateRows(viewSchema(field.columns, 'form'), value as Recordable[], t)
+        : Promise.resolve<Record<string, string>>({})
+    ])
     if (versions.get(prop) === version) {
+      for (const key of ownKeys(prop)) delete errors[key]
       if (error) errors[prop] = error
-      else delete errors[prop]
+      for (const [cell, message] of Object.entries(cells)) errors[`${prop}.${cell}`] = message
     }
-    return !error
+    return !error && !Object.keys(cells).length
   }
 
   function clearErrors(prop?: string) {
-    for (const key of prop ? [prop] : Object.keys(errors)) delete errors[key]
+    for (const key of prop ? ownKeys(prop) : Object.keys(errors)) delete errors[key]
     if (prop) touched.delete(prop)
     else touched.clear()
   }
+
+  const cellErrorsOf = (prop: string) =>
+    Object.fromEntries(
+      Object.entries(errors)
+        .filter(([key]) => key.startsWith(`${prop}.`))
+        .map(([key, message]) => [key.slice(prop.length + 1), message as string])
+    )
 
   function getPayload(payloadOptions?: PayloadOptions) {
     return buildPayload(schema, model, payloadOptions)
@@ -178,25 +213,19 @@ export function useForm<M extends object = Recordable>(
           prop: field.prop,
           label: field.label,
           valueType,
-          placeholder:
-            field.placeholder ??
-            t(
-              pickerTypes.includes(valueType)
-                ? 'common.selectPlaceholder'
-                : 'common.inputPlaceholder',
-              {
-                label: field.label
-              }
-            ),
+          placeholder: field.placeholder ?? fieldPlaceholder(valueType, field.label, t),
           options: entry.options,
           optionsLoading: entry.loading,
           fieldProps: field.fieldProps ?? {},
           disabled: isFieldDisabled(field, model),
           required: isRequired(field.rules),
-          span: field.span ?? 1,
+          // A sub table takes the whole row of the grid unless its span says otherwise.
+          span: field.span ?? (valueType === 'subTable' ? 24 : 1),
           tooltip: field.tooltip,
           error: errors[field.prop],
-          remote: remotes.get(field.prop)
+          remote: remotes.get(field.prop),
+          columns: field.columns,
+          cellErrors: field.columns ? cellErrorsOf(field.prop) : {}
         }
       })
   )

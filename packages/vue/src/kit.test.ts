@@ -17,7 +17,7 @@ import {
 function adapter(components: UIAdapter['components'] = {}) {
   return defineAdapter({
     name: 'stub',
-    contract: 5,
+    contract: 7,
     platform: 'pc',
     fields: {},
     feedback: { message: vi.fn(), confirm: vi.fn(async () => true) },
@@ -132,9 +132,9 @@ describe('composables bound to the kit', () => {
 
 describe('contract version', () => {
   it('rejects adapters written for another contract version', () => {
-    expect(CONTRACT_VERSION).toBe(5)
+    expect(CONTRACT_VERSION).toBe(7)
     expect(() => createBizKit({ adapter: { ...adapter(), contract: 1 } })).toThrow(
-      'Adapter "stub" implements contract v1, but @bizkit/vue expects v5'
+      'Adapter "stub" implements contract v1, but @bizkit/vue expects v7'
     )
   })
 })

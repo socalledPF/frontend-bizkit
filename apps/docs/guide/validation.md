@@ -62,24 +62,25 @@ BACKEND=http://localhost:8080 pnpm dev:example   # 改为连接真实的 RuoYi �
 - **Element Plus 的分组菜单**：`ElMenu` 里放 `ElMenuItemGroup` 会破坏 `menubar` 的 ARIA 结构（axe 报 `aria-required-children`），项目改用普通的导航链接。
 - **没有 transform 的表单**提交时可以直接用类型完整的 `form.model`；`getPayload()` 的类型是 `Recordable`，因为 `transform` 可能改变键名。
 
-### 契约 v5 补上的
+### 契约 v5 至 v7 补上的
 
-第一轮验证发现的缺口里，下面几项已由[契约 v5](./adr-0006-fields-and-table) 提供，项目也随之改写：
+第一轮验证发现的缺口里，下面几项已由[契约 v5](./adr-0006-fields-and-table)、[v6](./adr-0007-drawer-page-and-status) 与 [v7](./adr-0008-sub-table) 提供，项目也随之改写：
 
 | 需要                       | 第一轮的写法                                                               | 现在                                                                           |
 | -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | 远程搜索选择（店长）       | 一次加载全部用户，停用的标为 `disabled`                                    | `remoteSelect`：按昵称搜索用户接口，编辑时用 `GET /system/user/{id}` 回显      |
 | 密码输入（登录、新增用户） | `fieldProps: { type: 'password', showPassword: true }`，属性名各 UI 库不同 | `password` 字段；新增用户必填，编辑时隐藏，列表与详情不显示                    |
 | 订单排序                   | 无                                                                         | 金额与下单时间可排序，默认按下单时间倒序（RuoYi 的 `orderByColumn` / `isAsc`） |
+| 行内状态开关（用户启停用） | `cell-status` 插槽 + `ElSwitch` + `ElMessageBox`，操作后重新加载整页       | `BizStatusSwitch`：确认后立即显示新状态，失败回滚，不再重新加载                |
+| 门店的编辑与详情           | 弹窗                                                                       | 独立路由页面（`mode="page"` + `BizCrudForm`），刷新、分享后仍是同一家门店      |
+| 订单详情里的商品明细表     | `ElDrawer` 里另放一个 `ElTable`                                            | 订单 schema 的 `items` 子表格，`BizDescriptions` 以只读表格显示                |
 
-`tests/e2e/store-ops.spec.ts` 相应增加了新增用户必须填写密码、门店编辑时按 id 回显店长、订单按金额排序三个用例。
+`tests/e2e/store-ops.spec.ts` 相应增加了新增用户必须填写密码、门店编辑时按 id 回显店长、订单按金额排序、门店详情页刷新后不变、店长打开编辑页得到 403 等用例。
 
 ### 确认需要、尚未提供
 
 项目里用手写代码补上的能力，印证了路线图中延后的组件确有需要：
 
-| 需要                                     | 项目里的写法                                     | 对应的待办                                   |
-| ---------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
-| 行内状态开关（确认后调用接口，失败回滚） | `cell-status` 插槽 + `ElSwitch` + `ElMessageBox` | StatusSwitch                                 |
-| 抽屉式详情与明细表                       | `ElDrawer` + `BizDescriptions` + `ElTable`       | DrawerForm、只读数据表                       |
-| 金额等格式的推断                         | 生成后手工加 `table: { format: 'money' }`        | 代码生成：从 `format` 或扩展字段推断显示格式 |
+| 需要             | 项目里的写法                              | 对应的待办                                   |
+| ---------------- | ----------------------------------------- | -------------------------------------------- |
+| 金额等格式的推断 | 生成后手工加 `table: { format: 'money' }` | 代码生成：从 `format` 或扩展字段推断显示格式 |

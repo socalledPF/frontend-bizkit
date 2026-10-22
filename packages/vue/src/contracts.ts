@@ -39,7 +39,11 @@ export const fieldComponentProps = {
   /** Passed through untouched to the native UI component. */
   fieldProps: { type: Object as PropType<Recordable>, default: () => ({}) },
   /** Backend search of `remoteSelect` fields; other types ignore it. */
-  remote: { type: Object as PropType<FieldRemote>, default: undefined }
+  remote: { type: Object as PropType<FieldRemote>, default: undefined },
+  /** The row fields of a `subTable`; other types ignore it. */
+  columns: { type: Array as PropType<FieldSchema<any>[]>, default: undefined },
+  /** Cell errors of a `subTable`, keyed `<row index>.<prop>`; other types ignore it. */
+  errors: { type: Object as PropType<Record<string, string>>, default: () => ({}) }
 } as const
 
 export const fieldComponentEmits = {
@@ -56,6 +60,8 @@ export interface FieldComponentProps {
   readonly?: boolean
   fieldProps?: Recordable
   remote?: FieldRemote
+  columns?: FieldSchema<any>[]
+  errors?: Record<string, string>
 }
 
 /**
@@ -200,12 +206,15 @@ export const descriptionsProps = {
 } as const
 
 /**
- * A form in a dialog (a bottom sheet on mobile). `submit` receives the validated payload;
- * the dialog closes when it resolves and stays open when it throws.
+ * A form in a dialog, or a drawer from the right with `placement: 'drawer'` (a bottom sheet on
+ * mobile either way). `submit` receives the validated payload; it closes when that resolves and
+ * stays open when it throws.
  */
 export const modalFormProps = {
   open: { type: Boolean, default: false },
   title: { type: String, default: undefined },
+  /** PC: a centred dialog, or a drawer from the right edge (`width` is its width). */
+  placement: { type: String as PropType<'dialog' | 'drawer'>, default: 'dialog' },
   form: { type: Object as PropType<AnyForm>, required: true },
   submit: {
     type: Function as PropType<(payload: Recordable) => MaybePromise<unknown>>,

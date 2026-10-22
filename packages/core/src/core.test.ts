@@ -16,6 +16,7 @@ import {
   isFieldDisabled,
   isFieldVisible,
   isRequired,
+  validateRows,
   validateValue,
   viewSchema
 } from './index'
@@ -383,5 +384,66 @@ describe('option trees', () => {
       '440305'
     ])
     expect(findOptionPath(regions, 'x')).toEqual([])
+  })
+})
+
+describe('sub tables', () => {
+  const columns = defineSchema<{ name: string; qty: number; note?: string; at?: string }>([
+    { prop: 'name', label: '名称', rules: [{ required: true }] },
+    { prop: 'qty', label: '数量', defaultValue: 1, rules: [{ min: 1 }] },
+    {
+      prop: 'note',
+      label: '备注',
+      rules: [{ required: true }],
+      visible: (row) => row.qty > 10
+    },
+    {
+      prop: 'at',
+      label: '时间',
+      parse: (row) => (row.time ? String(row.time) : undefined),
+      transform: (value) => ({ time: value })
+    }
+  ])
+  const order = [{ prop: 'items' as const, label: '明细', columns }]
+
+  it('validates every visible cell with its row as the model', async () => {
+    const errors = await validateRows(
+      viewSchema(columns, 'form'),
+      [
+        { name: '', qty: 0 },
+        { name: 'A', qty: 20 },
+        { name: 'B', qty: 2 }
+      ],
+      t
+    )
+
+    expect(errors).toEqual({
+      '0.name': '名称不能为空',
+      '0.qty': '数量不能小于 1',
+      '1.note': '备注不能为空'
+    })
+  })
+
+  it('counts rows against min and max', async () => {
+    const context = { label: '明细', model: {}, t, valueType: 'subTable' as const }
+    expect(await validateValue([{ min: 2 }], [{}], context)).toBe('明细至少需要 2 行')
+    expect(await validateValue([{ max: 1 }], [{}, {}], context)).toBe('明细最多 1 行')
+  })
+
+  it('fills row defaults and parses rows of a record, and transforms them back', () => {
+    const model = createModel(order, { items: [{ name: 'A', time: '09:00' }] })
+    expect(model.items).toEqual([{ name: 'A', time: '09:00', qty: 1, at: '09:00' }])
+
+    expect(buildPayload(order, { items: [{ name: 'A', qty: 2, at: '10:00' }] })).toEqual({
+      items: [{ name: 'A', qty: 2, time: '10:00' }]
+    })
+    // A hidden cell is left out of its row.
+    expect(buildPayload(order, { items: [{ name: 'A', qty: 2, note: 'x' }] }).items).toEqual([
+      { name: 'A', qty: 2, time: undefined }
+    ])
+  })
+
+  it('reads as a row count', () => {
+    expect(displayText([{}, {}], { t, valueType: 'subTable' })).toBe('2 行')
   })
 })

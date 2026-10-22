@@ -39,7 +39,12 @@ export default defineConfig({
             { text: 'ADR-0003 上传字段', link: '/guide/adr-0003-upload-field' },
             { text: 'ADR-0004 按钮与页面级组件', link: '/guide/adr-0004-button-and-pages' },
             { text: 'ADR-0005 图表与大屏', link: '/guide/adr-0005-charts-and-screen' },
-            { text: 'ADR-0006 字段与表格能力', link: '/guide/adr-0006-fields-and-table' }
+            { text: 'ADR-0006 字段与表格能力', link: '/guide/adr-0006-fields-and-table' },
+            {
+              text: 'ADR-0007 抽屉、独立页与状态开关',
+              link: '/guide/adr-0007-drawer-page-and-status'
+            },
+            { text: 'ADR-0008 嵌套值与子表格', link: '/guide/adr-0008-sub-table' }
           ]
         },
         {

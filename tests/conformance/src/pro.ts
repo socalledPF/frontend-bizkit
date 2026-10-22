@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineSchema } from '@bizkit/core'
 import {
   BizButton,
+  BizCrudForm,
   BizCrudPage,
   BizDescriptions,
   BizModalForm,
@@ -13,6 +14,7 @@ import {
   BizProTable,
   BizProvider,
   BizQueryForm,
+  BizStatusSwitch,
   BizTableToolbar,
   createBizKit,
   useForm,
@@ -39,6 +41,8 @@ export interface ProDriver {
   sortBy?(wrapper: VueWrapper, prop: string, order: 'asc' | 'desc' | null): Promise<void>
   /** PC: the row density the table renders with. */
   tableSize?(wrapper: VueWrapper): TableSize
+  /** PC: whether this `role="dialog"` element is the library's drawer. */
+  isDrawer?(dialog: Element): boolean
 }
 
 interface User {
@@ -373,6 +377,86 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
       })
     })
 
+    describe('sub tables in forms and details', () => {
+      interface Order {
+        customer: string
+        items: Array<{ name: string; qty: number | null; unit: string }>
+      }
+      const itemColumns = defineSchema<Order['items'][number]>([
+        { prop: 'name', label: 'Item', rules: [{ required: true }] },
+        {
+          prop: 'qty',
+          label: 'Qty',
+          valueType: 'number',
+          defaultValue: 1,
+          transform: (value) => ({ quantity: value })
+        },
+        {
+          prop: 'unit',
+          label: 'Unit',
+          valueType: 'select',
+          options: [
+            { label: 'Box', value: 'box' },
+            { label: 'Piece', value: 'pc' }
+          ]
+        }
+      ])
+      const orderSchema = defineSchema<Order>([
+        { prop: 'customer', label: 'Customer' },
+        {
+          prop: 'items',
+          label: 'Items',
+          valueType: 'subTable',
+          columns: itemColumns,
+          defaultValue: [],
+          // Like other fields, an empty value only fails `required`; `min` counts filled rows.
+          rules: [{ required: true }, { max: 3 }]
+        }
+      ])
+
+      function mountOrder(initialValues: Partial<Order>) {
+        return mountWith(() => {
+          const form = useForm({ schema: orderSchema, initialValues })
+          return { state: form, render: () => h(BizProForm, { form }) }
+        })
+      }
+
+      it('validates the rows, then every cell, and submits transformed rows', async () => {
+        const empty = mountOrder({ customer: 'Ada' })
+        expect(await empty.state.validate()).toBe(false)
+        await vi.waitFor(() => expect(empty.wrapper.text()).toContain('Items is required'))
+
+        const { wrapper, state: form } = mountOrder({
+          customer: 'Ada',
+          items: [{ name: '', qty: 2, unit: 'box' }]
+        })
+        expect(await form.validate()).toBe(false)
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Item is required'))
+        expect(form.errors).toMatchObject({ 'items.0.name': 'Item is required' })
+
+        await input(wrapper, 'Item (row 1)').setValue('Tea')
+        await vi.waitFor(() => expect(wrapper.text()).not.toContain('Item is required'))
+        expect(await form.validate()).toBe(true)
+        expect(form.getPayload().items).toEqual([{ name: 'Tea', quantity: 2, unit: 'box' }])
+      })
+
+      it('shows a sub table read-only in the details', async () => {
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () =>
+            h(BizDescriptions, {
+              schema: orderSchema,
+              data: { customer: 'Ada', items: [{ name: 'Tea', qty: 2, unit: 'box' }] }
+            })
+        }))
+        await flush()
+
+        for (const text of ['Items', 'Item', 'Tea', '2', 'Box'])
+          expect(wrapper.text()).toContain(text)
+        expect(wrapper.find('input').exists()).toBe(false)
+      })
+    })
+
     describe('QueryForm', () => {
       function mountQuery(props: Record<string, unknown> = {}) {
         const onSearch = vi.fn()
@@ -514,6 +598,18 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(dialogName(document.body.querySelector('[role="dialog"]'))).toBe('Edit user')
       })
 
+      it('renders as a drawer named by its title, submitting the same way', async () => {
+        const { open, submit } = mountModal({ placement: 'drawer' })
+        await flush()
+
+        const drawer = dialogNamed('Edit user')
+        if (adapter.platform === 'pc') expect(driver.isDrawer!(drawer)).toBe(true)
+        await button('Submit', drawer).trigger('click')
+        await flush()
+        expect(submit).toHaveBeenCalled()
+        expect(open.value).toBe(false)
+      })
+
       it('closes from the cancel button', async () => {
         const { open } = mountModal()
         await flush()
@@ -526,6 +622,155 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         await flush()
         expect(hasButton('Close')).toBe(true)
         expect(hasButton('Submit')).toBe(false)
+      })
+    })
+
+    describe('StatusSwitch', () => {
+      function mountSwitch(request: (value: unknown) => Promise<unknown>, confirmed = true) {
+        const message = vi.fn()
+        const confirm = vi.fn(async () => confirmed)
+        const onChange = vi.fn()
+        const result = mountWith(
+          () => ({
+            state: null,
+            render: () =>
+              h(BizStatusSwitch, {
+                modelValue: '0',
+                activeValue: '0',
+                inactiveValue: '1',
+                label: 'Ada enabled',
+                name: 'Ada',
+                entity: 'user',
+                request,
+                onChange
+              })
+          }),
+          { feedback: { message, confirm } }
+        )
+        const checked = () =>
+          result.wrapper.find('[role="switch"]').attributes('aria-checked') === 'true'
+        return { ...result, message, confirm, onChange, checked }
+      }
+
+      it('confirms, shows the new state at once and saves it', async () => {
+        let finish!: () => void
+        const request = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+        const { wrapper, confirm, message, onChange, checked } = mountSwitch(request)
+        expect(checked()).toBe(true)
+
+        await wrapper.trigger('click')
+        await flush()
+        expect(confirm).toHaveBeenCalledWith(
+          expect.objectContaining({ content: 'Are you sure you want to disable user "Ada"?' })
+        )
+        expect(request).toHaveBeenCalledWith('1')
+        expect(checked()).toBe(false)
+
+        finish()
+        await flush()
+        expect(onChange).toHaveBeenCalledWith('1')
+        expect(message).toHaveBeenCalledWith({ type: 'success', content: 'Done: disable' })
+        expect(checked()).toBe(false)
+      })
+
+      it('goes back when saving fails', async () => {
+        const { wrapper, onChange, checked } = mountSwitch(async () => {
+          throw new Error('500')
+        })
+
+        await wrapper.trigger('click')
+        await flush()
+        await vi.waitFor(() => expect(checked()).toBe(true))
+        expect(onChange).not.toHaveBeenCalled()
+      })
+
+      it('keeps its state when the confirmation is cancelled', async () => {
+        const request = vi.fn(async () => undefined)
+        const { wrapper, checked } = mountSwitch(request, false)
+
+        await wrapper.trigger('click')
+        await flush()
+        expect(request).not.toHaveBeenCalled()
+        expect(checked()).toBe(true)
+      })
+
+      it('names the switch', () => {
+        const { wrapper } = mountSwitch(async () => undefined)
+        const named = [wrapper.element, ...wrapper.element.querySelectorAll('*')].some((element) =>
+          namesOf(element).includes('Ada enabled')
+        )
+
+        expect(named).toBe(true)
+      })
+    })
+
+    describe('CrudForm', () => {
+      function mountForm(props: Record<string, unknown> = {}, detail = vi.fn(async () => rows[0])) {
+        const message = vi.fn()
+        const onSaved = vi.fn()
+        const onCancel = vi.fn()
+        const api = {
+          list: vi.fn(async () => ({ rows, total: rows.length })),
+          detail,
+          create: vi.fn(async () => undefined),
+          update: vi.fn(async () => undefined)
+        }
+        const result = mountWith(
+          () => ({
+            state: null,
+            render: () =>
+              h(BizCrudForm, { schema, api, entity: 'user', onSaved, onCancel, ...props })
+          }),
+          { feedback: { message } }
+        )
+        return { ...result, api, message, onSaved, onCancel }
+      }
+
+      it('creates a record on a page of its own', async () => {
+        const { wrapper, api, message, onSaved } = mountForm()
+        await flush()
+
+        expect(wrapper.find('h2').text()).toBe('New user')
+        await input(wrapper, 'Name').setValue('Lin')
+        await button('Submit').trigger('click')
+        await flush()
+        expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Lin' }))
+        expect(message).toHaveBeenCalledWith({ type: 'success', content: 'Created' })
+        expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ name: 'Lin' }))
+      })
+
+      it('loads the record from its key and updates it', async () => {
+        const { wrapper, api } = mountForm({ record: { id: 1 } })
+
+        await vi.waitFor(() =>
+          expect((input(wrapper, 'Name').element as HTMLInputElement).value).toBe('Ada')
+        )
+        expect(api.detail).toHaveBeenCalledWith({ id: 1 })
+        expect(wrapper.find('h2').text()).toBe('Edit user')
+        await button('Submit').trigger('click')
+        await flush()
+        expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ id: 1, name: 'Ada' }))
+      })
+
+      it('shows the detail view read-only and closes', async () => {
+        const { wrapper, onCancel } = mountForm({ record: rows[0], readonly: true })
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Active'))
+        expect(wrapper.find('input').exists()).toBe(false)
+        expect(hasButton('Submit')).toBe(false)
+        await button('Close').trigger('click')
+        expect(onCancel).toHaveBeenCalled()
+      })
+
+      it('offers to reload when the record fails to load', async () => {
+        const detail = vi.fn().mockRejectedValueOnce(new Error('500')).mockResolvedValue(rows[0])
+        const { wrapper } = mountForm({ record: { id: 1 } }, detail)
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Failed to load'))
+        await button('Reload').trigger('click')
+        await vi.waitFor(() =>
+          expect((input(wrapper, 'Name').element as HTMLInputElement).value).toBe('Ada')
+        )
       })
     })
 
@@ -837,7 +1082,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
       })
     })
     describe('CrudPage', () => {
-      function mountCrud() {
+      function mountCrud(props: Record<string, unknown> = {}) {
         const message = vi.fn()
         const confirm = vi.fn(async () => true)
         const api = {
@@ -848,14 +1093,17 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           import: vi.fn(async () => ({ message: 'Imported 2 users' }))
         }
         const result = mountWith(
-          () => ({ state: null, render: () => h(BizCrudPage, { schema, api, entity: 'user' }) }),
+          () => ({
+            state: null,
+            render: () => h(BizCrudPage, { schema, api, entity: 'user', ...props })
+          }),
           { feedback: { message, confirm } }
         )
         return { ...result, api, message, confirm }
       }
 
-      async function loaded() {
-        const page = mountCrud()
+      async function loaded(props: Record<string, unknown> = {}) {
+        const page = mountCrud(props)
         await vi.waitFor(() => expect(page.wrapper.text()).toContain('Grace'))
         return page
       }
@@ -910,6 +1158,37 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const detail = dialogNamed('user details')
         expect(detail.textContent).toContain('Active')
         expect(detail.querySelector('input')).toBeNull()
+      })
+
+      it('edits in a drawer', async () => {
+        const { api } = await loaded({ mode: 'drawer' })
+
+        await button('Edit').trigger('click')
+        await flush()
+        const drawer = dialogNamed('Edit user')
+        if (adapter.platform === 'pc') expect(driver.isDrawer!(drawer)).toBe(true)
+        await submitDialog('Edit user')
+        expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }))
+      })
+
+      it('hands creating, editing and viewing to the host in page mode', async () => {
+        const onCreate = vi.fn()
+        const onEdit = vi.fn()
+        const onView = vi.fn()
+        await loaded({ mode: 'page', onCreate, onEdit, onView })
+
+        await button('Create').trigger('click')
+        await button('Edit').trigger('click')
+        await button('View').trigger('click')
+        await flush()
+        expect(onCreate).toHaveBeenCalledTimes(1)
+        expect(onEdit).toHaveBeenCalledWith(rows[0])
+        expect(onView).toHaveBeenCalledWith(rows[0])
+        // The toolbar's popovers are dialogs too; none of the record dialogs exists.
+        const names = [...document.body.querySelectorAll('[role="dialog"]')].map(dialogName)
+        for (const name of ['New user', 'Edit user', 'user details']) {
+          expect(names).not.toContain(name)
+        }
       })
 
       it('deletes a record after confirmation', async () => {

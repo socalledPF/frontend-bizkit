@@ -22,13 +22,13 @@ import { SchemaView } from '@bizkit/shared';
 import { ValueType } from '@bizkit/shared';
 
 // @public
-export function buildPayload<M extends object>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'visible' | 'transform'>>, model: M, options?: PayloadOptions): Recordable;
+export function buildPayload<M extends object>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'visible' | 'transform' | 'columns'>>, model: M, options?: PayloadOptions): Recordable;
 
 // @public
 export function cloneValue<T>(value: T): T;
 
 // @public
-export function createModel<M extends object = Recordable>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse'>>, source?: Partial<NoInfer<M>>): M;
+export function createModel<M extends object = Recordable>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'defaultValue' | 'parse' | 'columns'>>, source?: Partial<NoInfer<M>>): M;
 
 // @public (undocumented)
 export function createTranslator(config?: LocaleConfig): Translator;
@@ -143,6 +143,18 @@ export interface PayloadOptions {
 export function resolveFlag<M>(flag: FieldFlag<M> | undefined, model: M, fallback: boolean): boolean;
 
 // @public
+export interface RowField {
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    prop: string;
+    // (undocumented)
+    rules?: FieldRule<any>[];
+    // (undocumented)
+    visible?: boolean | ((row: any) => boolean);
+}
+
+// @public
 export function screenFiles<F extends {
     name: string;
     type?: string;
@@ -174,6 +186,9 @@ export interface UploadLimits {
 export type UploadRejection = 'count' | 'type' | 'size';
 
 // @public
+export function validateRows(fields: RowField[], rows: readonly Recordable[], t: Translator): Promise<Record<string, string>>;
+
+// @public
 export function validateValue<M>(rules: FieldRule<M>[] | undefined, value: unknown, context: ValidationContext<M>): Promise<string | undefined>;
 
 // @public (undocumented)
@@ -184,6 +199,7 @@ export interface ValidationContext<M> {
     model: M;
     // (undocumented)
     t: Translator;
+    valueType?: ValueType;
 }
 
 // Warning: (ae-forgotten-export) The symbol "FacetMap" needs to be exported by the entry point index.d.ts
@@ -237,6 +253,12 @@ export const zhCN: {
     readonly 'table.selectRow': "选择行";
     readonly 'table.summary': "合计";
     readonly 'table.content': "表格内容";
+    readonly 'table.rowCount': "{count} 行";
+    readonly 'subTable.add': "添加一行";
+    readonly 'subTable.remove': "删除第 {row} 行";
+    readonly 'subTable.row': "第 {row} 行";
+    readonly 'subTable.cell': "{label}（第 {row} 行）";
+    readonly 'subTable.index': "序号";
     readonly 'table.refresh': "刷新";
     readonly 'table.density': "密度";
     readonly 'table.densityLarge': "宽松";
@@ -268,6 +290,13 @@ export const zhCN: {
     readonly 'crud.updated': "修改成功";
     readonly 'crud.removed': "删除成功";
     readonly 'crud.exported': "导出成功";
+    readonly 'crud.loadFailed': "加载失败";
+    readonly 'crud.retry': "重新加载";
+    readonly 'status.enable': "启用";
+    readonly 'status.disable': "停用";
+    readonly 'status.confirm': "确认要{action}吗？";
+    readonly 'status.confirmNamed': "确认要{action}{entity}“{name}”吗？";
+    readonly 'status.success': "{action}成功";
     readonly 'import.title': "导入数据";
     readonly 'import.file': "数据文件";
     readonly 'import.updateSupport': "更新已有数据";
@@ -306,6 +335,8 @@ export const zhCN: {
     readonly 'validation.maxValue': "{label}不能大于 {max}";
     readonly 'validation.minItems': "{label}至少选择 {min} 项";
     readonly 'validation.maxItems': "{label}最多选择 {max} 项";
+    readonly 'validation.minRows': "{label}至少需要 {min} 行";
+    readonly 'validation.maxRows': "{label}最多 {max} 行";
     readonly 'validation.pattern': "{label}格式不正确";
     readonly 'validation.email': "请输入正确的邮箱地址";
     readonly 'validation.mobile': "请输入正确的手机号码";

@@ -13,7 +13,9 @@ import { BizField } from './BizField'
 import { BizPermission, createPermissionDirective, toPermissionQuery } from './permission'
 import { adapterComponents } from './components'
 import { BizCrudPage } from './crud'
+import { BizCrudForm } from './crudForm'
 import { BizImportDialog } from './importDialog'
+import { BizStatusSwitch } from './statusSwitch'
 import { BizTableToolbar } from './tableSettings'
 import { BIZKIT_KEY, type BizKitContext } from './context'
 import { createDictStore, type DictLoader } from './dict'
@@ -81,6 +83,8 @@ export function createBizKit(options: BizKitOptions): BizKit {
       app.component('BizField', BizField)
       app.component('BizPermission', BizPermission)
       app.component('BizCrudPage', BizCrudPage)
+      app.component('BizCrudForm', BizCrudForm)
+      app.component('BizStatusSwitch', BizStatusSwitch)
       app.component('BizImportDialog', BizImportDialog)
       app.component('BizTableToolbar', BizTableToolbar)
       app.directive('permission', createPermissionDirective(kit.can))
