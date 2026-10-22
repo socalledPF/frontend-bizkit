@@ -15,6 +15,10 @@ export function useLabelLayout(props: {
 export const toCssLength = (value: string | number | undefined) =>
   typeof value === 'number' ? `${value}px` : value
 
+/** A column width as pixels, for the `scroll-x` Naive needs to scroll a table sideways. */
+export const toPixels = (value: string | number | undefined, fallback: number) =>
+  typeof value === 'number' ? value : Number.parseFloat(value ?? '') || fallback
+
 /**
  * Naive's auto label width clears a form item's inline width when it mounts, measures the label
  * and relies on the form's widest label changing to re-render every item. A field shown later

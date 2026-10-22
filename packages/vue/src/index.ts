@@ -72,6 +72,7 @@ export { useList, type ListController, type UseListOptions } from './useList'
 export { useQueryLayout, type QueryLayoutOptions } from './useQueryLayout'
 export { useRemoteSelect } from './useRemoteSelect'
 export { useSchemaView } from './useSchemaView'
+export { columnClass, markSortedHeaders, pickColumns } from './tableColumns'
 export {
   useSubTable,
   type SubTableCell,
@@ -88,7 +89,9 @@ export {
 } from './tableSettings'
 export { useUpload, type UploadEntry, type UploadFieldOptions } from './useUpload'
 export {
+  patchRow,
   resolvePageResult,
+  ruoyiSortParams,
   useTable,
   type TableController,
   type TableFieldMap,

@@ -94,7 +94,8 @@ const prefixed = (slots: Record<string, unknown>, prefix: string) =>
  * list (mobile), create/edit dialog, read-only detail, single and batch delete with
  * confirmation, export and import. Actions follow both the API and the user's permissions.
  * Slots: `toolbar` (`{ selected }`) and `actions` (`{ row, index }`) add actions; `cell-<prop>`
- * and `field-<prop>` customize cells and editor fields.
+ * (also given `update(patch)` to write a saved value back into the row) and `field-<prop>`
+ * customize cells and editor fields.
  */
 export const BizCrudPage = defineComponent({
   name: 'BizCrudPage',
@@ -107,8 +108,9 @@ export const BizCrudPage = defineComponent({
     const query = useForm({ schema: props.schema, view: 'query' })
     const params = () => query.getPayload({ omitEmpty: true })
     const options = { request: props.api.list, params, pageSize: props.pageSize }
-    const table = mobile ? undefined : useTable({ ...options, defaultSort: props.defaultSort })
-    const list = mobile ? useList(options) : undefined
+    const sorted = { ...options, defaultSort: props.defaultSort }
+    const table = mobile ? undefined : useTable(sorted)
+    const list = mobile ? useList(sorted) : undefined
     const settings =
       table && props.tableTools
         ? useTableSettings(props.schema, { storageKey: props.storageKey })
@@ -228,7 +230,19 @@ export const BizCrudPage = defineComponent({
       settings
         ? h(BizTableToolbar, { table, settings }, toolbar)
         : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
-    const cells = prefixed(slots, 'cell-')
+    // Cell slots also get `update(patch)`, which writes a saved value back into the row.
+    const updateRow = (row: Recordable, patch: Recordable) =>
+      table ? table.updateRow(row, patch) : list!.updateRow(row, patch)
+    const cells = Object.fromEntries(
+      Object.entries(prefixed(slots, 'cell-')).map(([name, slot]) => [
+        name,
+        (scope: { row: Recordable }) =>
+          (slot as (scope: Recordable) => unknown)({
+            ...scope,
+            update: (patch: Recordable) => updateRow(scope.row, patch)
+          })
+      ])
+    )
 
     // minmax(0, 1fr) keeps wide tables scrolling inside their column instead of widening it.
     const layout = { display: 'grid', gap: '16px', gridTemplateColumns: 'minmax(0, 1fr)' }

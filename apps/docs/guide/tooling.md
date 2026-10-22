@@ -67,24 +67,24 @@ pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
 
 ### 映射规则
 
-| OpenAPI                                   | 生成                                              |
-| ----------------------------------------- | ------------------------------------------------- |
-| `description` / `title`                   | `label`                                           |
-| `required`                                | `{ required: true }`，接口字段非可选              |
-| `minLength` / `maxLength` / `pattern`     | `{ min }` / `{ max }` / `{ pattern }`             |
-| `format: email`                           | `{ format: 'email' }`                             |
-| `minimum` / `maximum`                     | `{ min }` / `{ max }`                             |
-| `enum` + `x-enum-descriptions`            | `select` 与静态选项                               |
-| `--dict` 指定的属性                       | `select` 与 `dict`                                |
-| `boolean` / `integer`、`number` / `date`  | `switch` / `number` / `date`                      |
-| `maxLength > 200` 的字符串                | `textarea`                                        |
-| `format: password`                        | `password`，不出现在表格与详情                    |
-| 主键、`readOnly`、`format: date-time`     | 不出现在编辑表单                                  |
-| 没有描述的 `readOnly` 属性（如 `admin`）  | 跳过                                              |
-| `allOf` 继承的属性（如 `BaseEntity`）     | 排在实体自己的属性之后                            |
-| `date-time` 且在 `--query` 中             | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()` |
-| 嵌套对象、对象数组                        | 跳过                                              |
-| RuoYi 审计字段（`createBy`、`params` 等） | `ruoyi` 预设下跳过                                |
+| OpenAPI                                   | 生成                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- |
+| `description` / `title`                   | `label`                                                                               |
+| `required`                                | `{ required: true }`，接口字段非可选                                                  |
+| `minLength` / `maxLength` / `pattern`     | `{ min }` / `{ max }` / `{ pattern }`                                                 |
+| `format: email`                           | `{ format: 'email' }`                                                                 |
+| `minimum` / `maximum`                     | `{ min }` / `{ max }`                                                                 |
+| `enum` + `x-enum-descriptions`            | `select` 与静态选项                                                                   |
+| `--dict` 指定的属性                       | `select` 与 `dict`                                                                    |
+| `boolean` / `integer`、`number` / `date`  | `switch` / `number` / `date`                                                          |
+| `maxLength > 200` 的字符串                | `textarea`                                                                            |
+| `format: password`                        | `password`，不出现在表格与详情，只在新建时显示（`visible: (model) => !model.<主键>`） |
+| 主键、`readOnly`、`format: date-time`     | 不出现在编辑表单                                                                      |
+| 没有描述的 `readOnly` 属性（如 `admin`）  | 跳过                                                                                  |
+| `allOf` 继承的属性（如 `BaseEntity`）     | 排在实体自己的属性之后                                                                |
+| `date-time` 且在 `--query` 中             | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()`                                     |
+| 嵌套对象、对象数组                        | 跳过                                                                                  |
+| RuoYi 审计字段（`createBy`、`params` 等） | `ruoyi` 预设下跳过                                                                    |
 
 主键默认是 `id`，没有时取第一个以 `Id` 结尾的属性；删除确认里称呼记录的字段优先取必填的 `*Name` 属性（如 `shopName`），其次是其他必填文本属性，都没有时取第一个文本属性（如订单的 `orderNo`）。
 

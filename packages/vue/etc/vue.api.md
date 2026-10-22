@@ -1396,6 +1396,9 @@ export const buttonProps: {
     };
 };
 
+// @public
+export const columnClass: (prop: string) => string;
+
 // @public (undocumented)
 export type ComponentRegistry = Partial<Record<ProComponentName, Component>>;
 
@@ -1872,9 +1875,18 @@ export interface ListController<T = Recordable> {
     refresh(): Promise<void>;
     readonly refreshing: boolean;
     search(): Promise<void>;
+    setSort(sort: TableSort | undefined): Promise<void>;
+    readonly sort: TableSort | undefined;
     // (undocumented)
     readonly total: number;
+    updateRow(row: T, patch: Partial<T>): void;
 }
+
+// @public
+export function markSortedHeaders(root: ParentNode | null | undefined, fields: ReadonlyArray<{
+    prop: string;
+    sortable?: boolean;
+}>, sort: TableSort | undefined): void;
 
 // @public (undocumented)
 export interface MessageOptions {
@@ -1948,8 +1960,16 @@ export interface OptionsEntry {
     options: FieldOption[];
 }
 
+// @public
+export function patchRow<T>(list: T[], row: T, patch: Partial<T>): T[];
+
 // @public (undocumented)
 export type PermissionBinding = PermissionQuery | PermissionRequirement;
+
+// @public
+export function pickColumns<F extends {
+    prop: string;
+}>(fields: readonly F[], columns?: readonly string[]): F[];
 
 // @public (undocumented)
 export const popoverEmits: {
@@ -2132,6 +2152,9 @@ export interface QueryLayoutOptions {
 // @public (undocumented)
 export function resolvePageResult<T>(response: unknown, fieldMap?: TableFieldMap): PageResult<T>;
 
+// @public
+export const ruoyiSortParams: (input: TableSort) => Recordable;
+
 // @public (undocumented)
 export const statusSwitchEmits: {
     'update:modelValue': (_value: unknown) => boolean;
@@ -2232,6 +2255,7 @@ export interface SubTableCellBindings {
     options: FieldOption[];
     // (undocumented)
     placeholder: string;
+    remote?: FieldRemote;
     // (undocumented)
     valueType: ValueType;
 }
@@ -2279,6 +2303,7 @@ export interface TableController<T = Recordable> {
     readonly sort: TableSort | undefined;
     // (undocumented)
     readonly total: number;
+    updateRow(row: T, patch: Partial<T>): void;
 }
 
 // @public (undocumented)
@@ -2427,6 +2452,7 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
 
 // @public (undocumented)
 export interface UseListOptions<T> {
+    defaultSort?: TableSort;
     // (undocumented)
     fieldMap?: TableFieldMap;
     // (undocumented)
@@ -2440,6 +2466,7 @@ export interface UseListOptions<T> {
     request: (params: Recordable, context: TableRequestContext) => MaybePromise<unknown>;
     // (undocumented)
     responseAdapter?: (response: unknown) => PageResult<T>;
+    sortParams?: (sort: TableSort) => Recordable;
 }
 
 // @public
@@ -2564,9 +2591,9 @@ export function useUpload(props: {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:540:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:556:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:580:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:562:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:578:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:602:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -432,6 +432,47 @@ describe('BizCrudPage actions', () => {
     expect(dialogs(wrapper)[0].props('title')).toBe('Import users')
   })
 
+  it('lets cell slots write a saved value back into the row', async () => {
+    const { wrapper } = mountPage({
+      slots: {
+        'cell-name': ({ row, update }: { row: User; update: (patch: Partial<User>) => void }) =>
+          h(
+            'button',
+            { class: 'rename', onClick: () => update({ name: `${row.name}!` }) },
+            'rename'
+          )
+      }
+    })
+    await flush()
+
+    await wrapper.find('.rename').trigger('click')
+    await flush()
+    const table = wrapper.findComponent(ProTable).props('table') as { list: Recordable[] }
+    expect(table.list[0]).toEqual({ id: 1, name: 'Ada!' })
+    // The edit dialog opens on the updated row.
+    await wrapper
+      .findAll('.row')[0]
+      .findAll('button')
+      .find((b) => b.text() === 'Edit')!
+      .trigger('click')
+    expect((dialogs(wrapper)[0].props('form') as FormController<User>).model.name).toBe('Ada!')
+  })
+
+  it('sorts the mobile list by defaultSort too', async () => {
+    const calls = api()
+    mountPage({
+      platform: 'mobile',
+      api: calls,
+      props: { defaultSort: { prop: 'id', order: 'desc' } }
+    })
+    await flush()
+
+    expect(calls.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ orderByColumn: 'id', isAsc: 'desc' }),
+      expect.anything()
+    )
+  })
+
   it('renders an infinite list without batch actions on mobile', async () => {
     const { wrapper } = mountPage({ platform: 'mobile' })
     await flush()

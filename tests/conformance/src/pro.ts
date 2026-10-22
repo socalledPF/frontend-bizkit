@@ -1082,7 +1082,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
       })
     })
     describe('CrudPage', () => {
-      function mountCrud(props: Record<string, unknown> = {}) {
+      function mountCrud(props: Record<string, unknown> = {}, slots: Record<string, unknown> = {}) {
         const message = vi.fn()
         const confirm = vi.fn(async () => true)
         const api = {
@@ -1095,15 +1095,18 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const result = mountWith(
           () => ({
             state: null,
-            render: () => h(BizCrudPage, { schema, api, entity: 'user', ...props })
+            render: () => h(BizCrudPage, { schema, api, entity: 'user', ...props }, slots)
           }),
           { feedback: { message, confirm } }
         )
         return { ...result, api, message, confirm }
       }
 
-      async function loaded(props: Record<string, unknown> = {}) {
-        const page = mountCrud(props)
+      async function loaded(
+        props: Record<string, unknown> = {},
+        slots: Record<string, unknown> = {}
+      ) {
+        const page = mountCrud(props, slots)
         await vi.waitFor(() => expect(page.wrapper.text()).toContain('Grace'))
         return page
       }
@@ -1158,6 +1161,32 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const detail = dialogNamed('user details')
         expect(detail.textContent).toContain('Active')
         expect(detail.querySelector('input')).toBeNull()
+      })
+
+      it('lets a cell write a saved value back into its row', async () => {
+        await loaded(
+          {},
+          {
+            // Keeps the name readable: the page counts as loaded once it shows Grace.
+            'cell-name': ({ row, update }: { row: User; update: (patch: Partial<User>) => void }) =>
+              h('span', [
+                row.name,
+                h(
+                  'button',
+                  { type: 'button', onClick: () => update({ name: `${row.name}!` }) },
+                  `Rename ${row.id}`
+                )
+              ])
+          }
+        )
+
+        await button('Rename 1').trigger('click')
+        await flush()
+        // Slots may receive a reactive proxy of the row; the update still finds it.
+        await button('Edit').trigger('click')
+        await flush()
+        const name = input(new DOMWrapper(dialogNamed('Edit user')), 'Name')
+        expect((name.element as HTMLInputElement).value).toBe('Ada!')
       })
 
       it('edits in a drawer', async () => {

@@ -211,6 +211,29 @@ describe('BizCrudForm', () => {
     expect(wrapper.emitted('saved')).toBeUndefined()
   })
 
+  it('starts a fresh form when readonly changes on the same instance', async () => {
+    const detailed = defineSchema<User>([
+      { prop: 'id', label: 'ID', form: false },
+      { prop: 'name', label: 'Name' }
+    ])
+    const wrapper = mount(BizCrudForm, {
+      props: {
+        schema: detailed,
+        api: { list: vi.fn() },
+        record: { id: 1, name: 'Ada' },
+        readonly: true
+      },
+      global: { plugins: [kit()] }
+    })
+    await flush()
+    expect(wrapper.findAll('label').map((label) => label.text())).toEqual(['ID:1', 'Name:Ada'])
+
+    await wrapper.setProps({ readonly: false })
+    await flush()
+    expect(wrapper.findAll('label').map((label) => label.text())).toEqual(['Name:Ada'])
+    expect(wrapper.find('form').attributes('data-readonly')).toBe('false')
+  })
+
   it('adds the actions slot after the built-in buttons', async () => {
     const wrapper = mount(BizCrudForm, {
       props: { schema, api: { list: vi.fn() }, readonly: true, record: { name: 'Ada' } },

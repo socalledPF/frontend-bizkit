@@ -47,27 +47,27 @@ interface FieldSchema<M> {
 
 ### 内置字段类型
 
-| valueType       | 值类型                         | 说明                                                          |
-| --------------- | ------------------------------ | ------------------------------------------------------------- |
-| `text`          | `string`                       |                                                               |
-| `textarea`      | `string`                       |                                                               |
-| `password`      | `string`                       | 可切换明文；只读与详情只显示 `••••••`                         |
-| `number`        | `number \| null`               | 清空时为 `null`                                               |
-| `switch`        | `boolean`                      |                                                               |
-| `select`        | 选项值                         | 移动端为底部弹出 Picker                                       |
-| `multiSelect`   | 选项值数组                     | 下拉多选；移动端为带确认的复选列表                            |
-| `radio`         | 选项值                         |                                                               |
-| `checkbox`      | 选项值数组                     |                                                               |
-| `treeSelect`    | 任一节点的值                   | 选项用 `children` 组成树，父节点也能选；移动端为缩进的单列    |
-| `cascader`      | 从根到叶子的值路径             | 例如省市区 `['44', '4403', '440305']`，只能选到叶子           |
-| `remoteSelect`  | 选项值                         | 按关键字搜索后端，见下文                                      |
-| `date`          | `'YYYY-MM-DD'`                 |                                                               |
-| `dateRange`     | `['YYYY-MM-DD', ...]`          | 移动端为 Calendar                                             |
-| `datetime`      | `'YYYY-MM-DD HH:mm:ss'`        | 移动端为日期、时间两页的选择器                                |
-| `datetimeRange` | `['YYYY-MM-DD HH:mm:ss', ...]` |                                                               |
-| `time`          | `'HH:mm:ss'`                   |                                                               |
-| `upload`        | `UploadItem[]`                 | 限制写在 `fieldProps`，见[宿主能力](./host-capabilities#上传) |
-| `subTable`      | 行对象数组                     | 订单明细这类可增删的行，见下文                                |
+| valueType       | 值类型                         | 说明                                                                           |
+| --------------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| `text`          | `string`                       |                                                                                |
+| `textarea`      | `string`                       |                                                                                |
+| `password`      | `string`                       | 可切换明文；只读与详情只显示 `••••••`                                          |
+| `number`        | `number \| null`               | 清空时为 `null`                                                                |
+| `switch`        | `boolean`                      |                                                                                |
+| `select`        | 选项值                         | 移动端为底部弹出 Picker                                                        |
+| `multiSelect`   | 选项值数组                     | 下拉多选；移动端为带确认的复选列表                                             |
+| `radio`         | 选项值                         |                                                                                |
+| `checkbox`      | 选项值数组                     |                                                                                |
+| `treeSelect`    | 任一节点的值                   | 选项用 `children` 组成树，父节点也能选；移动端为缩进的单列                     |
+| `cascader`      | 从根到叶子的值路径             | 例如省市区 `['44', '4403', '440305']`，只能选到叶子                            |
+| `remoteSelect`  | 选项值                         | 按关键字搜索后端，见下文                                                       |
+| `date`          | `'YYYY-MM-DD'`                 |                                                                                |
+| `dateRange`     | `['YYYY-MM-DD', ...]`          | 移动端为 Calendar                                                              |
+| `datetime`      | `'YYYY-MM-DD HH:mm:ss'`        | 移动端为日期、时间两页的选择器，`fieldProps.picker` 用于日期页（如 `minDate`） |
+| `datetimeRange` | `['YYYY-MM-DD HH:mm:ss', ...]` |                                                                                |
+| `time`          | `'HH:mm:ss'`                   |                                                                                |
+| `upload`        | `UploadItem[]`                 | 限制写在 `fieldProps`，见[宿主能力](./host-capabilities#上传)                  |
+| `subTable`      | 行对象数组                     | 订单明细这类可增删的行，见下文                                                 |
 
 ### 远程搜索
 
@@ -125,7 +125,7 @@ defineSchema<Order>([
 - **校验**：字段本身的规则作用于整个数组（`required`、`min` / `max` 为行数），列的规则作用于每个单元格，并以这一行作为模型（`visible`、`disabled`、`validator` 拿到的是行）。单元格的错误在 `form.errors` 里的键为 `items.0.price`，显示在单元格下方；改正后自动重新校验。
 - **载荷与回填**：提交时每一行去掉隐藏的单元格并执行列的 `transform`；从记录填充时每一行补默认值并执行列的 `parse`。
 - **只读**：详情（`BizDescriptions`、只读表单）用列的 `detail` 分面显示为表格，例如 `detail: { format: 'money' }`。
-- 列的选项（`options`、`dict`）每列加载一次，所有行共用；暂不支持按行加载的选项和行的拖拽排序。
+- 列的选项（`options`、`dict`）每列加载一次，所有行共用；`remoteSelect` 列搜索时，`search` / `resolve` 拿到的 `model` 是所在的那一行。暂不支持按行加载的选项和行的拖拽排序。
 
 ### 校验规则
 
@@ -191,6 +191,12 @@ const table = useTable({
 table.sort // { prop, order } 或 undefined
 table.setSort({ prop: 'userName', order: 'asc' }) // undefined 取消排序
 ```
+
+`useList`（移动端）同样接受 `defaultSort`、`sortParams`，并提供 `sort`、`setSort`。
+
+### 修改已加载的行
+
+表格与列表的行不是深度响应式的，直接改 `row.status` 不会刷新单元格。保存了某一行的值（例如行内状态开关）之后，用 `table.updateRow(row, { status: '1' })`（列表为 `list.updateRow`）以修改后的副本替换这一行，单元格、编辑弹窗与详情都会看到新值。
 
 ## useList（移动端）
 

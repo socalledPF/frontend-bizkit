@@ -97,6 +97,14 @@ test('users are switched off in place and imported from a file', async ({ page }
   await expect(toggle).not.toBeChecked()
   // The backend refuses to touch the administrator; the switch is not offered.
   await expect(page.getByRole('switch', { name: 'admin 账号启用' })).toBeDisabled()
+  // The saved status is in the row, so editing the account does not switch it back on.
+  await page
+    .locator('.bk-pro-table tbody tr', { hasText: 'user003' })
+    .getByRole('button', { name: '编辑' })
+    .click()
+  const editor = page.getByRole('dialog', { name: '编辑用户' })
+  await expect(editor.getByRole('radio', { name: '停用' })).toBeChecked()
+  await editor.getByRole('button', { name: '取消' }).click()
 
   await page.getByRole('button', { name: '导入', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '导入用户' })

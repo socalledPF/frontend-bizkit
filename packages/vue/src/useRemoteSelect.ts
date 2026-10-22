@@ -47,6 +47,18 @@ export function useRemoteSelect(props: {
   }
   const later = debounce(run, props.remote?.debounce ?? 300)
 
+  // A new search (the form rebinds it when the field's dependencies change) makes the earlier
+  // results stale: forget them, so the next opening searches again.
+  watch(
+    () => props.remote,
+    () => {
+      later.cancel()
+      searchControl?.abort()
+      searching.value = false
+      results.value = undefined
+    }
+  )
+
   /** Searches as the user types; an empty keyword runs at once. */
   function search(keyword: string) {
     later.cancel()

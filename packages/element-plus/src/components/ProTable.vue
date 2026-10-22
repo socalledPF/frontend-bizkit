@@ -2,7 +2,15 @@
 import { computed, nextTick, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
 import { ElPagination, ElTable, ElTableColumn, vLoading, type TableInstance } from 'element-plus'
 import type { Recordable } from '@bizkit/shared'
-import { proTableEmits, proTableProps, useSchemaView, type TableSort } from '@bizkit/vue'
+import {
+  columnClass,
+  markSortedHeaders,
+  pickColumns,
+  proTableEmits,
+  proTableProps,
+  useSchemaView,
+  type TableSort
+} from '@bizkit/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(proTableProps)
@@ -12,11 +20,7 @@ const { fields, display, t } = useSchemaView(() => props.schema, 'table')
 const root = ref<HTMLElement>()
 const tableRef = ref<TableInstance>()
 
-const shown = computed(() =>
-  props.columns
-    ? props.columns.flatMap((prop) => fields.value.filter((field) => field.prop === prop))
-    : fields.value
-)
+const shown = computed(() => pickColumns(fields.value, props.columns))
 
 type ElOrder = 'ascending' | 'descending' | null
 const toElOrder = (sort?: TableSort): ElOrder =>
@@ -44,7 +48,7 @@ const defaultSort = props.table.sort
   : undefined
 
 const headerClass = ({ column }: { column: { property?: string } }) =>
-  column.property ? `bk-col-${column.property}` : ''
+  column.property ? columnClass(column.property) : ''
 
 function summaryMethod({ columns }: { columns: Array<{ property?: string }> }) {
   const values = props.summary?.(props.table.list as Recordable[]) ?? {}
@@ -73,16 +77,7 @@ function patchAria() {
   root.value
     ?.querySelector('.el-pagination__sizes input:not([aria-label])')
     ?.setAttribute('aria-label', t('table.pageSize'))
-  for (const field of shown.value) {
-    if (!field.sortable) continue
-    const order = props.table.sort?.prop === field.prop ? props.table.sort.order : undefined
-    for (const header of root.value?.querySelectorAll(`th.bk-col-${field.prop}`) ?? []) {
-      header.setAttribute(
-        'aria-sort',
-        order === 'asc' ? 'ascending' : order === 'desc' ? 'descending' : 'none'
-      )
-    }
-  }
+  markSortedHeaders(root.value, shown.value, props.table.sort)
 }
 onMounted(patchAria)
 onUpdated(patchAria)

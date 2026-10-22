@@ -22,6 +22,9 @@ import { SchemaView } from '@bizkit/shared';
 import { ValueType } from '@bizkit/shared';
 
 // @public
+export const asRow: (row: unknown) => Recordable;
+
+// @public
 export function buildPayload<M extends object>(fields: Array<Pick<FieldSchema<M>, 'prop' | 'visible' | 'transform' | 'columns'>>, model: M, options?: PayloadOptions): Recordable;
 
 // @public
@@ -184,6 +187,9 @@ export interface UploadLimits {
 
 // @public (undocumented)
 export type UploadRejection = 'count' | 'type' | 'size';
+
+// @public
+export function validateRow(fields: RowField[], row: Recordable, t: Translator): Promise<Record<string, string>>;
 
 // @public
 export function validateRows(fields: RowField[], rows: readonly Recordable[], t: Translator): Promise<Record<string, string>>;

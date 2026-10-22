@@ -32,14 +32,10 @@ export const crudFormEmits = {
   cancel: () => true
 }
 
-/**
- * The create / edit / view form of a CRUD resource as a page of its own, for `BizCrudPage` in
- * `mode: 'page'` or any route: loads the record through `api.detail`, saves through `create` or
- * `update` and reports success. Slots: `field-<prop>` as on `BizProForm`, `actions` (extra
- * buttons after the built-in ones).
- */
-export const BizCrudForm = defineComponent({
-  name: 'BizCrudForm',
+// The form of one projection (`readonly` and `schema` fixed); BizCrudForm swaps it when they
+// change, since `useForm` reads its schema once.
+const CrudFormBody = defineComponent({
+  name: 'BizCrudFormBody',
   props: crudFormProps,
   emits: crudFormEmits,
   setup(props, { emit, slots }) {
@@ -150,6 +146,37 @@ export const BizCrudForm = defineComponent({
           body(),
           actions()
         ]
+      )
+  }
+})
+
+/**
+ * The create / edit / view form of a CRUD resource as a page of its own, for `BizCrudPage` in
+ * `mode: 'page'` or any route: loads the record through `api.detail`, saves through `create` or
+ * `update` and reports success. Slots: `field-<prop>` as on `BizProForm`, `actions` (extra
+ * buttons after the built-in ones). Changing `readonly` or `schema` starts a fresh form, e.g.
+ * when a router reuses the page to go from viewing a record to editing it.
+ */
+export const BizCrudForm = defineComponent({
+  name: 'BizCrudForm',
+  props: crudFormProps,
+  emits: crudFormEmits,
+  setup(props, { emit, slots }) {
+    const generation = ref(0)
+    watch(
+      () => [props.readonly, props.schema],
+      () => generation.value++
+    )
+    return () =>
+      h(
+        CrudFormBody,
+        {
+          ...props,
+          key: generation.value,
+          onSaved: (payload: Recordable) => emit('saved', payload),
+          onCancel: () => emit('cancel')
+        },
+        slots
       )
   }
 })

@@ -3,7 +3,9 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NConfigProvider, zhCN } from 'naive-ui'
 import { defineSchema } from '@bizkit/core'
+import type { ValueType } from '@bizkit/shared'
 import {
+  BizField,
   BizProForm,
   BizProTable,
   BizProvider,
@@ -188,5 +190,24 @@ describe('Naive discrete feedback', () => {
       themeOverrides: { common: { primaryColor: '#409eff' } }
     })
     expect(createDiscreteApi.mock.calls[1][1]).toBe(custom)
+  })
+})
+
+describe('Naive text inputs', () => {
+  it('put fieldProps.autocomplete on the native input', () => {
+    const mountField = (valueType: ValueType, fieldProps: Record<string, unknown> = {}) =>
+      mount(BizField, {
+        props: { valueType, fieldProps },
+        global: { plugins: [createBizKit({ adapter: naiveAdapter() })] }
+      })
+    const autocomplete = (wrapper: ReturnType<typeof mountField>) =>
+      wrapper.find('input').attributes('autocomplete')
+
+    expect(autocomplete(mountField('password'))).toBe('new-password')
+    expect(autocomplete(mountField('password', { autocomplete: 'current-password' }))).toBe(
+      'current-password'
+    )
+    expect(autocomplete(mountField('text', { autocomplete: 'off' }))).toBe('off')
+    expect(mountField('text', { autocomplete: 'off' }).attributes('autocomplete')).toBeUndefined()
   })
 })

@@ -8,18 +8,24 @@ const emit = defineEmits(fieldComponentEmits)
 const text = useDisplayText(props, 'text')
 // NInput turns uncontrolled when `value` is undefined, so an empty model maps to null.
 const value = computed(() => (props.modelValue ?? null) as string | null)
-// Native attributes only reach the <input> through `inputProps`.
+// Native attributes only reach the <input> through `inputProps`; NInput has no `autocomplete`,
+// so `fieldProps.autocomplete` is moved there too.
 const inputProps = computed<InputHTMLAttributes>(() => ({
+  autocomplete: props.fieldProps.autocomplete as string | undefined,
   ...(props.fieldProps.inputProps as InputHTMLAttributes | undefined),
   'aria-label': props.label
 }))
+const passthrough = computed(() => {
+  const { autocomplete: _autocomplete, ...rest } = props.fieldProps
+  return rest
+})
 </script>
 
 <template>
   <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
   <NInput
     v-else
-    v-bind="props.fieldProps"
+    v-bind="passthrough"
     :value="value"
     :placeholder="props.placeholder ?? ''"
     :disabled="props.disabled"

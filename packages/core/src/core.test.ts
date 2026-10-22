@@ -443,6 +443,16 @@ describe('sub tables', () => {
     ])
   })
 
+  it('reads rows that are not objects as empty ones', async () => {
+    const rows = [null, { name: 'A', qty: 1 }] as never[]
+
+    expect(createModel(order, { items: rows }).items).toEqual([{ qty: 1 }, { name: 'A', qty: 1 }])
+    expect(buildPayload(order, { items: rows }).items).toEqual([{}, { name: 'A', qty: 1 }])
+    expect(await validateRows(viewSchema(columns, 'form'), rows, t)).toEqual({
+      '0.name': '名称不能为空'
+    })
+  })
+
   it('reads as a row count', () => {
     expect(displayText([{}, {}], { t, valueType: 'subTable' })).toBe('2 行')
   })

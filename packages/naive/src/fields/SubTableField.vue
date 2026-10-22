@@ -9,6 +9,7 @@ import {
   useSubTable,
   type SubTableCell
 } from '@bizkit/vue'
+import { toPixels } from '../components/labels'
 import ValueDisplay from '../components/ValueDisplay.vue'
 
 const props = defineProps(fieldComponentProps)
@@ -44,8 +45,6 @@ function cell(row: Row, at: number, prop: string) {
   ]
 }
 
-const toPixels = (value: string | number | undefined, fallback: number) =>
-  typeof value === 'number' ? value : Number.parseFloat(value ?? '') || fallback
 // Naive scrolls sideways only when it knows the full width, as in ProTable.
 const scrollX = computed(
   () =>

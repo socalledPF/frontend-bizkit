@@ -40,9 +40,10 @@ export const statusSwitchEmits = {
 
 /**
  * A status toggled in place, e.g. in a table cell: confirms, shows the new state at once, saves
- * it and goes back when saving fails. Rows of `useTable` are not reactive, so the switch keeps
- * the shown value itself and follows `modelValue` when the rows reload. Built on the `switch`
- * field, so it runs on every adapter.
+ * it and goes back when saving fails. Write the saved value back into the row on `change` —
+ * with the `update` of `BizCrudPage`'s cell slots, or `table.updateRow` — so edit dialogs and
+ * later reloads agree with the backend; the switch follows `modelValue` whenever it changes.
+ * Built on the `switch` field, so it runs on every adapter.
  */
 export const BizStatusSwitch = defineComponent({
   name: 'BizStatusSwitch',

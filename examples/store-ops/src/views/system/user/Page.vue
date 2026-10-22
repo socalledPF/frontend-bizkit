@@ -20,7 +20,7 @@ const permissions: CrudPermissions = {
 }
 
 // RuoYi's list toggles an account in place: BizStatusSwitch confirms, saves and goes back if
-// the backend refuses.
+// the backend refuses; `update` writes the saved status into the row the edit dialog opens.
 const changeStatus = (row: User) => (status: unknown) =>
   request.put('/system/user/changeStatus', { userId: row.userId, status })
 
@@ -50,7 +50,7 @@ async function resetPassword(row: User) {
     :actions-width="230"
     :import-options="{ accept: '.csv', title: '导入用户', maxSize: 2 }"
   >
-    <template #cell-status="{ row }">
+    <template #cell-status="{ row, update }">
       <BizStatusSwitch
         :model-value="row.status"
         active-value="0"
@@ -60,6 +60,7 @@ async function resetPassword(row: User) {
         entity="用户"
         :disabled="Boolean(row.admin) || !kit.can('system:user:edit')"
         :request="changeStatus(row as User)"
+        @change="update({ status: $event })"
       />
     </template>
     <template #actions="{ row }">

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { DatePicker, type PickerConfirmEventParams } from 'vant'
 import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
 import PopupField from './PopupField.vue'
-import { usePickerProps } from './picker'
+import { dateBounds, fromYmd, usePickerProps } from './picker'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -13,6 +13,7 @@ const open = ref(false)
 const parts = computed(() =>
   typeof props.modelValue === 'string' && props.modelValue ? props.modelValue.split('-') : []
 )
+const bounds = computed(() => dateBounds([fromYmd(props.modelValue)]))
 
 function confirm({ selectedValues }: PickerConfirmEventParams) {
   open.value = false
@@ -32,6 +33,8 @@ function confirm({ selectedValues }: PickerConfirmEventParams) {
     :field-attrs="fieldAttrs"
   >
     <DatePicker
+      :min-date="bounds.minDate"
+      :max-date="bounds.maxDate"
       v-bind="pickerAttrs"
       :title="props.label"
       :model-value="parts"

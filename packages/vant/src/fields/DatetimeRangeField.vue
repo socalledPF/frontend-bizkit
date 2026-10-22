@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { DatePicker, PickerGroup, TimePicker, type PickerConfirmEventParams } from 'vant'
 import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
 import PopupField from './PopupField.vue'
-import { splitDatetime, usePickerProps } from './picker'
+import { columnsDate, dateBounds, splitDatetime, usePickerProps } from './picker'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -15,6 +15,11 @@ const ends = computed(() => {
   const [start, end] = Array.isArray(props.modelValue) ? props.modelValue.map(splitDatetime) : []
   return start && end ? { start, end } : undefined
 })
+const bounds = computed(() =>
+  dateBounds(
+    ends.value ? [columnsDate(ends.value.start.date), columnsDate(ends.value.end.date)] : []
+  )
+)
 const seconds = ['hour', 'minute', 'second'] as const
 const tabs = computed(() => [
   t('common.startDate'),
@@ -44,16 +49,21 @@ function confirm(params: PickerConfirmEventParams[]) {
     :disabled="props.disabled"
     :field-attrs="fieldAttrs"
   >
-    <PickerGroup
-      :title="props.label"
-      :tabs="tabs"
-      v-bind="pickerAttrs"
-      @confirm="confirm"
-      @cancel="open = false"
-    >
-      <DatePicker :model-value="ends?.start.date ?? []" />
+    <!-- `fieldProps.picker` configures both date pickers, e.g. their minDate and maxDate. -->
+    <PickerGroup :title="props.label" :tabs="tabs" @confirm="confirm" @cancel="open = false">
+      <DatePicker
+        :min-date="bounds.minDate"
+        :max-date="bounds.maxDate"
+        v-bind="pickerAttrs"
+        :model-value="ends?.start.date ?? []"
+      />
       <TimePicker :model-value="ends?.start.time ?? []" :columns-type="[...seconds]" />
-      <DatePicker :model-value="ends?.end.date ?? []" />
+      <DatePicker
+        :min-date="bounds.minDate"
+        :max-date="bounds.maxDate"
+        v-bind="pickerAttrs"
+        :model-value="ends?.end.date ?? []"
+      />
       <TimePicker :model-value="ends?.end.time ?? []" :columns-type="[...seconds]" />
     </PickerGroup>
   </PopupField>

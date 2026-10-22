@@ -635,6 +635,8 @@ for (const { adapter, url, records, check } of quickPages) {
       })
 
       test('hides columns from the column settings and resets them', async ({ page }) => {
+        // Includes an axe scan of the open panel, which takes a while under a parallel run.
+        test.slow()
         const email = page.getByRole('columnheader', { name: '邮箱' })
         await expect(email).toHaveCount(1)
         const toggle = page.getByRole('button', { name: '列设置' })

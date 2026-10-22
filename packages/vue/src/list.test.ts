@@ -113,3 +113,45 @@ describe('useList', () => {
     expect(list).toMatchObject({ list: ['x'], finished: true })
   })
 })
+
+describe('useList sorting and rows', () => {
+  it('asks for the default sort, changes it and patches rows', async () => {
+    const request = vi.fn(async (_params: Record<string, unknown>) => ({
+      rows: [{ id: 1, status: '0' }],
+      total: 1
+    }))
+    const list = useList({ request, defaultSort: { prop: 'createTime', order: 'desc' } })
+    await flush()
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ orderByColumn: 'createTime', isAsc: 'desc', pageNum: 1 }),
+      expect.anything()
+    )
+
+    await list.setSort({ prop: 'name', order: 'asc' })
+    expect(list.sort).toEqual({ prop: 'name', order: 'asc' })
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ orderByColumn: 'name', isAsc: 'asc' }),
+      expect.anything()
+    )
+    await list.setSort(undefined)
+    expect(request.mock.calls.at(-1)![0]).not.toHaveProperty('orderByColumn')
+
+    list.updateRow(list.list[0], { status: '1' })
+    expect(list.list).toEqual([{ id: 1, status: '1' }])
+  })
+
+  it('maps the sort through sortParams', async () => {
+    const request = vi.fn(async () => [])
+    useList({
+      request,
+      defaultSort: { prop: 'name', order: 'desc' },
+      sortParams: ({ prop, order }) => ({ sort: `${prop},${order}` })
+    })
+    await flush()
+
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sort: 'name,desc' }),
+      expect.anything()
+    )
+  })
+})

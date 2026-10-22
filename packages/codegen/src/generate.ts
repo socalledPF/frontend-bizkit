@@ -92,6 +92,8 @@ function describeField(
   options: Required<Pick<GenerateOptions, 'preset' | 'query' | 'dicts'>> & {
     required: boolean
     primary: boolean
+    /** The record's key, which a saved record has and a new one lacks. */
+    primaryKey?: string
   }
 ): Field {
   const entries = [
@@ -135,8 +137,12 @@ function describeField(
   if (hidden) entries.push('form: false')
   if (options.primary) entries.push('list: false', 'detail: false')
   if (dateTime) entries.push(`table: { format: 'datetime' }`)
-  // A password is entered, never shown back.
-  if (password) entries.push('table: false', 'detail: false')
+  // A password is entered, never shown back, and set when the record is created: a required
+  // one would otherwise be demanded again on every edit.
+  if (password) {
+    entries.push('table: false', 'detail: false')
+    if (options.primaryKey) entries.push(`visible: (model) => !model.${options.primaryKey}`)
+  }
   if (queried) {
     if (dateTime) {
       entries.push(`query: { valueType: 'dateRange' }`)
@@ -175,7 +181,8 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
       query: options.query ?? [],
       dicts: options.dicts ?? {},
       required: required.has(prop),
-      primary: prop === primaryKey
+      primary: prop === primaryKey,
+      primaryKey
     })
   )
   const usesDateRange = fields.some((field) =>

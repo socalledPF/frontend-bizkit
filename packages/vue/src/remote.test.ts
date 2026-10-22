@@ -146,6 +146,26 @@ describe('useRemoteSelect', () => {
   })
 })
 
+describe('useRemoteSelect with a new search', () => {
+  it('forgets earlier results when the search is replaced', async () => {
+    const first = vi.fn(async () => [people[0]])
+    const second = vi.fn(async () => [people[1]])
+    const { remote, state } = setup({ remote: { search: first, debounce: 0 } })
+
+    remote.open()
+    await flush()
+    expect(remote.options.value).toEqual([people[0]])
+
+    state.remote = { search: second, debounce: 0 }
+    await flush()
+    expect(remote.options.value).toEqual([])
+    remote.open()
+    await flush()
+    expect(second).toHaveBeenCalledWith('', expect.anything())
+    expect(remote.options.value).toEqual([people[1]])
+  })
+})
+
 describe('remote fields in forms', () => {
   interface Shop {
     city: string
@@ -193,5 +213,36 @@ describe('remote fields in forms', () => {
     bindings['onUpdate:modelValue'](2)
     expect(form.model.managerId).toBe(2)
     expect(fieldBindings(form, form.fields[0]).remote).toBeUndefined()
+  })
+
+  it('binds the search again when a field it depends on changes', async () => {
+    let form!: FormController<Shop>
+    mount(
+      defineComponent({
+        setup() {
+          form = useForm({
+            schema: defineSchema<Shop>([
+              { prop: 'city', label: 'City', defaultValue: 'hz' },
+              {
+                prop: 'managerId',
+                label: 'Manager',
+                valueType: 'remoteSelect',
+                dependencies: ['city'],
+                remote: { search: async () => people }
+              }
+            ])
+          })
+          return () => h('div')
+        }
+      }),
+      { global: { plugins: [kit()] } }
+    )
+    const before = form.fields[1].remote
+    form.setValue('managerId', 2)
+
+    form.setValue('city', 'sh')
+    await nextTick()
+    expect(form.model.managerId).toBeUndefined()
+    expect(form.fields[1].remote).not.toBe(before)
   })
 })

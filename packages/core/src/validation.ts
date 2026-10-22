@@ -1,7 +1,7 @@
 import type { FieldRule, Recordable, ValueType } from '@bizkit/shared'
 import type { MessageKey, Translator } from './locale'
 import { isFieldVisible } from './schema'
-import { isEmptyValue } from './value'
+import { asRow, isEmptyValue } from './value'
 
 const formats = {
   email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -89,6 +89,28 @@ export interface RowField {
   visible?: boolean | ((row: any) => boolean)
 }
 
+/** The errors of one row of a `subTable`, keyed by prop; a cell's rules see the row as the model. */
+export async function validateRow(
+  fields: RowField[],
+  row: Recordable,
+  t: Translator
+): Promise<Record<string, string>> {
+  const errors: Record<string, string> = {}
+  await Promise.all(
+    fields
+      .filter((field) => field.rules?.length && isFieldVisible(field, row))
+      .map(async (field) => {
+        const error = await validateValue(field.rules, row[field.prop], {
+          label: field.label,
+          model: row,
+          t
+        })
+        if (error) errors[field.prop] = error
+      })
+  )
+  return errors
+}
+
 /**
  * Validates every cell of a `subTable` against its row fields and resolves the errors keyed
  * `<row index>.<prop>`, e.g. `{ '0.price': '单价不能为空' }`. Fields hidden for a row are skipped;
@@ -99,20 +121,10 @@ export async function validateRows(
   rows: readonly Recordable[],
   t: Translator
 ): Promise<Record<string, string>> {
-  const errors: Record<string, string> = {}
-  await Promise.all(
-    rows.flatMap((row, index) =>
-      fields
-        .filter((field) => field.rules?.length && isFieldVisible(field, row))
-        .map(async (field) => {
-          const error = await validateValue(field.rules, row[field.prop], {
-            label: field.label,
-            model: row,
-            t
-          })
-          if (error) errors[`${index}.${field.prop}`] = error
-        })
+  const perRow = await Promise.all(rows.map((row) => validateRow(fields, asRow(row), t)))
+  return Object.fromEntries(
+    perRow.flatMap((errors, index) =>
+      Object.entries(errors).map(([prop, message]) => [`${index}.${prop}`, message])
     )
   )
-  return errors
 }

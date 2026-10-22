@@ -1,6 +1,13 @@
 import { reactive, ref, shallowRef } from 'vue'
 import type { MaybePromise, PageResult, Recordable } from '@bizkit/shared'
-import { resolvePageResult, type TableFieldMap, type TableRequestContext } from './useTable'
+import {
+  patchRow,
+  resolvePageResult,
+  ruoyiSortParams,
+  type TableFieldMap,
+  type TableRequestContext,
+  type TableSort
+} from './useTable'
 
 export interface UseListOptions<T> {
   request: (params: Recordable, context: TableRequestContext) => MaybePromise<unknown>
@@ -10,6 +17,10 @@ export interface UseListOptions<T> {
   pageSize?: number
   fieldMap?: TableFieldMap
   responseAdapter?: (response: unknown) => PageResult<T>
+  /** Asks the backend for this order, as `useTable` does; mobile lists have no sort headers. */
+  defaultSort?: TableSort
+  /** Request parameters for a sort; default RuoYi's `{ orderByColumn: prop, isAsc: order }`. */
+  sortParams?: (sort: TableSort) => Recordable
   onError?: (error: unknown) => void
 }
 
@@ -34,6 +45,12 @@ export interface ListController<T = Recordable> {
   refresh(): Promise<void>
   /** Clears the rows and loads the first page with fresh params. */
   search(): Promise<void>
+  /** The backend sort, if any. */
+  readonly sort: TableSort | undefined
+  /** Sorts by a column (`undefined` clears it) and loads the first page again. */
+  setSort(sort: TableSort | undefined): Promise<void>
+  /** Replaces a loaded row with a copy carrying `patch`; see `TableController.updateRow`. */
+  updateRow(row: T, patch: Partial<T>): void
   cancel(): void
 }
 
@@ -46,6 +63,7 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
   const refreshing = ref(false)
   const finished = ref(false)
   const error = shallowRef<unknown>()
+  const sort = shallowRef<TableSort | undefined>(options.defaultSort)
   let page = 0
   let controller: AbortController | undefined
   let sequence = 0
@@ -68,6 +86,7 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
     try {
       const params = {
         ...options.params?.(),
+        ...(sort.value && (options.sortParams ?? ruoyiSortParams)(sort.value)),
         [fieldMap.pageNum ?? 'pageNum']: pageNum,
         [fieldMap.pageSize ?? 'pageSize']: pageSize
       }
@@ -106,6 +125,14 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
       finished.value = false
       page = 0
       return fetch(1, false)
+    },
+    sort,
+    setSort(next: TableSort | undefined) {
+      sort.value = next && { prop: next.prop, order: next.order }
+      return state.search()
+    },
+    updateRow(row: T, patch: Partial<T>) {
+      list.value = patchRow(list.value, row, patch)
     },
     cancel
   })

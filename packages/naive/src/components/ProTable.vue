@@ -2,8 +2,17 @@
 import { computed, h, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
 import { NDataTable, NPagination, type DataTableColumns, type DataTableSortState } from 'naive-ui'
 import type { Recordable } from '@bizkit/shared'
-import { proTableEmits, proTableProps, useSchemaView, type TableSort } from '@bizkit/vue'
+import {
+  columnClass,
+  markSortedHeaders,
+  pickColumns,
+  proTableEmits,
+  proTableProps,
+  useSchemaView,
+  type TableSort
+} from '@bizkit/vue'
 import { labelMissing } from './aria'
+import { toPixels } from './labels'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(proTableProps)
@@ -11,14 +20,7 @@ const emit = defineEmits(proTableEmits)
 const slots = useSlots()
 const { fields, display, t } = useSchemaView(() => props.schema, 'table')
 
-const toPixels = (value: string | number | undefined, fallback: number) =>
-  typeof value === 'number' ? value : Number.parseFloat(value ?? '') || fallback
-
-const shown = computed(() =>
-  props.columns
-    ? props.columns.flatMap((prop) => fields.value.filter((field) => field.prop === prop))
-    : fields.value
-)
+const shown = computed(() => pickColumns(fields.value, props.columns))
 
 // Sorting is controlled: each sortable column reads its order from the controller.
 const sortOrder = (prop: string): 'ascend' | 'descend' | false =>
@@ -43,7 +45,7 @@ const columns = computed<DataTableColumns<Recordable>>(() => [
   ...shown.value.map((field) => ({
     key: field.prop,
     title: field.label,
-    className: `bk-col-${field.prop}`,
+    className: columnClass(field.prop),
     width: field.width,
     minWidth: field.minWidth ?? 120,
     align: field.align,
@@ -125,16 +127,7 @@ function labelControls() {
     ['.n-data-table-td--selection [role="checkbox"]', 'aria-label', t('table.selectRow')],
     ['.n-pagination-quick-jumper input', 'aria-label', t('table.jumpToPage')]
   ])
-  for (const field of shown.value) {
-    if (!field.sortable) continue
-    const order = sortOrder(field.prop)
-    for (const header of root.value?.querySelectorAll(`th.bk-col-${field.prop}`) ?? []) {
-      header.setAttribute(
-        'aria-sort',
-        order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : 'none'
-      )
-    }
-  }
+  markSortedHeaders(root.value, shown.value, props.table.sort)
 }
 // A body that scrolls sideways must be reachable by keyboard; Naive marks it role="none",
 // which cannot take focus, so an overflowing body becomes a named, focusable region.

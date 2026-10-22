@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { DatePicker, PickerGroup, TimePicker, type PickerConfirmEventParams } from 'vant'
 import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
 import PopupField from './PopupField.vue'
-import { splitDatetime, usePickerProps } from './picker'
+import { columnsDate, dateBounds, splitDatetime, usePickerProps } from './picker'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -12,6 +12,7 @@ const text = useDisplayText(props, 'datetime')
 const { fieldAttrs, pickerAttrs } = usePickerProps(props)
 const open = ref(false)
 const parts = computed(() => splitDatetime(props.modelValue))
+const bounds = computed(() => dateBounds([parts.value && columnsDate(parts.value.date)]))
 const seconds = ['hour', 'minute', 'second'] as const
 
 function confirm([date, time]: PickerConfirmEventParams[]) {
@@ -31,14 +32,19 @@ function confirm([date, time]: PickerConfirmEventParams[]) {
     :disabled="props.disabled"
     :field-attrs="fieldAttrs"
   >
+    <!-- `fieldProps.picker` configures the date picker, e.g. its minDate and maxDate. -->
     <PickerGroup
       :title="props.label"
       :tabs="[t('common.date'), t('common.time')]"
-      v-bind="pickerAttrs"
       @confirm="confirm"
       @cancel="open = false"
     >
-      <DatePicker :model-value="parts?.date ?? []" />
+      <DatePicker
+        :min-date="bounds.minDate"
+        :max-date="bounds.maxDate"
+        v-bind="pickerAttrs"
+        :model-value="parts?.date ?? []"
+      />
       <TimePicker :model-value="parts?.time ?? []" :columns-type="[...seconds]" />
     </PickerGroup>
   </PopupField>

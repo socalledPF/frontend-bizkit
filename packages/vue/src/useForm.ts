@@ -1,4 +1,4 @@
-import { computed, inject, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, inject, reactive, ref, shallowReactive, shallowRef, watch } from 'vue'
 import {
   OPTION_VALUE_TYPES,
   type FieldOption,
@@ -15,8 +15,9 @@ import {
   isEqualValue,
   isFieldDisabled,
   isFieldVisible,
+  asRow,
   isRequired,
-  validateRows,
+  validateRow,
   validateValue,
   viewSchema,
   type PayloadOptions,
@@ -114,11 +115,12 @@ export function useForm<M extends object = Recordable>(
   let syncing = false
 
   const find = (prop: string) => schema.find((field) => field.prop === prop)
-  // Bound once per field so controls see a stable object.
-  const remotes = new Map<string, FieldRemote>()
-  for (const field of schema) {
+  // Bound once per field so controls see a stable object, and bound again when the field's
+  // dependencies change: a new object tells the control its earlier results are stale.
+  const remotes = shallowReactive(new Map<string, FieldRemote>())
+  const bindRemote = (field: ViewField<M, 'form'>) => {
     const { remote } = field
-    if (!remote) continue
+    if (!remote) return
     remotes.set(field.prop, {
       search: (keyword, context) => remote.search(keyword, { ...context, model }),
       resolve:
@@ -126,6 +128,16 @@ export function useForm<M extends object = Recordable>(
       debounce: remote.debounce
     })
   }
+  for (const field of schema) bindRemote(field)
+  // Sub tables: the row fields of each, and each row's last errors by row object. Rows are
+  // replaced, not mutated, when a cell changes, so live revalidation re-checks only those.
+  const rowFields = new Map<string, ViewField<Recordable, 'form'>[]>(
+    schema.flatMap((field) =>
+      field.columns ? [[field.prop, viewSchema(field.columns, 'form')] as const] : []
+    )
+  )
+
+  const rowErrors = new Map<string, WeakMap<object, Record<string, string>>>()
 
   function silently(update: () => void) {
     syncing = true
@@ -141,7 +153,7 @@ export function useForm<M extends object = Recordable>(
     watch(
       () => values[field.prop],
       () => {
-        if (touched.has(field.prop)) void validateField(field.prop)
+        if (touched.has(field.prop)) void check(field.prop, true)
       }
     )
     if (field.dependencies?.length) {
@@ -151,6 +163,7 @@ export function useForm<M extends object = Recordable>(
         () => {
           if (!syncing) values[field.prop] = cloneValue(field.defaultValue)
           fieldOptions.reload(field.prop)
+          bindRemote(field)
         },
         { flush: 'sync' }
       )
@@ -161,7 +174,29 @@ export function useForm<M extends object = Recordable>(
   const ownKeys = (prop: string) =>
     Object.keys(errors).filter((key) => key === prop || key.startsWith(`${prop}.`))
 
-  async function validateField(prop: string) {
+  /** Every visible cell's errors, keyed `<row>.<prop>`; `live` reuses those of untouched rows. */
+  async function checkRows(prop: string, rows: unknown[], live: boolean) {
+    const fields = rowFields.get(prop)!
+    const cache = rowErrors.get(prop) ?? new WeakMap<object, Record<string, string>>()
+    rowErrors.set(prop, cache)
+    const perRow = await Promise.all(
+      rows.map(async (value) => {
+        const row = asRow(value)
+        const errors = (live && cache.get(row)) || (await validateRow(fields, row, t))
+        cache.set(row, errors)
+        return errors
+      })
+    )
+    return Object.fromEntries(
+      perRow.flatMap((errors, index) =>
+        Object.entries(errors).map(([cell, message]) => [`${index}.${cell}`, message])
+      )
+    )
+  }
+
+  // `live` is the revalidation after a change; explicit validation always checks every cell,
+  // since async rules may answer differently by now.
+  async function check(prop: string, live: boolean) {
     const field = find(prop)
     if (!field || !isFieldVisible(field, model)) {
       for (const key of ownKeys(prop)) delete errors[key]
@@ -174,8 +209,8 @@ export function useForm<M extends object = Recordable>(
     const valueType = field.valueType
     const [error, cells] = await Promise.all([
       validateValue(field.rules, value, { label: field.label, model, t, valueType }),
-      field.columns && Array.isArray(value)
-        ? validateRows(viewSchema(field.columns, 'form'), value as Recordable[], t)
+      rowFields.has(prop) && Array.isArray(value)
+        ? checkRows(prop, value, live)
         : Promise.resolve<Record<string, string>>({})
     ])
     if (versions.get(prop) === version) {
@@ -185,6 +220,8 @@ export function useForm<M extends object = Recordable>(
     }
     return !error && !Object.keys(cells).length
   }
+
+  const validateField = (prop: string) => check(prop, false)
 
   function clearErrors(prop?: string) {
     for (const key of prop ? ownKeys(prop) : Object.keys(errors)) delete errors[key]

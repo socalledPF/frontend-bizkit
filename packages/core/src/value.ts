@@ -1,3 +1,4 @@
+import type { Recordable } from '@bizkit/shared'
 import { isPlainObject } from '@bizkit/utils'
 
 /** Deep-clones plain data (objects, arrays, dates) and keeps everything else by reference. */
@@ -36,3 +37,7 @@ export function isEmptyValue(value: unknown): boolean {
     (Array.isArray(value) && value.length === 0)
   )
 }
+
+/** A sub table row as an object: anything else from a backend (`null`) reads as an empty row. */
+export const asRow = (row: unknown): Recordable =>
+  row !== null && typeof row === 'object' && !Array.isArray(row) ? (row as Recordable) : {}

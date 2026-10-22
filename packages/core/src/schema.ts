@@ -9,7 +9,7 @@ import type {
   Recordable,
   SchemaView
 } from '@bizkit/shared'
-import { cloneValue, isEmptyValue } from './value'
+import { asRow, cloneValue, isEmptyValue } from './value'
 
 /** Identity helper that pins the model type so `prop` is checked against it. */
 export function defineSchema<M extends object>(schema: FieldSchema<M>[]): FieldSchema<M>[] {
@@ -105,7 +105,7 @@ export function createModel<M extends object = Recordable>(
     const rows = model[field.prop]
     if (field.columns && Array.isArray(rows)) {
       const columns = viewSchema(field.columns, 'form')
-      model[field.prop] = rows.map((row: Recordable) => createModel(columns, row))
+      model[field.prop] = rows.map((row: unknown) => createModel(columns, asRow(row)))
     }
   }
   return model as M
@@ -130,8 +130,8 @@ export function buildPayload<M extends object>(
     // Each row of a sub table drops its hidden cells and transforms the others.
     if (field.columns && Array.isArray(payload[field.prop])) {
       const columns = viewSchema(field.columns, 'form')
-      payload[field.prop] = (payload[field.prop] as Recordable[]).map((row) =>
-        buildPayload(columns, row)
+      payload[field.prop] = (payload[field.prop] as unknown[]).map((row) =>
+        buildPayload(columns, asRow(row))
       )
     }
     const value = payload[field.prop]

@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineSchema } from '@bizkit/core'
@@ -129,6 +129,32 @@ describe('useTable', () => {
 
     expect(request).toHaveBeenCalledWith({ current: 1, size: 10 }, expect.anything())
     expect(table.list).toEqual(['x'])
+  })
+})
+
+describe('useTable rows', () => {
+  it('replaces a row with a patched copy so views re-render', async () => {
+    const rows = [
+      { id: 1, status: '0' },
+      { id: 2, status: '0' }
+    ]
+    const table = useTable({ request: async () => ({ rows, total: 2 }) })
+    await flush()
+
+    const [first, second] = table.list
+    table.updateRow(first, { status: '1' })
+    expect(table.list).toEqual([
+      { id: 1, status: '1' },
+      { id: 2, status: '0' }
+    ])
+    expect(table.list[0]).not.toBe(first)
+    expect(table.list[1]).toBe(second)
+    // UI libraries may hand slots a reactive proxy of the row.
+    table.updateRow(reactive(second), { status: '1' })
+    expect(table.list[1]).toEqual({ id: 2, status: '1' })
+    // A row no longer in the list changes nothing.
+    table.updateRow(first, { status: '2' })
+    expect(table.list[0]).toEqual({ id: 1, status: '1' })
   })
 })
 

@@ -155,6 +155,45 @@ describe('useSubTable', () => {
     expect(table.canAdd.value).toBe(false)
   })
 
+  it('binds remote columns to their row and loads detail-only options when read-only', async () => {
+    const search = vi.fn(async () => [{ label: 'Tea', value: 't' }])
+    const remoteColumns = defineSchema<{ sku: string; status: string; region: string }>([
+      { prop: 'region', label: 'Region' },
+      { prop: 'sku', label: 'SKU', valueType: 'remoteSelect', remote: { search } },
+      { prop: 'status', label: 'Status', valueType: 'select', dict: 'unit', form: false }
+    ])
+    const editing = setup({ columns: remoteColumns, modelValue: [{ region: 'east' }] })
+    const [, sku] = editing.table.cells(editing.table.rows.value[0], 0)
+    await sku.bindings.remote!.search('te', { signal: new AbortController().signal })
+    expect(search).toHaveBeenCalledWith(
+      'te',
+      expect.objectContaining({ model: { region: 'east' } })
+    )
+    // The same object for the same cell, so its control keeps its state.
+    expect(editing.table.cells(editing.table.rows.value[0], 0)[1].bindings.remote).toBe(
+      sku.bindings.remote
+    )
+
+    const viewing = setup({
+      columns: remoteColumns,
+      modelValue: [{ status: 'box' }],
+      readonly: true
+    })
+    viewing.table.cells(viewing.table.rows.value[0], 0)
+    await flush()
+    const status = viewing.table
+      .cells(viewing.table.rows.value[0], 0)
+      .find((cell) => cell.prop === 'status')
+    expect(status!.display).toEqual([{ text: 'Box', tone: undefined }])
+  })
+
+  it('reads entries that are not objects as empty rows', () => {
+    const { table } = setup({ modelValue: [null, { name: 'A', qty: 2 }] })
+
+    expect(table.rows.value).toEqual([{}, { name: 'A', qty: 2 }])
+    expect(table.cells(table.rows.value[0], 0)[0].modelValue).toBeUndefined()
+  })
+
   it('treats anything but an array as no rows', () => {
     const { table } = setup({ modelValue: 'nope', disabled: true })
 
@@ -224,6 +263,54 @@ describe('sub tables in useForm', () => {
 
     order.clearErrors('items')
     expect(order.errors).toEqual({})
+  })
+
+  it('revalidates only the rows an edit changed, and every row on validate()', async () => {
+    const validator = vi.fn(() => true)
+    const checked = defineSchema<Item>([{ prop: 'name', label: 'Item', rules: [{ validator }] }])
+    let order!: FormController<{ items: Item[] }>
+    mount(
+      defineComponent({
+        setup() {
+          order = useForm({
+            schema: defineSchema<{ items: Item[] }>([
+              { prop: 'items', label: 'Items', valueType: 'subTable', columns: checked }
+            ]),
+            initialValues: {
+              items: [
+                { name: 'A', qty: 1 },
+                { name: 'B', qty: 1 },
+                { name: 'C', qty: 1 }
+              ]
+            }
+          })
+          return () => h('div')
+        }
+      }),
+      { global: { plugins: [kit()] } }
+    )
+    await order.validate()
+    expect(validator).toHaveBeenCalledTimes(3)
+
+    const rows = order.model.items
+    order.setValue(
+      'items',
+      rows.map((row, index) => (index === 1 ? { ...row, name: 'B2' } : row))
+    )
+    await flush()
+    expect(validator).toHaveBeenCalledTimes(4)
+    expect(validator).toHaveBeenLastCalledWith('B2', expect.objectContaining({ name: 'B2' }))
+
+    await order.validate()
+    expect(validator).toHaveBeenCalledTimes(7)
+  })
+
+  it('keeps null rows from breaking the form and its payload', async () => {
+    const order = form({ items: [null as unknown as Item, { name: 'B', qty: 1 }] })
+
+    expect(order.model.items[0]).toMatchObject({ qty: 1 })
+    expect(await order.validate()).toBe(false)
+    expect(order.errors).toEqual({ 'items.0.name': 'Item is required' })
   })
 
   it('drops the errors of a sub table that is hidden', async () => {

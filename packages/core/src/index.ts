@@ -31,9 +31,10 @@ export { evaluatePermission } from './permission'
 export { matchesAccept, screenFiles, type UploadLimits, type UploadRejection } from './upload'
 export {
   isRequired,
+  validateRow,
   validateRows,
   validateValue,
   type RowField,
   type ValidationContext
 } from './validation'
-export { cloneValue, isEmptyValue, isEqualValue } from './value'
+export { asRow, cloneValue, isEmptyValue, isEqualValue } from './value'

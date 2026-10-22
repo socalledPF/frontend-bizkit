@@ -76,12 +76,12 @@ interface CrudApi<T> {
 
 ## 插槽
 
-| 插槽           | 作用域                              | 说明                                   |
-| -------------- | ----------------------------------- | -------------------------------------- |
-| `toolbar`      | `{ selected }`                      | 追加工具栏按钮（在内置按钮之后）       |
-| `actions`      | `{ row, index }`                    | 追加行操作（在查看 / 编辑 / 删除之后） |
-| `cell-<prop>`  | `{ row, value, field, index }`      | 自定义表格单元格或卡片字段             |
-| `field-<prop>` | `{ field, model, value, setValue }` | 自定义编辑弹窗里的字段控件             |
+| 插槽           | 作用域                                 | 说明                                                               |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------ |
+| `toolbar`      | `{ selected }`                         | 追加工具栏按钮（在内置按钮之后）                                   |
+| `actions`      | `{ row, index }`                       | 追加行操作（在查看 / 编辑 / 删除之后）                             |
+| `cell-<prop>`  | `{ row, value, field, index, update }` | 自定义表格单元格或卡片字段；`update(patch)` 把保存后的值写回这一行 |
+| `field-<prop>` | `{ field, model, value, setValue }`    | 自定义编辑弹窗里的字段控件                                         |
 
 追加的按钮建议用 `BizButton`，它会渲染成当前 UI 库的按钮：
 
@@ -166,7 +166,7 @@ const back = () => router.push({ name: 'shop' })
 
 ```vue
 <BizCrudPage :schema="userSchema" :api="userApi" entity="用户">
-  <template #cell-status="{ row }">
+  <template #cell-status="{ row, update }">
     <BizStatusSwitch
       :model-value="row.status"
       active-value="0"
@@ -176,12 +176,13 @@ const back = () => router.push({ name: 'shop' })
       entity="用户"
       :disabled="!kit.can('system:user:edit')"
       :request="(status) => request.put('/system/user/changeStatus', { userId: row.userId, status })"
+      @change="update({ status: $event })"
     />
   </template>
 </BizCrudPage>
 ```
 
-确认文案默认为“确认要停用用户“user003”吗？”，成功提示为“停用成功”。`active-text` / `inactive-text` 可以换掉“启用 / 停用”（例如“上架 / 下架”），`:confirm="false"` 不再确认，`:confirm="(value) => '...'"` 使用自己的文案，`:success-message="false"` 不显示成功提示。保存成功后触发 `update:modelValue` 与 `change`。列表的行不是响应式的，开关自己保存当前显示的值，列表重新加载后跟随 `modelValue`。
+确认文案默认为“确认要停用用户“user003”吗？”，成功提示为“停用成功”。`active-text` / `inactive-text` 可以换掉“启用 / 停用”（例如“上架 / 下架”），`:confirm="false"` 不再确认，`:confirm="(value) => '...'"` 使用自己的文案，`:success-message="false"` 不显示成功提示。保存成功后触发 `update:modelValue` 与 `change`。列表的行不是响应式的，要在 `change` 里用单元格插槽提供的 `update(patch)` 把新值写回这一行（直接使用 `BizProTable` 时调用 `table.updateRow(row, patch)`），之后打开的编辑弹窗、详情和重新加载才会与后端一致。
 
 ## 移动端
 

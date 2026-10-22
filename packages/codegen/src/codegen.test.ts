@@ -57,9 +57,9 @@ describe('generateCrud (ruoyi)', () => {
     expect(schema).toContain('rules: [{ min: 18 }, { max: 65 }]')
     expect(schema).toContain("valueType: 'date'")
     expect(schema).toContain("valueType: 'textarea'")
-    // Entered in the form, never shown back in the table or details.
+    // Entered when a user is created, never shown back in the table or details.
     expect(schema).toContain(
-      "{ prop: 'password', label: '密码', valueType: 'password', rules: [{ min: 5 }, { max: 20 }], table: false, detail: false }"
+      "{ prop: 'password', label: '密码', valueType: 'password', rules: [{ min: 5 }, { max: 20 }], table: false, detail: false, visible: (model) => !model.userId }"
     )
     expect(schema).toContain(
       "form: false, table: { format: 'datetime' }, query: { valueType: 'dateRange' }, transform: ruoyiDateRange()"

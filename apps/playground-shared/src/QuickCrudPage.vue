@@ -103,7 +103,7 @@ function choose(next: Mode) {
       @edit="opened = { record: $event as User, readonly: false }"
       @view="opened = { record: $event as User, readonly: true }"
     >
-      <template #cell-status="{ row }">
+      <template #cell-status="{ row, update }">
         <BizStatusSwitch
           :model-value="row.status"
           active-value="0"
@@ -112,6 +112,7 @@ function choose(next: Mode) {
           :name="row.name"
           entity="用户"
           :request="saveStatus(row.id as number)"
+          @change="update({ status: $event })"
         />
       </template>
     </BizCrudPage>
