@@ -36,7 +36,7 @@ npm 只能给已经存在的包配置可信发布者，所以第一次发布需�
    - **Packages and scopes** 选择 Read and write，范围选 `@hotshoe` scope；
    - 勾选 **Bypass two-factor authentication**，因为 CI 中无法输入一次性密码；
    - 有效期尽量短，例如 7 天。
-2. 在 GitHub 仓库的 **Settings → Environments** 中新建名为 `npm` 的 environment，并把 token 加为 environment secret `NPM_TOKEN`。可以在这里设置 Required reviewers，让每次发布都需要审批。
+2. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中新建 repository secret `NPM_TOKEN`，值为这个 token。工作流没有使用 environment：私有仓库在 GitHub Free 上不能配置 environment 和 environment secret，Required reviewers 也只有 Enterprise 才能用于私有仓库。作为替代，工作流只允许从 `main` 运行。
 3. 在 **Settings → Actions → General → Workflow permissions** 中勾选 **Allow GitHub Actions to create and approve pull requests**，否则 Release PR 工作流无法创建 PR。
 4. 合并 Release PR，按[日常发布](#日常发布)的第 3、4 步发布 `next` 并升级为 `latest`。
 
@@ -49,7 +49,7 @@ npm 只能给已经存在的包配置可信发布者，所以第一次发布需�
 | Organization or user | `socalledPF`                                                          |
 | Repository           | `frontend-bizkit`                                                     |
 | Workflow filename    | `release.yml`（只写文件名）                                           |
-| Environment name     | `npm`                                                                 |
+| Environment name     | 留空（工作流不使用 environment）                                      |
 | 允许的操作           | `npm publish` 与 `npm dist-tag`（后者默认关闭，升级 `latest` 时需要） |
 
 需要配置的包：`adapter-ruoyi`、`charts`、`charts-core`、`codegen`、`core`、`create`、`element-plus`、`naive`、`request`、`screen`、`shared`、`theme`、`utils`、`vant`、`vue`（都在 `@hotshoe/` 下）。
@@ -64,6 +64,6 @@ npm 只能给已经存在的包配置可信发布者，所以第一次发布需�
 
 - **provenance**：npm 只在“公开仓库发布公开包”时生成 provenance。仓库目前是私有的，所以包页面上没有 provenance 标记；仓库公开后，可信发布会自动带上。
 - **repository 字段**：每个包的 `repository.url` 都是 `git+https://github.com/socalledPF/frontend-bizkit.git`，必须与实际仓库一致。仓库改名或转移时，要同时更新 15 个 `package.json` 和 npm 上的可信发布者配置。
-- **工作流名称**：workflow 文件名和 environment 名都是可信发布者配置的一部分，改名后要同步修改 npm 上的配置。
+- **工作流名称**：workflow 文件名是可信发布者配置的一部分，改名后要同步修改 npm 上的配置。npm 只核对文件名、不核对分支，所以 `release.yml` 用 `if: github.ref == 'refs/heads/main'` 拒绝从其他分支发布。
 - **runner**：可信发布只支持 GitHub 托管的 runner。
 - **版本不可覆盖**：npm 上已发布的版本号不能重新发布。发现问题时发布一个新的 patch 版本，而不是 unpublish。

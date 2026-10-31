@@ -20,9 +20,10 @@ concurrency:
 
 jobs:
   publish:
+    # Trusted publishing checks the workflow file but not the branch, so only main may publish.
+    # The repository is private, where GitHub Free has no environments to guard this instead.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Must match the environment of the trusted publisher of each package on npmjs.com.
-    environment: npm
     steps:
       - uses: actions/checkout@v4
         with:
