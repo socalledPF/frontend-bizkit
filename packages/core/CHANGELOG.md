@@ -1,0 +1,136 @@
+# @hotshoe/core
+
+## 0.1.0
+
+### Minor Changes
+
+- 1e7aeca: Adapter contract v2 (breaking for adapter authors): mobile adapters must implement `ProList`,
+  and every adapter declares `contract: 2`. Adds `useList`, `HsProList`, the `list` schema facet,
+  and the Vant composite components (form, query form, list, descriptions, bottom-sheet modal
+  form, provider). See ADR-0002.
+- 1e7aeca: Adapter contract v3 (breaking for adapter authors): `upload` is a builtin value type every
+  adapter implements, and adapters declare `contract: 3`. Adds `useUpload`, `createHotshoe({ upload,
+permission })`, `v-permission`, `HsPermission`, `usePermission`, `useDownload`, and the new
+  `@hotshoe/adapter-ruoyi` package (requests, dictionaries, uploads, exports, permissions). See ADR-0003.
+- 1e7aeca: Adapter contract v4 (breaking for adapter authors): every adapter implements the `Button`
+  primitive and declares `contract: 4`. With it, `@hotshoe/vue` adds page-level components that
+  render on any adapter: `HsCrudPage` (query, table or mobile list, create/edit/detail dialogs,
+  single and batch delete, export, import, all gated by the API and permissions) and
+  `HsImportDialog`. `@hotshoe/adapter-ruoyi` adds `ruoyiImport` and `ruoyiImportTemplate`. New
+  packages: `@hotshoe/create` scaffolds a project for Element Plus, Naive UI or Vant, and
+  `@hotshoe/codegen` (`hotshoe-codegen`) generates the schema, API and page from an OpenAPI
+  document. See ADR-0004.
+- d758dee: **Breaking: adapter contract v5.** Adapters must implement eight more builtin value types —
+  `password`, `multiSelect`, `datetime`, `datetimeRange`, `time`, `treeSelect`, `cascader` and
+  `remoteSelect` — and PC adapters a `Popover` primitive; their `ProTable` sorts through the
+  controller (with `aria-sort`), shows tree rows, a summary row and the given `columns` at the given
+  `size`, and their forms render fields with `fieldBindings`, which also passes the new field prop
+  `remote`. Adapters written for v4 are rejected by `createHotshoe` until upgraded.
+
+  Options nest through `FieldOption.children`; `remoteSelect` fields search the backend through the
+  schema's `remote: { search, resolve }`, driven by `useRemoteSelect` (debounced, stale searches
+  aborted, saved values looked up by id). Columns become sortable with `table: { sortable: true }`:
+  `useTable` keeps `sort`, `setSort`, `defaultSort` and sends RuoYi's `orderByColumn` / `isAsc`
+  unless `sortParams` maps them. `HsTableToolbar` and `useTableSettings` add refresh, density and
+  column settings (remembered under a `storageKey`), and `HsCrudPage` shows them on PC by default
+  (`tableTools`, `storageKey`, `defaultSort`). See ADR-0006.
+
+- 76e1f13: **Breaking: adapter contract v6.** `ModalForm` takes `placement: 'dialog' | 'drawer'`; PC
+  adapters render `drawer` as a drawer from the right edge, as wide as `width` and never wider
+  than the window, with the same submit, cancel and naming behaviour (mobile adapters keep their
+  bottom sheet). Adapters written for v5 are rejected by `createHotshoe` until upgraded.
+
+  `HsCrudPage` takes `mode: 'modal' | 'drawer' | 'page'`: `drawer` edits and views in a drawer,
+  `page` renders no dialogs and emits `create`, `edit` and `view` for the host to route to the new
+  `HsCrudForm`, which loads a record from its key through `api.detail`, saves it through `create`
+  or `update` and offers to reload when loading fails. `HsStatusSwitch` toggles a status in
+  place: it confirms, shows the new value at once, saves it and goes back when saving fails. See
+  ADR-0007.
+
+- 76e1f13: **Breaking: adapter contract v7.** Adapters implement the builtin value type `subTable` — rows
+  of a detail table, e.g. an order's items, edited as a table on PC and as cards on mobile — which
+  takes the new field props `columns` (the row fields) and `errors` (cell errors keyed
+  `<row>.<prop>`), and `Descriptions` shows a `subTable` read-only across the whole row. Adapters
+  written for v6 are rejected by `createHotshoe` until upgraded.
+
+  Schemas describe a row with `columns`; each row gets its defaults and `parse`, drops its hidden
+  cells and applies `transform` on submit, and every visible cell is validated with its row as the
+  model (`validateRows`). `useForm` keeps cell errors under the field as `items.0.price` and hands
+  them to the control; `useSubTable` drives the controls (rows with stable keys, cell bindings,
+  add, remove and update as new arrays, `minRows` / `maxRows`). See ADR-0008.
+
+- 04de7f2: Charts. New packages `@hotshoe/charts-core` (metric definitions with `defineMetrics`,
+  `formatMetric`, growth and completion rates, ECharts option builders for trend, rank, pie,
+  sparkline and gauge charts, and `trendTable` / `rankTable` table twins) and `@hotshoe/charts`
+  (`HsChart`, `HsTrendChart`, `HsRankChart`, `HsMetricCard`, `HsChartPanel`, `useChartData`,
+  `provideChartTheme`, `registerCharts`; echarts is a peer dependency). `@hotshoe/theme` adds
+  `toEChartsTheme` and the validated `chartColors`; `@hotshoe/utils` adds `formatCompact`;
+  `@hotshoe/core` adds `chart.*` messages. `HsChartPanel` switches views with a chart/table
+  toggle and puts refresh, download and full screen on icon buttons; `HsMetricCard` shows the
+  change as a tinted badge, sets the unit smaller than the figure and labels its progress with the
+  target. The adapter contract is unchanged. See ADR-0005.
+- 2a3c59f: Findings from the store-ops example project. Schema fields take `parse`, the inverse of
+  `transform`, to read their value from a record when a form is filled from one (a photo URL into an
+  upload list, `beginTime`/`endTime` into a date range). `HsCrudPage` loads the full record through
+  the new `CrudApi.detail` before viewing or editing, shows the `detail` facet in its read-only
+  dialog as documented (it used the form facet), offers row selection to custom batch actions with
+  `selectable` and the `toolbar` slot's `selected` (also exposed on the instance), and passes
+  `actionsWidth` and `importOptions` through. Field options now load when a field is first read, so
+  forms that are never opened — an edit dialog a user lacks the permission for — no longer call
+  their option loaders.
+- 9b98260: Query form toggle. `useQueryLayout` returns `hiddenCount`, the fields folded away while
+  collapsed. On Vant the toggle reads "更多条件" with that count (`query.more` in `@hotshoe/core`),
+  since a phone shows one field before it. Every adapter marks the toggle with `aria-expanded` and
+  a chevron. Element Plus fields that fill their column are now border-box sized, so the date range
+  editor no longer overflows by its padding.
+- dfa047a: Renamed to hotshoe and published publicly on npm under the MIT license: packages are
+  `@hotshoe/*` (the scaffold is `@hotshoe/create`, run as `pnpm create @hotshoe`; the code
+  generator's command is `hotshoe-codegen`), components use the `Hs` prefix (`HsCrudPage`,
+  `HsProTable`, ...), the plugin is `createHotshoe` / `useHotshoe` with the `Hotshoe`,
+  `HotshoeContext` and `HotshoeOptions` types, CSS classes and variables use `hs-` / `--hs-`, and
+  saved table settings use the `hotshoe:table:` storage key.
+- 04de7f2: Display screens. New package `@hotshoe/screen`: `HsScreen` (a scaling stage with fit, width,
+  height and stretch modes that raises chart resolution when scaled up), `HsScreenLayout`,
+  `HsScreenPanel`, `HsScreenHeader` (a framed title bar echoing the panel corners), panel frames (`corner`,
+  `notch`, `tab`, `bar`, `glow`, `double`, `line`, `plain`), realtime data with `useRealtime` and `createRealtimeHub` (polling, WebSocket
+  and SSE with backoff reconnects, heartbeats, staleness and pausing while hidden),
+  `HsRealtimeBadge`, `HsCountUp`, `HsScrollBoard`, `HsCarousel`, `HsClock`, `HsGauge` and
+  `HsGeoMap` with host-supplied GeoJSON, region labels and pulsing points such as stores with
+  new orders. `HsScreenLayout` has a full-width `top` row for KPI strips, `HsScrollBoard` takes
+  `cell-<key>` slots, and `HsCountUp` sets the unit smaller than the figure. `@hotshoe/theme` adds `screenTokens` and marks dark chart
+  themes with `darkMode`, fixing dark-ink labels outside marks on dark surfaces. `@hotshoe/charts`
+  adds `provideChartInit` and now passes `aria-label` to ECharts as the chart description, which
+  ECharts previously overwrote. `@hotshoe/charts-core` writes outside labels without a halo.
+
+### Patch Changes
+
+- 1d6a7fd: Fixes from a code review of contracts v5–v7.
+
+  - `useTable` and `useList` take `updateRow(row, patch)`, and `HsCrudPage` gives its cell slots
+    `update(patch)`: write a value saved in place (e.g. by `HsStatusSwitch`) back into the row, so
+    edit dialogs no longer send the old value and reloads stay in step. `useList` also sorts
+    (`defaultSort`, `sortParams`, `setSort`), so `HsCrudPage`'s `defaultSort` applies on mobile.
+  - Sub tables: `remoteSelect` columns search with their row as the model, read-only cells load
+    options of columns shown only in details, non-object rows (`null`) read as empty rows instead
+    of breaking the form, and editing a cell revalidates only the rows that changed
+    (`validate()` still checks every cell).
+  - A `remoteSelect` forgets earlier results when a field it depends on changes.
+  - `HsCrudForm` starts a fresh form when `readonly` or `schema` changes on the same instance.
+  - Vant date, datetime and datetime range pickers widen their window to the value (no more
+    clamping to ±10 years), pass `fieldProps.picker` to the date pickers and read date-times with
+    a `T` or without seconds.
+  - Naive text and password inputs put `fieldProps.autocomplete` on the native input.
+  - Sorted headers get `aria-sort` for props with dots or other selector characters; the column
+    helpers are shared as `pickColumns`, `columnClass` and `markSortedHeaders`.
+  - Codegen shows generated password fields only while creating a record.
+
+- Updated dependencies [1e7aeca]
+- Updated dependencies [1e7aeca]
+- Updated dependencies [d758dee]
+- Updated dependencies [76e1f13]
+- Updated dependencies [2a3c59f]
+- Updated dependencies [04de7f2]
+- Updated dependencies [2a3c59f]
+- Updated dependencies [dfa047a]
+  - @hotshoe/shared@0.1.0
+  - @hotshoe/utils@0.1.0

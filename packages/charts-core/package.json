@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/charts-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Framework-free chart helpers for hotshoe: metric definitions, rates and ECharts option builders.",
   "license": "MIT",
   "author": "socalledPF",
