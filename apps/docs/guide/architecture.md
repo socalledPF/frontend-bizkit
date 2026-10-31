@@ -100,7 +100,7 @@
 
 ## 工程化
 
-- pnpm workspace + turbo，Node 22.12 / 24，pnpm 11.18；完整门禁用 `pnpm verify`（pnpm 11 内置的 `pnpm ci` 是干净安装，不是这个脚本）。
+- pnpm workspace + turbo，Node 22.13 / 24（发布的包要求 22.12 以上），pnpm 11.18；完整门禁用 `pnpm verify`（pnpm 11 内置的 `pnpm ci` 是干净安装，不是这个脚本）。
 - 所有公开包在 Changesets 的同一个 `fixed` 组里，统一版本发布。
 - 纯 TS 包用 tsup；Vue 包用 Vite lib mode，每个源模块单独输出，CSS 抽到 `dist/style.css`，JS 不引入 CSS。
 - 门禁：格式、lint（含分层规则）、类型检查、单测与覆盖率、一致性测试、构建、文档构建、API 快照、分层边界、publint + attw、隔离消费者验证、脚手架与代码生成产物验证、体积预算、Playwright e2e + axe。

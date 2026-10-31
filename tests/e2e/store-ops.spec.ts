@@ -205,9 +205,15 @@ test('orders sort by amount on the backend', async ({ page }) => {
   await amount.click()
   await expect(amount).toHaveAttribute('aria-sort', 'descending')
   await expect(time).toHaveAttribute('aria-sort', 'none')
-  const amounts = await page.locator('.hs-pro-table tbody tr td:nth-child(6)').allTextContents()
-  const values = amounts.map((text) => Number(text.replace(/[^\d.]/g, '')))
-  expect(values).toEqual([...values].sort((a, b) => b - a))
+  // The headers change at once; the rows follow when the backend answers.
+  const amounts = page.locator('.hs-pro-table tbody tr td:nth-child(6)')
+  await expect(async () => {
+    const values = (await amounts.allTextContents()).map((text) =>
+      Number(text.replace(/[^\d.]/g, ''))
+    )
+    expect(values.length).toBeGreaterThan(1)
+    expect(values).toEqual([...values].sort((a, b) => b - a))
+  }).toPass({ timeout: 8_000 })
   await expectAccessible(page)
 })
 

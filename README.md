@@ -53,7 +53,7 @@ scripts/             构建产物、发布包、消费者与体积检查
 
 ## 开发
 
-使用 Node 22.12 或 24，以及 `packageManager` 声明的 pnpm 版本。
+使用 Node 22.13 或 24，以及 `packageManager` 声明的 pnpm 版本。
 
 ```bash
 corepack enable

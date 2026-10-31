@@ -65,8 +65,9 @@ describe('createProject', () => {
     await createProject({ directory, ui: 'element-plus' })
 
     const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'))
+    const own = JSON.parse(await readFile(join(import.meta.dirname, '../package.json'), 'utf8'))
     expect(manifest.name).toMatch(/^create-hotshoe-/)
-    expect(manifest.dependencies['@hotshoe/vue']).toBe('^0.0.0')
+    expect(manifest.dependencies['@hotshoe/vue']).toBe(`^${own.version}`)
     expect(await readFile(join(directory, 'src/views/user/UserPage.vue'), 'utf8')).toContain(
       'HsCrudPage'
     )
