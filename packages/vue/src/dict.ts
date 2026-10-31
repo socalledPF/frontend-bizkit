@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import type { DictLoader, FieldOption } from '@bizkit/shared'
+import type { DictLoader, FieldOption } from '@hotshoe/shared'
 
 export type { DictLoader }
 
@@ -23,7 +23,7 @@ export function createDictStore(loader?: DictLoader): DictStore {
       if (!force && cache[type]) return Promise.resolve(cache[type])
       if (!force && pending.has(type)) return pending.get(type)!
       if (!loader) {
-        return Promise.reject(new Error(`[bizkit] No dict loader configured for "${type}".`))
+        return Promise.reject(new Error(`[hotshoe] No dict loader configured for "${type}".`))
       }
       const task = Promise.resolve(loader(type))
         .then((options) => {

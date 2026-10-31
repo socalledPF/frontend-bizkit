@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
 import { Button } from 'vant'
-import { buttonEmits, buttonProps } from '@bizkit/vue'
+import { buttonEmits, buttonProps } from '@hotshoe/vue'
 
 const props = defineProps(buttonProps)
 const emit = defineEmits(buttonEmits)
@@ -22,7 +22,7 @@ function click(event: MouseEvent) {
 
 <template>
   <Button
-    :class="{ 'bk-text-button': props.variant === 'text' }"
+    :class="{ 'hs-text-button': props.variant === 'text' }"
     :type="props.type"
     :size="props.size === 'small' ? 'small' : 'normal'"
     :loading="props.loading"

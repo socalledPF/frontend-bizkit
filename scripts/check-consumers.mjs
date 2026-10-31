@@ -26,9 +26,9 @@ const fixtures = [
   { name: 'naive', adapter: 'naiveAdapter', library: 'naive-ui' },
   { name: 'vant', adapter: 'vantAdapter', library: 'vant', css: 'vant/lib/index.css' }
 ]
-const selected = process.env.BIZKIT_CONSUMER
+const selected = process.env.HOTSHOE_CONSUMER
 const packages = await getPublishablePackages()
-const workspace = mkdtempSync(join(tmpdir(), 'bizkit-consumers-'))
+const workspace = mkdtempSync(join(tmpdir(), 'hotshoe-consumers-'))
 const tarballs = new Map()
 
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'inherit' })
@@ -40,7 +40,7 @@ function link(target, destination) {
 
 /** Peers come from the workspace install, or from a fresh install when versions are pinned. */
 function resolvePeers(fixture) {
-  if (!process.env.BIZKIT_TEST_VUE_VERSION && !process.env.BIZKIT_TEST_UI_VERSION) {
+  if (!process.env.HOTSHOE_TEST_VUE_VERSION && !process.env.HOTSHOE_TEST_UI_VERSION) {
     return {
       vue: resolve(rootDir, 'packages/vue/node_modules/vue'),
       axios: resolve(rootDir, 'packages/request/node_modules/axios'),
@@ -54,10 +54,10 @@ function resolvePeers(fixture) {
   const directory = join(workspace, `${fixture.name}-peers`)
   mkdirSync(directory, { recursive: true })
   const dependencies = {
-    vue: process.env.BIZKIT_TEST_VUE_VERSION || 'latest',
+    vue: process.env.HOTSHOE_TEST_VUE_VERSION || 'latest',
     axios: '^1.7.0',
     echarts: '^6.0.0',
-    [fixture.library]: process.env.BIZKIT_TEST_UI_VERSION || 'latest'
+    [fixture.library]: process.env.HOTSHOE_TEST_UI_VERSION || 'latest'
   }
   writeFileSync(join(directory, 'package.json'), JSON.stringify({ private: true, dependencies }))
   run('npm', ['install', '--no-package-lock', '--no-audit', '--no-fund'], directory)
@@ -81,24 +81,24 @@ function verify(fixture) {
     link(path, join(modules, ...name.split('/')))
   }
 
-  const adapterPackage = `@bizkit/${fixture.name}`
+  const adapterPackage = `@hotshoe/${fixture.name}`
   run(
     process.execPath,
     [
       '--input-type=module',
       '--eval',
       `
-import { BizField, BizPermission, BizProForm, createBizKit, useDownload, useForm, useTable, useUpload } from '@bizkit/vue'
-import { createModel, defineSchema } from '@bizkit/core'
-import { BUILTIN_VALUE_TYPES } from '@bizkit/shared'
-import { createRequest } from '@bizkit/request'
-import { formatMoney } from '@bizkit/utils'
-import { defineMetrics, formatMetric } from '@bizkit/charts-core'
-import { toElementPlusVars } from '@bizkit/theme'
-import { ruoyiDictLoader, ruoyiPermission, ruoyiRequestAdapter, ruoyiUploader } from '@bizkit/adapter-ruoyi'
+import { HsField, HsPermission, HsProForm, createHotshoe, useDownload, useForm, useTable, useUpload } from '@hotshoe/vue'
+import { createModel, defineSchema } from '@hotshoe/core'
+import { BUILTIN_VALUE_TYPES } from '@hotshoe/shared'
+import { createRequest } from '@hotshoe/request'
+import { formatMoney } from '@hotshoe/utils'
+import { defineMetrics, formatMetric } from '@hotshoe/charts-core'
+import { toElementPlusVars } from '@hotshoe/theme'
+import { ruoyiDictLoader, ruoyiPermission, ruoyiRequestAdapter, ruoyiUploader } from '@hotshoe/adapter-ruoyi'
 import { ${fixture.adapter} } from '${adapterPackage}'
 const client = createRequest({ adapter: ruoyiRequestAdapter() })
-const kit = createBizKit({
+const kit = createHotshoe({
   adapter: ${fixture.adapter}(),
   theme: { colorPrimary: '#123456' },
   dict: ruoyiDictLoader(client),
@@ -110,7 +110,7 @@ const model = createModel(defineSchema([{ prop: 'name', label: 'Name', defaultVa
 const checks = [
   kit.adapter.name === '${fixture.name}',
   missing.length === 0,
-  Boolean(BizField && BizProForm && BizPermission && useForm && useTable && useUpload && useDownload),
+  Boolean(HsField && HsProForm && HsPermission && useForm && useTable && useUpload && useDownload),
   kit.can('system:user:add') && !kit.can('system:user:remove'),
   model.name === 'x',
   typeof createRequest().get === 'function',
@@ -128,21 +128,21 @@ if (checks.includes(false)) throw new Error('ESM consumer failed for ${adapterPa
     join(directory, 'consumer.ts'),
     `
 import {
-  createBizKit,
+  createHotshoe,
   useForm,
   useTable,
   type FieldComponentProps,
   type FormController,
   type TableController,
   type UIAdapter
-} from '@bizkit/vue'
-import { defineSchema } from '@bizkit/core'
-import type { FieldSchema } from '@bizkit/shared'
-import { createRequest, type RequestClient } from '@bizkit/request'
-import type { ThemeTokens } from '@bizkit/theme'
-import { BizTrendChart, useChartData, type ChartDataController } from '@bizkit/charts'
-import { createTrendOption, type MetricInput } from '@bizkit/charts-core'
-import { createRealtimeHub, layoutStage, type RealtimeTopic } from '@bizkit/screen'
+} from '@hotshoe/vue'
+import { defineSchema } from '@hotshoe/core'
+import type { FieldSchema } from '@hotshoe/shared'
+import { createRequest, type RequestClient } from '@hotshoe/request'
+import type { ThemeTokens } from '@hotshoe/theme'
+import { HsTrendChart, useChartData, type ChartDataController } from '@hotshoe/charts'
+import { createTrendOption, type MetricInput } from '@hotshoe/charts-core'
+import { createRealtimeHub, layoutStage, type RealtimeTopic } from '@hotshoe/screen'
 import { ${fixture.adapter} } from '${adapterPackage}'
 
 interface User { id: number; name: string; enabled: boolean }
@@ -163,7 +163,7 @@ const option = createTrendOption({ data: [], dimension: 'day', series: [{ key: '
 const hub = createRealtimeHub<{ topic: string; data: number }>({ type: 'websocket', url: 'wss://x' })
 const follow = (): RealtimeTopic<number> => hub.useTopic<number>('orders')
 const stage = layoutStage({ width: 3840, height: 2160 }, { width: 1920, height: 1080 }, 'fit')
-void [createBizKit({ adapter, theme }), schema, props, makeForm, makeTable, BizTrendChart, metric, makeChart, option, follow, stage]
+void [createHotshoe({ adapter, theme }), schema, props, makeForm, makeTable, HsTrendChart, metric, makeChart, option, follow, stage]
 `
   )
   writeFileSync(
@@ -194,16 +194,16 @@ void [createBizKit({ adapter, theme }), schema, props, makeForm, makeTable, BizT
 import { createApp, h } from 'vue'
 ${fixture.css ? `import '${fixture.css}'` : ''}
 import '${adapterPackage}/style.css'
-import '@bizkit/charts/style.css'
-import '@bizkit/screen/style.css'
-import { BizField, BizProvider, createBizKit } from '@bizkit/vue'
-import { BizTrendChart } from '@bizkit/charts'
-import { BizScreen } from '@bizkit/screen'
+import '@hotshoe/charts/style.css'
+import '@hotshoe/screen/style.css'
+import { HsField, HsProvider, createHotshoe } from '@hotshoe/vue'
+import { HsTrendChart } from '@hotshoe/charts'
+import { HsScreen } from '@hotshoe/screen'
 import { ${fixture.adapter} } from '${adapterPackage}'
-const chart = h(BizTrendChart, { data: [{ day: 'Mon', sales: 1 }], dimension: 'day', series: [{ key: 'sales' }] })
-const field = () => [h(BizField, { valueType: 'text', readonly: true }), chart, h(BizScreen, null, () => 'screen')]
-const kit = createBizKit({ adapter: ${fixture.adapter}() })
-const root = kit.resolveComponent('Provider') ? () => h(BizProvider, null, { default: field }) : field
+const chart = h(HsTrendChart, { data: [{ day: 'Mon', sales: 1 }], dimension: 'day', series: [{ key: 'sales' }] })
+const field = () => [h(HsField, { valueType: 'text', readonly: true }), chart, h(HsScreen, null, () => 'screen')]
+const kit = createHotshoe({ adapter: ${fixture.adapter}() })
+const root = kit.resolveComponent('Provider') ? () => h(HsProvider, null, { default: field }) : field
 createApp({ render: root }).use(kit).mount('#app')
 `
   )
@@ -217,14 +217,14 @@ createApp({ render: root }).use(kit).mount('#app')
     .filter((file) => file.endsWith('.css'))
     .map((file) => readFileSync(join(assets, file), 'utf8'))
     .join('\n')
-  if (!css.includes('.bk-field-readonly')) {
+  if (!css.includes('.hs-field-readonly')) {
     throw new Error(`${adapterPackage}/style.css did not reach the consumer bundle`)
   }
-  if (!css.includes('.bk-chart')) {
-    throw new Error('@bizkit/charts/style.css did not reach the consumer bundle')
+  if (!css.includes('.hs-chart')) {
+    throw new Error('@hotshoe/charts/style.css did not reach the consumer bundle')
   }
-  if (!css.includes('.bk-screen')) {
-    throw new Error('@bizkit/screen/style.css did not reach the consumer bundle')
+  if (!css.includes('.hs-screen')) {
+    throw new Error('@hotshoe/screen/style.css did not reach the consumer bundle')
   }
   console.log(`Validated isolated ${fixture.name} consumer.`)
 }

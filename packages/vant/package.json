@@ -1,16 +1,22 @@
 {
-  "name": "@bizkit/vant",
+  "name": "@hotshoe/vant",
   "version": "0.0.0",
-  "description": "Vant 4 adapter and mobile views for bizkit.",
-  "license": "UNLICENSED",
+  "description": "Vant 4 adapter and mobile views for hotshoe.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/vant"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "vue",
     "vant",
     "mobile"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -37,17 +43,17 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/core": "workspace:*",
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/theme": "workspace:*",
-    "@bizkit/vue": "workspace:*"
+    "@hotshoe/core": "workspace:*",
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/theme": "workspace:*",
+    "@hotshoe/vue": "workspace:*"
   },
   "peerDependencies": {
     "vant": "^4.9.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@bizkit-internal/conformance": "workspace:*",
+    "@hotshoe-internal/conformance": "workspace:*",
     "vant": "^4.10.2",
     "vue": "^3.5.41"
   }

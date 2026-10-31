@@ -4,13 +4,13 @@ import type {
   PermissionRequirement,
   UploadRequest,
   ValueType
-} from '@bizkit/shared'
-import type { Translator } from '@bizkit/core'
-import type { ThemeTokens } from '@bizkit/theme'
+} from '@hotshoe/shared'
+import type { Translator } from '@hotshoe/core'
+import type { ThemeTokens } from '@hotshoe/theme'
 import type { FeedbackService, ProComponentName, UIAdapter } from './adapter'
 import type { DictStore } from './dict'
 
-export interface BizKitContext {
+export interface HotshoeContext {
   readonly adapter: UIAdapter
   readonly feedback: FeedbackService
   readonly t: Translator
@@ -26,14 +26,14 @@ export interface BizKitContext {
   resolveComponent(name: ProComponentName): Component | undefined
 }
 
-export const BIZKIT_KEY: InjectionKey<BizKitContext> = Symbol('bizkit')
+export const HOTSHOE_KEY: InjectionKey<HotshoeContext> = Symbol('hotshoe')
 
-export function useBizKit(): BizKitContext {
-  const kit = inject(BIZKIT_KEY, null)
-  if (!kit) throw new Error('[bizkit] createBizKit() is not installed on this app.')
+export function useHotshoe(): HotshoeContext {
+  const kit = inject(HOTSHOE_KEY, null)
+  if (!kit) throw new Error('[hotshoe] createHotshoe() is not installed on this app.')
   return kit
 }
 
 export function useDict(): DictStore {
-  return useBizKit().dict
+  return useHotshoe().dict
 }

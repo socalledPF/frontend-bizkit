@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import {
-  BizDescriptions,
-  BizModalForm,
-  BizPermission,
-  BizProTable,
-  BizQueryForm,
+  HsDescriptions,
+  HsModalForm,
+  HsPermission,
+  HsProTable,
+  HsQueryForm,
   useDownload,
   useTable
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { mockApi } from './mock'
 import PageHeader from './PageHeader.vue'
 import PgIcon from './PgIcon.vue'
@@ -39,11 +39,11 @@ async function removeRows(rows: User[]) {
       title="用户管理"
       title-id="crud-title"
       description="一份 userSchema 同时驱动查询表单、表格、编辑弹窗与详情。"
-      :apis="['useTable', 'BizQueryForm', 'BizProTable', 'BizModalForm', 'BizDescriptions']"
+      :apis="['useTable', 'HsQueryForm', 'HsProTable', 'HsModalForm', 'HsDescriptions']"
     />
 
     <div class="pg-card crud__query">
-      <BizQueryForm
+      <HsQueryForm
         :form="query"
         :loading="table.loading"
         @search="table.search()"
@@ -52,7 +52,7 @@ async function removeRows(rows: User[]) {
     </div>
 
     <section class="pg-card crud__table" aria-labelledby="table-title">
-      <BizProTable
+      <HsProTable
         :table="table"
         :schema="userSchema"
         selection
@@ -89,14 +89,14 @@ async function removeRows(rows: User[]) {
             >
               <PgIcon name="download" :size="14" />导出
             </button>
-            <BizPermission permission="system:user:import">
+            <HsPermission permission="system:user:import">
               <button type="button" class="pg-button">
                 <PgIcon name="upload" :size="14" />导入
               </button>
               <template #fallback>
                 <span class="crud__no-access"><PgIcon name="lock" :size="14" />无导入权限</span>
               </template>
-            </BizPermission>
+            </HsPermission>
             <span class="crud__selected">已选 {{ selected.length }} 项</span>
             <button
               type="button"
@@ -119,17 +119,17 @@ async function removeRows(rows: User[]) {
             删除
           </button>
         </template>
-      </BizProTable>
+      </HsProTable>
     </section>
 
     <section v-if="viewing" class="pg-card crud__detail" aria-label="用户详情">
-      <BizDescriptions :schema="userSchema" :data="viewing" :title="`用户详情 · ${viewing.name}`" />
+      <HsDescriptions :schema="userSchema" :data="viewing" :title="`用户详情 · ${viewing.name}`" />
       <button type="button" class="pg-button crud__close" @click="viewing = undefined">
         关闭详情
       </button>
     </section>
 
-    <BizModalForm
+    <HsModalForm
       v-model:open="editing"
       :title="editingId ? '编辑用户' : '新增用户'"
       :form="editor"
@@ -149,7 +149,7 @@ async function removeRows(rows: User[]) {
 }
 
 /* Naive's query form has no bottom margin of its own; Element Plus keeps one per row. */
-.crud__query .bk-query-form {
+.crud__query .hs-query-form {
   padding-bottom: 16px;
 }
 
@@ -157,11 +157,11 @@ async function removeRows(rows: User[]) {
   margin-bottom: 0;
 }
 
-.crud__query .bk-query-grid {
+.crud__query .hs-query-grid {
   row-gap: 14px;
 }
 
-.crud__query .bk-query-actions {
+.crud__query .hs-query-actions {
   margin-bottom: 0;
 }
 

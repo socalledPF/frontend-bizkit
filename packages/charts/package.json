@@ -1,17 +1,23 @@
 {
-  "name": "@bizkit/charts",
+  "name": "@hotshoe/charts",
   "version": "0.0.0",
-  "description": "ECharts components for bizkit: themed charts, metric cards and chart panels on any adapter.",
-  "license": "UNLICENSED",
+  "description": "ECharts components for hotshoe: themed charts, metric cards and chart panels on any adapter.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/charts"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "vue",
     "charts",
     "echarts",
     "dashboard"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -38,12 +44,12 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/charts-core": "workspace:*",
-    "@bizkit/core": "workspace:*",
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/theme": "workspace:*",
-    "@bizkit/utils": "workspace:*",
-    "@bizkit/vue": "workspace:*"
+    "@hotshoe/charts-core": "workspace:*",
+    "@hotshoe/core": "workspace:*",
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/theme": "workspace:*",
+    "@hotshoe/utils": "workspace:*",
+    "@hotshoe/vue": "workspace:*"
   },
   "peerDependencies": {
     "echarts": "^6.0.0",

@@ -2,18 +2,18 @@
 import { ref } from 'vue'
 import { NButton, NForm, NFormItem } from 'naive-ui'
 import {
-  BizField,
+  HsField,
   fieldBindings,
   queryFormEmits,
   queryFormProps,
-  useBizKit,
+  useHotshoe,
   useQueryLayout
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { restoreLabelWidth } from './labels'
 
 const props = defineProps(queryFormProps)
 const emit = defineEmits(queryFormEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const root = ref<HTMLElement>()
 const { columns, visible, collapsible, expanded, spanOf, toggle } = useQueryLayout(
   root,
@@ -32,14 +32,14 @@ function reset() {
 </script>
 
 <template>
-  <div ref="root" class="bk-query-form">
+  <div ref="root" class="hs-query-form">
     <NForm
       label-placement="left"
       :label-width="props.labelWidth ?? 'auto'"
       :show-feedback="false"
       @submit.prevent="search"
     >
-      <div class="bk-query-grid" :style="{ '--bk-query-columns': columns }">
+      <div class="hs-query-grid" :style="{ '--hs-query-columns': columns }">
         <NFormItem
           v-for="field in visible"
           :key="field.prop"
@@ -57,12 +57,12 @@ function reset() {
               setValue: (value: unknown) => props.form.setValue(field.prop, value)
             }"
           >
-            <BizField
+            <HsField
               v-bind="fieldBindings(props.form, field, { fieldProps: { clearable: true } })"
             />
           </slot>
         </NFormItem>
-        <div class="bk-query-actions">
+        <div class="hs-query-actions">
           <NButton type="primary" attr-type="submit" :loading="props.loading">
             {{ t('common.search') }}
           </NButton>
@@ -72,12 +72,12 @@ function reset() {
             text
             type="primary"
             attr-type="button"
-            class="bk-query-toggle"
+            class="hs-query-toggle"
             :aria-expanded="expanded"
             @click="toggle"
           >
             {{ t(expanded ? 'common.collapse' : 'common.expand') }}
-            <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="hs-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </NButton>

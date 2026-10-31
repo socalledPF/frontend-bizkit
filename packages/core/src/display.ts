@@ -1,5 +1,5 @@
-import type { DisplayFormat, FieldOption, OptionTone, Recordable, ValueType } from '@bizkit/shared'
-import { formatDate, formatMoney, formatPercent } from '@bizkit/utils'
+import type { DisplayFormat, FieldOption, OptionTone, Recordable, ValueType } from '@hotshoe/shared'
+import { formatDate, formatMoney, formatPercent } from '@hotshoe/utils'
 import type { Translator } from './locale'
 import { findOption } from './options'
 import { isEmptyValue } from './value'

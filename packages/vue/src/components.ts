@@ -1,6 +1,6 @@
 import { defineComponent, h, warn, type ComponentObjectPropsOptions } from 'vue'
 import type { ProComponentName } from './adapter'
-import { useBizKit } from './context'
+import { useHotshoe } from './context'
 import {
   buttonProps,
   descriptionsProps,
@@ -18,15 +18,15 @@ import {
  */
 function adapterComponent<P extends ComponentObjectPropsOptions>(name: ProComponentName, props: P) {
   return defineComponent({
-    name: `Biz${name}`,
+    name: `Hs${name}`,
     inheritAttrs: false,
     props,
     setup(componentProps, { attrs, slots }) {
-      const kit = useBizKit()
+      const kit = useHotshoe()
       return () => {
         const implementation = kit.resolveComponent(name)
         if (!implementation) {
-          warn(`[bizkit] Adapter "${kit.adapter.name}" does not implement ${name}.`)
+          warn(`[hotshoe] Adapter "${kit.adapter.name}" does not implement ${name}.`)
           return null
         }
         return h(implementation, { ...attrs, ...componentProps }, slots)
@@ -35,25 +35,25 @@ function adapterComponent<P extends ComponentObjectPropsOptions>(name: ProCompon
   })
 }
 
-export const BizButton = adapterComponent('Button', buttonProps)
-export const BizPopover = adapterComponent('Popover', popoverProps)
+export const HsButton = adapterComponent('Button', buttonProps)
+export const HsPopover = adapterComponent('Popover', popoverProps)
 /** Applies the adapter's locale and theme configuration to its subtree. */
-export const BizProvider = adapterComponent('Provider', {})
-export const BizProForm = adapterComponent('ProForm', proFormProps)
-export const BizQueryForm = adapterComponent('QueryForm', queryFormProps)
-export const BizProTable = adapterComponent('ProTable', proTableProps)
-export const BizProList = adapterComponent('ProList', proListProps)
-export const BizDescriptions = adapterComponent('Descriptions', descriptionsProps)
-export const BizModalForm = adapterComponent('ModalForm', modalFormProps)
+export const HsProvider = adapterComponent('Provider', {})
+export const HsProForm = adapterComponent('ProForm', proFormProps)
+export const HsQueryForm = adapterComponent('QueryForm', queryFormProps)
+export const HsProTable = adapterComponent('ProTable', proTableProps)
+export const HsProList = adapterComponent('ProList', proListProps)
+export const HsDescriptions = adapterComponent('Descriptions', descriptionsProps)
+export const HsModalForm = adapterComponent('ModalForm', modalFormProps)
 
 export const adapterComponents = {
-  BizButton,
-  BizPopover,
-  BizProvider,
-  BizProForm,
-  BizQueryForm,
-  BizProTable,
-  BizProList,
-  BizDescriptions,
-  BizModalForm
+  HsButton,
+  HsPopover,
+  HsProvider,
+  HsProForm,
+  HsQueryForm,
+  HsProTable,
+  HsProList,
+  HsDescriptions,
+  HsModalForm
 }

@@ -1,5 +1,5 @@
-import type { FieldOption, UploadItem } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
+import type { FieldOption, UploadItem } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
 import { departmentOptions, mockApi, regionOptions } from './mock'
 
 export interface DemoProfile {

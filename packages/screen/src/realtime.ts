@@ -1,5 +1,5 @@
 import { getCurrentScope, onScopeDispose, reactive, shallowRef, watch } from 'vue'
-import type { MaybePromise } from '@bizkit/shared'
+import type { MaybePromise } from '@hotshoe/shared'
 
 /** `paused` means disconnected on purpose while the page is hidden. */
 export type RealtimeStatus = 'connecting' | 'open' | 'reconnecting' | 'paused' | 'closed'

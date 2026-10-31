@@ -35,7 +35,7 @@ describe('generateCrud (ruoyi)', () => {
   const schema = files['schema.ts']
 
   it('maps properties to typed fields with rules and facets', () => {
-    expect(schema).toContain("import { ruoyiDateRange } from '@bizkit/adapter-ruoyi'")
+    expect(schema).toContain("import { ruoyiDateRange } from '@hotshoe/adapter-ruoyi'")
     expect(schema).toContain('export interface User {')
     expect(schema).toContain('  userId?: number')
     expect(schema).toContain('  userName: string')
@@ -79,7 +79,7 @@ describe('generateCrud (ruoyi)', () => {
       "request.delete(`/system/user/${rows.map((row) => row.userId).join(',')}`)"
     )
     expect(files['api.ts']).toContain("export: ruoyiExport(request, '/system/user/export')")
-    expect(files['api.ts']).toContain("import { request } from '../../bizkit'")
+    expect(files['api.ts']).toContain("import { request } from '../../hotshoe'")
     expect(files['api.ts']).not.toMatch(/,\s*,/)
     expect(files['Page.vue']).toContain('entity="用户"')
     expect(files['Page.vue']).toContain('row-key="userId"')
@@ -99,14 +99,14 @@ describe('generateCrud options', () => {
     })
 
     expect(files['api.ts']).toContain(
-      "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@bizkit/adapter-ruoyi'"
+      "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@hotshoe/adapter-ruoyi'"
     )
     expect(files['api.ts']).toContain("import: ruoyiImport(request, '/system/user/importData')")
     expect(files['api.ts']).toContain(
       "importTemplate: ruoyiImportTemplate(request, '/system/user/importTemplate', '用户导入模板.xlsx')"
     )
     expect(files['Page.vue']).toContain(
-      "import { BizCrudPage, type CrudPermissions } from '@bizkit/vue'"
+      "import { HsCrudPage, type CrudPermissions } from '@hotshoe/vue'"
     )
     expect(files['Page.vue']).toContain(
       "  remove: 'system:user:remove',\n  export: 'system:user:export',\n  import: 'system:user:import'"
@@ -151,7 +151,7 @@ describe('generateCrud options', () => {
     for (const operation of ['create:', 'update:', 'remove:', 'import:']) {
       expect(files['api.ts']).not.toContain(operation)
     }
-    expect(files['api.ts']).toContain("import { ruoyiExport } from '@bizkit/adapter-ruoyi'")
+    expect(files['api.ts']).toContain("import { ruoyiExport } from '@hotshoe/adapter-ruoyi'")
     expect(files['Page.vue']).toContain(
       "const permissions: CrudPermissions = {\n  export: 'store:order:export'\n}"
     )
@@ -241,7 +241,7 @@ describe('cli', () => {
   })
 
   it('writes the generated files and reports errors', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'bizkit-codegen-'))
+    const directory = await mkdtemp(join(tmpdir(), 'hotshoe-codegen-'))
     const input = join(directory, 'api.json')
     await writeFile(input, JSON.stringify(doc))
     const logger = { log: vi.fn(), error: vi.fn() }

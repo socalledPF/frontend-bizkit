@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Cell, CellGroup, Checkbox, CheckboxGroup } from 'vant'
-import type { FieldOption, FieldOptionValue } from '@bizkit/shared'
-import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
+import type { FieldOption, FieldOptionValue } from '@hotshoe/shared'
+import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 import PopupField from './PopupField.vue'
 import SheetToolbar from './SheetToolbar.vue'
 import { usePickerProps } from './picker'
@@ -33,7 +33,7 @@ function confirm() {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <PopupField
     v-else
     v-model:open="open"
@@ -45,7 +45,7 @@ function confirm() {
     :field-attrs="fieldAttrs"
   >
     <SheetToolbar :title="props.label" @cancel="open = false" @confirm="confirm" />
-    <CheckboxGroup v-model="draft" :aria-label="props.label" class="bk-option-sheet">
+    <CheckboxGroup v-model="draft" :aria-label="props.label" class="hs-option-sheet">
       <CellGroup>
         <Cell
           v-for="option in props.options"

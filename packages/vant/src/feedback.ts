@@ -1,5 +1,5 @@
 import { showConfirmDialog, showToast } from 'vant'
-import type { AdapterFeedback, FeedbackType } from '@bizkit/vue'
+import type { AdapterFeedback, FeedbackType } from '@hotshoe/vue'
 
 const toastTypes: Record<FeedbackType, 'text' | 'success' | 'fail'> = {
   info: 'text',

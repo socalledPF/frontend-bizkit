@@ -8,7 +8,7 @@ import type {
   QueryFacet,
   Recordable,
   SchemaView
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 import { asRow, cloneValue, isEmptyValue } from './value'
 
 /** Identity helper that pins the model type so `prop` is checked against it. */

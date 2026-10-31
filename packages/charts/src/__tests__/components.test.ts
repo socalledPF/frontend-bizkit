@@ -2,22 +2,22 @@ import { defineComponent, h, nextTick, ref, type Component } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { init } from 'echarts/core'
-import { defineMetrics, trendTable } from '@bizkit/charts-core'
-import { chartColors, darkTokens, lightTokens } from '@bizkit/theme'
+import { defineMetrics, trendTable } from '@hotshoe/charts-core'
+import { chartColors, darkTokens, lightTokens } from '@hotshoe/theme'
 import {
   buttonProps,
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   proListProps,
   proTableProps,
-  type BizKitOptions
-} from '@bizkit/vue'
+  type HotshoeOptions
+} from '@hotshoe/vue'
 import {
-  BizChart,
-  BizChartPanel,
-  BizMetricCard,
-  BizRankChart,
-  BizTrendChart,
+  HsChart,
+  HsChartPanel,
+  HsMetricCard,
+  HsRankChart,
+  HsTrendChart,
   provideChartInit,
   provideChartTheme,
   registerCharts
@@ -72,8 +72,8 @@ const ProList = defineComponent({
     )
 })
 
-function kit(options: Partial<BizKitOptions> = {}, platform: 'pc' | 'mobile' = 'pc') {
-  return createBizKit({
+function kit(options: Partial<HotshoeOptions> = {}, platform: 'pc' | 'mobile' = 'pc') {
+  return createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,
@@ -96,10 +96,10 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('BizChart', () => {
+describe('HsChart', () => {
   it('draws the option with a theme from the tokens and works without a kit', async () => {
     const option = { series: [] }
-    const wrapper = mount(BizChart, { props: { option, ariaLabel: 'Sales', height: 200 } })
+    const wrapper = mount(HsChart, { props: { option, ariaLabel: 'Sales', height: 200 } })
 
     expect(last().theme.color).toEqual([...chartColors.light])
     expect(last().options).toEqual({ renderer: 'canvas' })
@@ -123,7 +123,7 @@ describe('BizChart', () => {
   })
 
   it('shows the first load, then dims instead of flashing on reloads', async () => {
-    const wrapper = mount(BizChart, {
+    const wrapper = mount(HsChart, {
       props: { option: {}, loading: true, empty: true },
       global: { plugins: [kit()] }
     })
@@ -134,7 +134,7 @@ describe('BizChart', () => {
     expect(wrapper.text()).toBe('No data')
     await wrapper.setProps({ empty: false, loading: true })
     expect(wrapper.text()).toBe('')
-    expect(wrapper.classes()).toContain('bk-chart--busy')
+    expect(wrapper.classes()).toContain('hs-chart--busy')
 
     await wrapper.setProps({ loading: false, error: new Error('500') })
     expect(wrapper.get('[role="alert"]').text()).toBe('Failed to load the chart')
@@ -143,7 +143,7 @@ describe('BizChart', () => {
   })
 
   it('follows the kit theme, a local override and theme switches', async () => {
-    mount(BizChart, { props: { option: {} }, global: { plugins: [kit({ theme: darkTokens })] } })
+    mount(HsChart, { props: { option: {} }, global: { plugins: [kit({ theme: darkTokens })] } })
     expect(last().theme.color).toEqual([...chartColors.dark])
 
     const tokens = ref(lightTokens)
@@ -151,7 +151,7 @@ describe('BizChart', () => {
       defineComponent({
         setup() {
           provideChartTheme(tokens)
-          return () => h(BizChart, { option: {}, renderer: 'svg' })
+          return () => h(HsChart, { option: {}, renderer: 'svg' })
         }
       })
     )
@@ -171,7 +171,7 @@ describe('BizChart', () => {
       defineComponent({
         setup() {
           provideChartInit(() => ({ devicePixelRatio: ratio.value }))
-          return () => h(BizChart, { option: {} })
+          return () => h(HsChart, { option: {} })
         }
       })
     )
@@ -184,7 +184,7 @@ describe('BizChart', () => {
   })
 
   it('re-emits clicks, exposes a PNG on the surface color and lets apps register modules', () => {
-    const wrapper = mount(BizChart, { props: { option: {} } })
+    const wrapper = mount(HsChart, { props: { option: {} } })
     last().emit('click', { name: 'Mon' })
     expect(wrapper.emitted('click')).toEqual([[{ name: 'Mon' }]])
     expect(wrapper.emitted('ready')).toHaveLength(1)
@@ -199,7 +199,7 @@ describe('BizChart', () => {
   })
 })
 
-describe('BizChart observers', () => {
+describe('HsChart observers', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('waits until the chart is visible, then follows its size', async () => {
@@ -226,7 +226,7 @@ describe('BizChart observers', () => {
         disconnect = disconnect
       }
     )
-    const wrapper = mount(BizChart, { props: { option: {} } })
+    const wrapper = mount(HsChart, { props: { option: {} } })
     expect(charts).toHaveLength(0)
 
     reveal([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver)
@@ -242,9 +242,9 @@ describe('BizChart observers', () => {
   })
 })
 
-describe('BizMetricCard', () => {
+describe('HsMetricCard', () => {
   it('formats the value, the change and the progress toward the target', () => {
-    const wrapper = mount(BizMetricCard, {
+    const wrapper = mount(HsMetricCard, {
       props: {
         metric: metrics.revenue,
         value: 1250,
@@ -257,18 +257,18 @@ describe('BizMetricCard', () => {
     })
 
     expect(wrapper.get('h3').text()).toBe('Revenue')
-    expect(wrapper.get('.bk-metric__value').text()).toBe('$1,250.00')
-    expect(wrapper.find('.bk-metric__unit').exists()).toBe(false)
-    const change = wrapper.get('.bk-metric__change')
+    expect(wrapper.get('.hs-metric__value').text()).toBe('$1,250.00')
+    expect(wrapper.find('.hs-metric__unit').exists()).toBe(false)
+    const change = wrapper.get('.hs-metric__change')
     expect(change.classes()).toContain('is-success')
     expect(change.text()).toBe('up +25.0%')
-    expect(wrapper.get('.bk-metric__delta .bk-metric__period').text()).toBe('vs last week')
+    expect(wrapper.get('.hs-metric__delta .hs-metric__period').text()).toBe('vs last week')
     const progress = wrapper.get('[role="progressbar"]')
     expect(progress.attributes()).toMatchObject({
       'aria-label': 'Revenue Completion',
       'aria-valuenow': '50'
     })
-    expect(wrapper.findAll('.bk-metric__goal span').map((span) => span.text())).toEqual([
+    expect(wrapper.findAll('.hs-metric__goal span').map((span) => span.text())).toEqual([
       'Target $2,500.00',
       '50%'
     ])
@@ -276,38 +276,38 @@ describe('BizMetricCard', () => {
   })
 
   it('treats a rise as bad news when the metric says so and shows its status', () => {
-    const wrapper = mount(BizMetricCard, {
+    const wrapper = mount(HsMetricCard, {
       props: { metric: metrics.refunds, label: 'Refunds', value: 0.08, rate: 0.6 },
       global: { plugins: [kit()] }
     })
 
     expect(wrapper.get('h3').text()).toBe('Refunds')
-    expect(wrapper.get('.bk-metric__status').text()).toBe('High')
-    expect(wrapper.get('.bk-metric__status').classes()).toContain('is-danger')
+    expect(wrapper.get('.hs-metric__status').text()).toBe('High')
+    expect(wrapper.get('.hs-metric__status').classes()).toContain('is-danger')
     // The unit is split off the figure so it can be set smaller.
-    expect(wrapper.get('.bk-metric__value').text()).toBe('8.0%')
-    expect(wrapper.get('.bk-metric__unit').text()).toBe('%')
-    expect(wrapper.get('.bk-metric__change').classes()).toContain('is-danger')
+    expect(wrapper.get('.hs-metric__value').text()).toBe('8.0%')
+    expect(wrapper.get('.hs-metric__unit').text()).toBe('%')
+    expect(wrapper.get('.hs-metric__change').classes()).toContain('is-danger')
     expect(wrapper.find('[role="progressbar"]').exists()).toBe(false)
     expect(charts).toHaveLength(0)
   })
 
   it('reports failures and marks reloads as busy', () => {
-    const failed = mount(BizMetricCard, {
+    const failed = mount(HsMetricCard, {
       props: { metric: metrics.revenue, error: new Error('x') }
     })
     expect(failed.get('[role="alert"]').text()).toBe('图表加载失败')
-    expect(failed.find('.bk-metric__delta').exists()).toBe(false)
+    expect(failed.find('.hs-metric__delta').exists()).toBe(false)
 
-    const busy = mount(BizMetricCard, { props: { metric: metrics.revenue, loading: true } })
+    const busy = mount(HsMetricCard, { props: { metric: metrics.revenue, loading: true } })
     expect(busy.attributes('aria-busy')).toBe('true')
-    expect(busy.get('.bk-metric__value').text()).toBe('-')
+    expect(busy.get('.hs-metric__value').text()).toBe('-')
   })
 })
 
-describe('BizTrendChart and BizRankChart', () => {
+describe('HsTrendChart and HsRankChart', () => {
   it('builds the trend option in the kit locale and reports empty data', async () => {
-    const wrapper = mount(BizTrendChart, {
+    const wrapper = mount(HsTrendChart, {
       props: {
         data: [{ day: 'Mon', revenue: 12000 }],
         dimension: 'day',
@@ -327,20 +327,20 @@ describe('BizTrendChart and BizRankChart', () => {
 
   it('sizes the rank chart to its bars and folds the rest into Others', () => {
     const data = Array.from({ length: 5 }, (_, index) => ({ name: `r${index}`, value: index }))
-    const wrapper = mount(BizRankChart, {
+    const wrapper = mount(HsRankChart, {
       props: { data, topN: 3 },
       global: { plugins: [kit()] }
     })
     expect(wrapper.attributes('style')).toContain('height: 144px')
     expect(last().setOption.mock.calls[0][0].yAxis.data).toEqual(['r4', 'r3', 'r2', 'Others'])
 
-    const plain = mount(BizRankChart, { props: { data: [], others: false, height: 90 } })
+    const plain = mount(HsRankChart, { props: { data: [], others: false, height: 90 } })
     expect(plain.attributes('style')).toContain('height: 90px')
     expect(plain.text()).toBe('暂无数据')
   })
 })
 
-describe('BizChartPanel', () => {
+describe('HsChartPanel', () => {
   const data = [
     { day: 'Mon', revenue: 1200 },
     { day: 'Tue', revenue: 1500 }
@@ -348,9 +348,9 @@ describe('BizChartPanel', () => {
   const table = trendTable({ data, dimension: 'day', series: [{ key: 'revenue' }], metrics }, 'Day')
 
   function mountPanel(props: Record<string, unknown> = {}, platform: 'pc' | 'mobile' = 'pc') {
-    return mount(BizChartPanel as Component, {
+    return mount(HsChartPanel as Component, {
       props: { title: 'Revenue trend', table, ...props },
-      slots: { default: () => h(BizChart, { option: {} }) },
+      slots: { default: () => h(HsChart, { option: {} }) },
       attachTo: document.body,
       global: { plugins: [kit({}, platform)] }
     })

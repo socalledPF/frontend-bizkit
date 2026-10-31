@@ -2,21 +2,21 @@
 import { computed, shallowRef } from 'vue'
 import { ElSegmented } from 'element-plus'
 import {
-  BizChart,
-  BizChartPanel,
-  BizMetricCard,
-  BizRankChart,
-  BizTrendChart,
+  HsChart,
+  HsChartPanel,
+  HsMetricCard,
+  HsRankChart,
+  HsTrendChart,
   useChartData
-} from '@bizkit/charts'
+} from '@hotshoe/charts'
 import {
   createPieOption,
   rankTable,
   trendTable,
   type RankItem,
   type TrendSeries
-} from '@bizkit/charts-core'
-import { request } from '@/bizkit'
+} from '@hotshoe/charts-core'
+import { request } from '@/hotshoe'
 import { useUserStore } from '@/stores/user'
 import { metrics, type MetricKey } from './metrics'
 
@@ -83,7 +83,7 @@ const channelOption = computed(() =>
     </div>
 
     <div class="dashboard__cards">
-      <BizMetricCard
+      <HsMetricCard
         v-for="card in cards"
         :key="card.key"
         :metric="metrics[card.key]"
@@ -98,7 +98,7 @@ const channelOption = computed(() =>
     </div>
 
     <div class="dashboard__row">
-      <BizChartPanel
+      <HsChartPanel
         class="dashboard__wide"
         title="订单趋势"
         description="每日下单与支付订单，单位：单"
@@ -108,7 +108,7 @@ const channelOption = computed(() =>
         :updated-at="trend.updatedAt"
         @refresh="trend.refresh()"
       >
-        <BizTrendChart
+        <HsTrendChart
           :data="trend.data ?? []"
           dimension="day"
           :series="series"
@@ -117,20 +117,20 @@ const channelOption = computed(() =>
           :error="trend.error"
           aria-label="每日订单趋势"
         />
-      </BizChartPanel>
-      <BizChartPanel title="渠道占比" description="按订单数" :table="channelRows">
-        <BizChart
+      </HsChartPanel>
+      <HsChartPanel title="渠道占比" description="按订单数" :table="channelRows">
+        <HsChart
           :option="channelOption"
           :height="300"
           :loading="channels.loading"
           :error="channels.error"
           aria-label="各渠道订单占比"
         />
-      </BizChartPanel>
+      </HsChartPanel>
     </div>
 
-    <BizChartPanel title="门店销售额排行" description="前 8 家门店，其余合并" :table="shopRows">
-      <BizRankChart
+    <HsChartPanel title="门店销售额排行" description="前 8 家门店，其余合并" :table="shopRows">
+      <HsRankChart
         :data="shops.data ?? []"
         :metric="metrics.revenue"
         :top-n="8"
@@ -138,7 +138,7 @@ const channelOption = computed(() =>
         :error="shops.error"
         aria-label="门店销售额排行"
       />
-    </BizChartPanel>
+    </HsChartPanel>
   </div>
 </template>
 

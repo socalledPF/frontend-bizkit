@@ -1,4 +1,4 @@
-.bk-field-readonly {
+.hs-field-readonly {
   display: inline-block;
   min-height: 1.5em;
   line-height: 1.5;
@@ -7,32 +7,32 @@
 }
 
 /* Border-box: the date range editor is content-box and would overflow by its padding. */
-.bk-field-block.bk-field-block {
+.hs-field-block.hs-field-block {
   box-sizing: border-box;
   width: 100%;
 }
 
-.bk-form-grid {
+.hs-form-grid {
   display: grid;
-  grid-template-columns: repeat(var(--bk-form-columns, 1), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--hs-form-columns, 1), minmax(0, 1fr));
   column-gap: 16px;
 }
 
-.bk-form-tip {
+.hs-form-tip {
   margin-top: 4px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 1.5;
 }
 
-.bk-query-grid {
+.hs-query-grid {
   display: grid;
-  grid-template-columns: repeat(var(--bk-query-columns, 4), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--hs-query-columns, 4), minmax(0, 1fr));
   column-gap: 16px;
 }
 
 /* Auto-placed into the last column of the current row, or the next row when full. */
-.bk-query-actions {
+.hs-query-actions {
   display: flex;
   grid-column-end: -1;
   justify-content: flex-end;
@@ -40,11 +40,11 @@
   margin-bottom: 18px;
 }
 
-.bk-query-actions .el-button + .el-button {
+.hs-query-actions .el-button + .el-button {
   margin-left: 0;
 }
 
-.bk-query-toggle__icon {
+.hs-query-toggle__icon {
   width: 14px;
   height: 14px;
   margin-left: 2px;
@@ -56,17 +56,17 @@
   transition: transform 0.2s;
 }
 
-.bk-query-toggle[aria-expanded='true'] .bk-query-toggle__icon {
+.hs-query-toggle[aria-expanded='true'] .hs-query-toggle__icon {
   transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bk-query-toggle__icon {
+  .hs-query-toggle__icon {
     transition: none;
   }
 }
 
-.bk-pro-table__toolbar {
+.hs-pro-table__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -75,34 +75,34 @@
   margin-bottom: 12px;
 }
 
-.bk-pro-table__actions {
+.hs-pro-table__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;
 }
 
-.bk-pro-table__actions .el-button + .el-button {
+.hs-pro-table__actions .el-button + .el-button {
   margin-left: 0;
 }
 
-.bk-pro-table__pagination {
+.hs-pro-table__pagination {
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
   overflow-x: auto;
 }
 
-.bk-value-tags {
+.hs-value-tags {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.bk-upload__input {
+.hs-upload__input {
   display: none;
 }
 
-.bk-upload__list {
+.hs-upload__list {
   display: grid;
   gap: 6px;
   margin: 8px 0 0;
@@ -110,7 +110,7 @@
   list-style: none;
 }
 
-.bk-upload__item {
+.hs-upload__item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -118,75 +118,75 @@
   line-height: 1.6;
 }
 
-.bk-upload__name {
+.hs-upload__name {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.bk-upload__progress {
+.hs-upload__progress {
   flex: 1 1 120px;
 }
 
-.bk-upload__error {
-  color: var(--bk-color-danger, #dc2626);
+.hs-upload__error {
+  color: var(--hs-color-danger, #dc2626);
   font-size: 12px;
 }
 
-.bk-upload--picture .bk-upload__list {
+.hs-upload--picture .hs-upload__list {
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
 }
 
-.bk-upload--picture .bk-upload__item {
+.hs-upload--picture .hs-upload__item {
   flex-direction: column;
   align-items: flex-start;
 }
 
-.bk-upload__thumb {
+.hs-upload__thumb {
   width: 96px;
   height: 96px;
   object-fit: cover;
   border-radius: 4px;
 }
 
-.bk-button--block.bk-button--block {
+.hs-button--block.hs-button--block {
   width: 100%;
 }
 
-.bk-popover.bk-popover {
+.hs-popover.hs-popover {
   padding: 12px;
 }
 
-.bk-table-settings {
+.hs-table-settings {
   display: grid;
   gap: 8px;
   justify-items: start;
 }
 
 /* One option per line: column names and densities read as a list. */
-.bk-table-settings .el-checkbox-group,
-.bk-table-settings .el-radio-group {
+.hs-table-settings .el-checkbox-group,
+.hs-table-settings .el-radio-group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-.bk-table-settings .el-checkbox,
-.bk-table-settings .el-radio {
+.hs-table-settings .el-checkbox,
+.hs-table-settings .el-radio {
   margin-right: 0;
 }
 
 /* The toolbar spaces its buttons with a gap; Element Plus would add a margin between neighbours. */
-.bk-table-toolbar .el-button + .el-button {
+.hs-table-toolbar .el-button + .el-button {
   margin-left: 0;
 }
 
 /* A drawer as wide as a two-column dialog still fits narrow windows. */
-.bk-modal-form--drawer.el-drawer {
+.hs-modal-form--drawer.el-drawer {
   max-width: 100vw;
 }
 
 /* One track as wide as the form column: a wide table scrolls inside it, not the page. */
-.bk-sub-table {
+.hs-sub-table {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -194,22 +194,22 @@
   min-width: 0;
 }
 
-.bk-sub-table .el-table .cell {
+.hs-sub-table .el-table .cell {
   overflow: visible;
 }
 
-.bk-sub-table__required {
+.hs-sub-table__required {
   margin-right: 4px;
   color: var(--el-color-danger);
 }
 
-.bk-sub-table__error {
+.hs-sub-table__error {
   margin-top: 2px;
   color: var(--el-color-danger);
   font-size: 12px;
   line-height: 1.4;
 }
 
-.bk-sub-table__add {
+.hs-sub-table__add {
   justify-self: start;
 }

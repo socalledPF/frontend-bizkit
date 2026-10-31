@@ -12,7 +12,7 @@
 1. **独立的 `ProList` 组件与 `useList` 控制器**。`useList` 按页追加数据，提供 `loadMore` / `refresh` / `search`，`finished` 表示已加载完；`ProList` 用卡片渲染、在底部触发 `loadMore`、下拉触发 `refresh`。
 2. **新增 `list` 视图分面**。默认继承 `table` 分面（是否包含与设置），只需写与表格不同的部分（例如隐藏编号）。
 3. **移动端必须实现 `ProList`**，PC 适配器可选；这改变了移动端适配器必须实现的内容，因此**契约升级到 v2**，三个官方适配器同步声明 `contract: 2`。
-4. 页面按平台选用 `BizProTable` 或 `BizProList`；业务逻辑抽成组合函数共用（playground 中的 `useUserCrud`）。
+4. 页面按平台选用 `HsProTable` 或 `HsProList`；业务逻辑抽成组合函数共用（playground 中的 `useUserCrud`）。
 
 ## 备选方案
 

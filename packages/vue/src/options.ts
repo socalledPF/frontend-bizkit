@@ -1,6 +1,6 @@
 import { reactive, warn } from 'vue'
-import type { FieldOption, FieldOptionsSource } from '@bizkit/shared'
-import type { BizKitContext } from './context'
+import type { FieldOption, FieldOptionsSource } from '@hotshoe/shared'
+import type { HotshoeContext } from './context'
 
 interface OptionField<M> {
   prop: string
@@ -20,7 +20,7 @@ const empty: OptionsEntry = Object.freeze({ options: [], loading: false }) as Op
  * loader runs when its options are first read, so a form that is never shown (an edit dialog
  * the user may not open, or lacks the permission for) never calls it.
  */
-export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: BizKitContext | null) {
+export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: HotshoeContext | null) {
   const state = reactive<Record<string, OptionsEntry>>({})
   const versions = new Map<string, number>()
   const requested = new Set<string>()
@@ -48,11 +48,11 @@ export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: BizK
       const options = field.dict
         ? await (kit
             ? kit.dict.load(field.dict)
-            : Promise.reject(new Error('createBizKit() is required for dict fields')))
+            : Promise.reject(new Error('createHotshoe() is required for dict fields')))
         : await (source as Exclude<FieldOptionsSource<M>, FieldOption[]>)({ model })
       if (versions.get(field.prop) === version) entry.options = options
     } catch (error) {
-      warn(`[bizkit] Failed to load options for "${field.prop}": ${String(error)}`)
+      warn(`[hotshoe] Failed to load options for "${field.prop}": ${String(error)}`)
     } finally {
       if (versions.get(field.prop) === version) entry.loading = false
     }

@@ -1,4 +1,4 @@
-import { createRealtimeHub, type WebSocketLike } from '@bizkit/screen'
+import { createRealtimeHub, type WebSocketLike } from '@hotshoe/screen'
 import { demoDistricts, demoRegions, demoSites } from './geo'
 
 /**

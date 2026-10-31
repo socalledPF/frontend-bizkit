@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
 import { Empty, List, PullRefresh } from 'vant'
-import type { Recordable } from '@bizkit/shared'
-import { proListProps, useSchemaView } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { proListProps, useSchemaView } from '@hotshoe/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(proListProps)
@@ -24,8 +24,8 @@ function retry(error: boolean) {
 </script>
 
 <template>
-  <div class="bk-pro-list">
-    <div v-if="slots.toolbar" class="bk-pro-list__toolbar">
+  <div class="hs-pro-list">
+    <div v-if="slots.toolbar" class="hs-pro-list__toolbar">
       <slot name="toolbar" />
     </div>
     <PullRefresh :model-value="props.list.refreshing" @refresh="props.list.refresh()">
@@ -43,10 +43,10 @@ function retry(error: boolean) {
         <article
           v-for="(row, index) in props.list.list"
           :key="keyOf(row, index)"
-          class="bk-pro-list__item"
+          class="hs-pro-list__item"
         >
           <slot name="item" v-bind="{ row, index }">
-            <h3 v-if="titleField" class="bk-pro-list__title">
+            <h3 v-if="titleField" class="hs-pro-list__title">
               <slot
                 :name="`cell-${titleField.prop}`"
                 v-bind="{ row, value: row[titleField.prop], field: titleField, index }"
@@ -54,8 +54,8 @@ function retry(error: boolean) {
                 <ValueDisplay :items="display(titleField, row)" />
               </slot>
             </h3>
-            <dl class="bk-pro-list__fields">
-              <div v-for="field in lines" :key="field.prop" class="bk-pro-list__field">
+            <dl class="hs-pro-list__fields">
+              <div v-for="field in lines" :key="field.prop" class="hs-pro-list__field">
                 <dt>{{ field.label }}</dt>
                 <dd>
                   <slot
@@ -68,7 +68,7 @@ function retry(error: boolean) {
               </div>
             </dl>
           </slot>
-          <div v-if="slots.actions" class="bk-pro-list__actions">
+          <div v-if="slots.actions" class="hs-pro-list__actions">
             <slot name="actions" v-bind="{ row, index }" />
           </div>
         </article>

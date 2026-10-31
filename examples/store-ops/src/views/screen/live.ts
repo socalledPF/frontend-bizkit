@@ -1,5 +1,5 @@
-import { createRealtimeHub, setGeoJsonLoader } from '@bizkit/screen'
-import { defineMetrics } from '@bizkit/charts-core'
+import { createRealtimeHub, setGeoJsonLoader } from '@hotshoe/screen'
+import { defineMetrics } from '@hotshoe/charts-core'
 import { getToken } from '@/utils/auth'
 
 /** The city the stores are in; its map file is served by the project, not the library. */

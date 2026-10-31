@@ -1,9 +1,9 @@
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { FieldSchema } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
-import { createBizKit, defineAdapter, useForm, type BizKit, type UseFormOptions } from './index'
+import type { FieldSchema } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
+import { createHotshoe, defineAdapter, useForm, type Hotshoe, type UseFormOptions } from './index'
 
 interface User {
   id?: number
@@ -15,8 +15,8 @@ interface User {
   period: [string, string] | undefined
 }
 
-const kit = (options: Partial<Parameters<typeof createBizKit>[0]> = {}): BizKit =>
-  createBizKit({
+const kit = (options: Partial<Parameters<typeof createHotshoe>[0]> = {}): Hotshoe =>
+  createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,
@@ -27,7 +27,7 @@ const kit = (options: Partial<Parameters<typeof createBizKit>[0]> = {}): BizKit 
     ...options
   })
 
-function setup<M extends object>(options: UseFormOptions<M>, plugin: BizKit | null = kit()) {
+function setup<M extends object>(options: UseFormOptions<M>, plugin: Hotshoe | null = kit()) {
   let form!: ReturnType<typeof useForm<M>>
   mount(
     defineComponent({

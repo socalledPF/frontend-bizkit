@@ -1,10 +1,10 @@
 import { computed, inject, provide, toValue, type InjectionKey, type MaybeRefOrGetter } from 'vue'
-import { createTranslator } from '@bizkit/core'
-import { lightTokens, type ThemeTokens } from '@bizkit/theme'
-import { BIZKIT_KEY } from '@bizkit/vue'
+import { createTranslator } from '@hotshoe/core'
+import { lightTokens, type ThemeTokens } from '@hotshoe/theme'
+import { HOTSHOE_KEY } from '@hotshoe/vue'
 
-const CHART_THEME_KEY: InjectionKey<() => ThemeTokens> = Symbol('bizkit-chart-theme')
-const CHART_INIT_KEY: InjectionKey<() => ChartInitOptions> = Symbol('bizkit-chart-init')
+const CHART_THEME_KEY: InjectionKey<() => ThemeTokens> = Symbol('hotshoe-chart-theme')
+const CHART_INIT_KEY: InjectionKey<() => ChartInitOptions> = Symbol('hotshoe-chart-init')
 
 /** ECharts init options a container can impose on the charts inside it. */
 export interface ChartInitOptions {
@@ -27,11 +27,11 @@ export function provideChartInit(options: MaybeRefOrGetter<ChartInitOptions>): v
 }
 
 /**
- * Language and theme for charts. Charts work without `createBizKit` (a standalone screen),
+ * Language and theme for charts. Charts work without `createHotshoe` (a standalone screen),
  * falling back to zh-CN and the light tokens.
  */
 export function useChartEnv() {
-  const kit = inject(BIZKIT_KEY, null)
+  const kit = inject(HOTSHOE_KEY, null)
   const local = inject(CHART_THEME_KEY, null)
   const init = inject(CHART_INIT_KEY, null)
   return {

@@ -1,5 +1,5 @@
 ---
-'@bizkit/request': minor
+'@hotshoe/request': minor
 ---
 
 A sign-out (`unauthorizedCodes` or HTTP 401) no longer calls `onError` when `onUnauthorized` is

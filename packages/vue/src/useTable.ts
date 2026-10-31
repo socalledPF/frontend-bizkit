@@ -1,5 +1,5 @@
 import { reactive, ref, shallowRef, toRaw } from 'vue'
-import type { MaybePromise, PageResult, Recordable } from '@bizkit/shared'
+import type { MaybePromise, PageResult, Recordable } from '@hotshoe/shared'
 
 export interface TableFieldMap {
   /** Request parameter names; default `pageNum` / `pageSize`. */

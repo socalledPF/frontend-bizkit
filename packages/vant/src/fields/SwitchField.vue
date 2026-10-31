@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Switch } from 'vant'
-import { fieldComponentEmits, fieldComponentProps } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)

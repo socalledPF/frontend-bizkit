@@ -1,4 +1,4 @@
-import type { RequestAdapter, RequestClient } from '@bizkit/request'
+import type { RequestAdapter, RequestClient } from '@hotshoe/request'
 import type {
   DictLoader,
   FieldOption,
@@ -7,7 +7,7 @@ import type {
   Recordable,
   UploadItem,
   UploadRequest
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 
 /** RuoYi's response conventions for `createRequest`: code 200 is success, 401 signs out. */
 export function ruoyiRequestAdapter(overrides: RequestAdapter = {}): RequestAdapter {
@@ -72,7 +72,7 @@ function mapUploadResponse(response: unknown, file: File): UploadItem {
   }
 }
 
-/** Uploads one file as multipart form data, reporting progress; for `createBizKit({ upload })`. */
+/** Uploads one file as multipart form data, reporting progress; for `createHotshoe({ upload })`. */
 export function ruoyiUploader(
   client: RequestClient,
   options: RuoyiUploadOptions = {}
@@ -156,7 +156,7 @@ export function toPlainText(html: string) {
 }
 
 /**
- * Posts a spreadsheet to RuoYi's `importData` endpoint for `BizImportDialog`; resolves the
+ * Posts a spreadsheet to RuoYi's `importData` endpoint for `HsImportDialog`; resolves the
  * server's summary as `{ message }`.
  */
 export function ruoyiImport(client: RequestClient, url: string, options: RuoyiImportOptions = {}) {

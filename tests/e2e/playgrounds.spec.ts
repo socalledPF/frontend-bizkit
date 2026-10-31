@@ -265,7 +265,7 @@ for (const { adapter, url, pageButton } of crudPlaygrounds) {
       await expect(page.getByText('共 25 条')).toBeVisible()
     })
 
-    const rows = (page: Page) => page.locator('.bk-pro-table tbody tr')
+    const rows = (page: Page) => page.locator('.hs-pro-table tbody tr')
 
     test('renders accessibly without horizontal overflow', async ({ page }) => {
       await expect(rows(page)).toHaveCount(10)
@@ -360,7 +360,7 @@ for (const { adapter, url, pageButton } of crudPlaygrounds) {
 
       await expect(page.getByText('删除成功')).toBeVisible()
       await expect(page.getByText('共 24 条')).toBeVisible()
-      await expect(page.locator('.bk-pro-table')).not.toContainText('王芳')
+      await expect(page.locator('.hs-pro-table')).not.toContainText('王芳')
     })
 
     test('shows record details', async ({ page }) => {
@@ -381,7 +381,7 @@ test.describe('vant user list page', () => {
     await expect(cards(page)).toHaveCount(10)
   })
 
-  const cards = (page: Page) => page.locator('.bk-pro-list__item')
+  const cards = (page: Page) => page.locator('.hs-pro-list__item')
 
   test('renders accessibly without horizontal overflow', async ({ page }) => {
     await expect(cards(page).first()).toContainText('正常')
@@ -449,7 +449,7 @@ test.describe('vant user list page', () => {
     await page.getByRole('button', { name: '确定' }).click()
 
     await expect(page.getByText('删除成功')).toBeVisible()
-    await expect(page.locator('.bk-pro-list')).not.toContainText('王芳')
+    await expect(page.locator('.hs-pro-list')).not.toContainText('王芳')
   })
 
   test('shows record details in a read-only sheet', async ({ page }) => {
@@ -464,24 +464,24 @@ test.describe('vant user list page', () => {
   })
 })
 
-// BizCrudPage builds the whole page from the schema and an API object, on every adapter.
+// HsCrudPage builds the whole page from the schema and an API object, on every adapter.
 const quickPages = [
   {
     adapter: 'element-plus',
     url: 'http://127.0.0.1:4181',
-    records: (page: Page) => page.locator('.bk-pro-table tbody tr'),
+    records: (page: Page) => page.locator('.hs-pro-table tbody tr'),
     check: (row: Locator) => row.locator('.el-checkbox')
   },
   {
     adapter: 'naive',
     url: 'http://127.0.0.1:4182',
-    records: (page: Page) => page.locator('.bk-pro-table tbody tr'),
+    records: (page: Page) => page.locator('.hs-pro-table tbody tr'),
     check: (row: Locator) => row.getByRole('checkbox')
   },
   {
     adapter: 'vant',
     url: 'http://127.0.0.1:4183',
-    records: (page: Page) => page.locator('.bk-pro-list__item'),
+    records: (page: Page) => page.locator('.hs-pro-list__item'),
     check: undefined
   }
 ] as const
@@ -676,7 +676,7 @@ for (const { adapter, url } of crudPlaygrounds) {
     test('nests departments, totals them and collapses the tree', async ({ page }) => {
       await page.goto(`${url}/#dept`)
       await expect(page.getByRole('heading', { name: '部门', exact: true })).toBeVisible()
-      const table = page.locator('.bk-pro-table')
+      const table = page.locator('.hs-pro-table')
       await expect(table.getByText('平台组', { exact: true })).toBeVisible()
       await expect(table).toContainText('合计')
       await expect(table).toContainText('6,180,000.00')
@@ -690,22 +690,22 @@ for (const { adapter, url } of crudPlaygrounds) {
   })
 }
 
-// The statistics page uses @bizkit/charts; only its table twin comes from the adapter.
+// The statistics page uses @hotshoe/charts; only its table twin comes from the adapter.
 const statsPages = [
   {
     adapter: 'element-plus',
     url: 'http://127.0.0.1:4181',
-    rows: (panel: Locator) => panel.locator('.bk-pro-table tbody tr')
+    rows: (panel: Locator) => panel.locator('.hs-pro-table tbody tr')
   },
   {
     adapter: 'naive',
     url: 'http://127.0.0.1:4182',
-    rows: (panel: Locator) => panel.locator('.bk-pro-table tbody tr')
+    rows: (panel: Locator) => panel.locator('.hs-pro-table tbody tr')
   },
   {
     adapter: 'vant',
     url: 'http://127.0.0.1:4183',
-    rows: (panel: Locator) => panel.locator('.bk-pro-list__item')
+    rows: (panel: Locator) => panel.locator('.hs-pro-list__item')
   }
 ] as const
 
@@ -714,7 +714,7 @@ for (const { adapter, url, rows } of statsPages) {
     test.beforeEach(async ({ page }) => {
       await page.goto(`${url}/#stats`)
       await expect(page.getByRole('heading', { name: '经营统计' })).toBeVisible()
-      await expect(page.locator('.bk-metric')).toHaveCount(4)
+      await expect(page.locator('.hs-metric')).toHaveCount(4)
     })
 
     const panel = (page: Page, name: string) => page.getByRole('region', { name })
@@ -722,14 +722,14 @@ for (const { adapter, url, rows } of statsPages) {
     test('shows metric cards and draws every chart accessibly', async ({ page }) => {
       // Scrolls three charts into view and runs axe; a cold dev server needs the headroom.
       test.slow()
-      const revenue = page.locator('.bk-metric').filter({ hasText: '销售额' })
+      const revenue = page.locator('.hs-metric').filter({ hasText: '销售额' })
       await expect(revenue).toContainText('¥34.8万')
       await expect(revenue).toContainText('+13.6%')
       await expect(page.getByRole('progressbar', { name: '销售额 完成率' })).toHaveAttribute(
         'aria-valuenow',
         '97'
       )
-      await expect(page.locator('.bk-metric').filter({ hasText: '退款率' })).toContainText('偏高')
+      await expect(page.locator('.hs-metric').filter({ hasText: '退款率' })).toContainText('偏高')
 
       for (const [name, label] of [
         ['访客趋势', '访客趋势折线图'],
@@ -755,7 +755,7 @@ for (const { adapter, url, rows } of statsPages) {
       await longer.click()
       await expect(longer).toHaveAttribute('aria-pressed', 'true')
       await expect(rows(trend)).toHaveCount(30)
-      await expect(page.locator('.bk-metric').first()).toContainText('较前 30 天')
+      await expect(page.locator('.hs-metric').first()).toContainText('较前 30 天')
 
       await trend.getByRole('button', { name: '图表' }).click()
       await expect(trend.locator('canvas').first()).toBeVisible()

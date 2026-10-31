@@ -15,7 +15,7 @@ for (const { directory, manifest } of packages) {
   }
 
   console.log(`\nChecking ${manifest.name}`)
-  const destination = mkdtempSync(join(tmpdir(), 'bizkit-pack-'))
+  const destination = mkdtempSync(join(tmpdir(), 'hotshoe-pack-'))
   try {
     const tarball = packPackage(directory, destination)
     execFileSync(bin('publint'), [tarball, '--strict'], { cwd: rootDir, stdio: 'inherit' })

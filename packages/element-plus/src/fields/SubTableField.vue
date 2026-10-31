@@ -2,17 +2,17 @@
 import { computed } from 'vue'
 import { ElButton, ElTable, ElTableColumn } from 'element-plus'
 import {
-  BizField,
+  HsField,
   fieldComponentEmits,
   fieldComponentProps,
-  useBizKit,
+  useHotshoe,
   useSubTable
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import ValueDisplay from '../components/ValueDisplay.vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const table = useSubTable(props, (rows) => emit('update:modelValue', rows))
 // ElTable needs a key per row; the cells are resolved once per render.
 const data = computed(() =>
@@ -25,7 +25,7 @@ const data = computed(() =>
 </script>
 
 <template>
-  <div class="bk-sub-table bk-field-block" role="group" :aria-label="props.label">
+  <div class="hs-sub-table hs-field-block" role="group" :aria-label="props.label">
     <ElTable
       v-bind="table.passthrough.value"
       :data="data"
@@ -44,18 +44,18 @@ const data = computed(() =>
         :min-width="140"
       >
         <template #header>
-          <span v-if="column.required" class="bk-sub-table__required" aria-hidden="true">*</span>
+          <span v-if="column.required" class="hs-sub-table__required" aria-hidden="true">*</span>
           {{ column.label }}
         </template>
         <template #default="{ row }">
           <template v-if="!row.cells[at].hidden">
             <ValueDisplay v-if="props.readonly" :items="row.cells[at].display" />
             <template v-else>
-              <BizField
+              <HsField
                 v-bind="row.cells[at].bindings"
                 @update:model-value="table.update(row.index, column.prop, $event)"
               />
-              <div v-if="row.cells[at].error" class="bk-sub-table__error" role="alert">
+              <div v-if="row.cells[at].error" class="hs-sub-table__error" role="alert">
                 {{ row.cells[at].error }}
               </div>
             </template>
@@ -78,7 +78,7 @@ const data = computed(() =>
     </ElTable>
     <ElButton
       v-if="table.editable.value"
-      class="bk-sub-table__add"
+      class="hs-sub-table__add"
       :disabled="!table.canAdd.value"
       @click="table.add()"
     >

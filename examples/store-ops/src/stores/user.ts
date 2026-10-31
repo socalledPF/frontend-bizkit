@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { request } from '@/bizkit'
+import { request } from '@/hotshoe'
 import { getToken, removeToken, setToken } from '@/utils/auth'
 
 export interface UserInfo {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { shallowRef, watch } from 'vue'
-import { BizGauge, BizScreenPanel } from '@bizkit/screen'
+import { HsGauge, HsScreenPanel } from '@hotshoe/screen'
 import { live } from '../live'
 import { screenMetrics } from '../metrics'
 
@@ -34,9 +34,9 @@ watch(
 </script>
 
 <template>
-  <BizScreenPanel title="系统负载" variant="notch" class="load" :grow="0">
+  <HsScreenPanel title="系统负载" variant="notch" class="load" :grow="0">
     <div class="load__body">
-      <BizGauge :value="kpi.data?.load" :metric="screenMetrics.load" height="100%" />
+      <HsGauge :value="kpi.data?.load" :metric="screenMetrics.load" height="100%" />
       <div class="load__side">
         <ul class="load__bands" aria-label="负载区间">
           <li v-for="band in bands" :key="band.label">
@@ -50,7 +50,7 @@ watch(
         </p>
       </div>
     </div>
-  </BizScreenPanel>
+  </HsScreenPanel>
 </template>
 
 <style scoped>
@@ -65,7 +65,7 @@ watch(
   min-height: 0;
 }
 
-.load__body > :deep(.bk-gauge) {
+.load__body > :deep(.hs-gauge) {
   display: flex;
   flex: 1.3 1 0;
   flex-direction: column;
@@ -87,7 +87,7 @@ watch(
   gap: 8px;
   margin: 0;
   padding: 0;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   list-style: none;
 }
 
@@ -103,29 +103,29 @@ watch(
 }
 
 .load__swatch.is-success {
-  background: var(--bk-color-success);
+  background: var(--hs-color-success);
 }
 
 .load__swatch.is-warning {
-  background: var(--bk-color-warning);
+  background: var(--hs-color-warning);
 }
 
 .load__swatch.is-danger {
-  background: var(--bk-color-danger);
+  background: var(--hs-color-danger);
 }
 
 .load__range {
   margin-left: auto;
-  color: var(--bk-color-text);
+  color: var(--hs-color-text);
 }
 
 .load__peak {
   margin: 0;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
 }
 
 .load__peak strong {
-  color: var(--bk-color-text);
+  color: var(--hs-color-text);
   font-weight: 600;
 }
 </style>

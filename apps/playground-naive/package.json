@@ -1,5 +1,5 @@
 {
-  "name": "@bizkit-internal/playground-naive",
+  "name": "@hotshoe-internal/playground-naive",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit-internal/playground-shared": "workspace:*",
-    "@bizkit/naive": "workspace:*",
-    "@bizkit/vue": "workspace:*",
+    "@hotshoe-internal/playground-shared": "workspace:*",
+    "@hotshoe/naive": "workspace:*",
+    "@hotshoe/vue": "workspace:*",
     "naive-ui": "^2.45.3",
     "vue": "^3.5.41"
   }

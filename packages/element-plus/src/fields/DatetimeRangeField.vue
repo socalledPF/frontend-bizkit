@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElDatePicker } from 'element-plus'
-import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useHotshoe, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const text = useDisplayText(props, 'datetimeRange')
 const value = computed(() => (props.modelValue ?? null) as [string, string] | null)
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <ElDatePicker
     v-else
-    class="bk-field-block"
+    class="hs-field-block"
     type="datetimerange"
     value-format="YYYY-MM-DD HH:mm:ss"
     range-separator="~"

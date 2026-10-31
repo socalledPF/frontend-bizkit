@@ -6,7 +6,7 @@ import {
   type MaybePromise,
   type Recordable,
   type ValueType
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 import {
   buildPayload,
   cloneValue,
@@ -23,8 +23,8 @@ import {
   type PayloadOptions,
   type Translator,
   type ViewField
-} from '@bizkit/core'
-import { BIZKIT_KEY } from './context'
+} from '@hotshoe/core'
+import { HOTSHOE_KEY } from './context'
 import type { FieldRemote } from './contracts'
 import { useFieldOptions } from './options'
 
@@ -99,7 +99,7 @@ export function fieldPlaceholder(valueType: ValueType, label: string, t: Transla
 export function useForm<M extends object = Recordable>(
   options: UseFormOptions<M>
 ): FormController<M> {
-  const kit = inject(BIZKIT_KEY, null)
+  const kit = inject(HOTSHOE_KEY, null)
   const t = kit?.t ?? createTranslator()
   const view = options.view ?? 'form'
   const schema = viewSchema(options.schema, view) as ViewField<M, 'form'>[]

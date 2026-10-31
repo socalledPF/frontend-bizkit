@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NForm, NFormItem } from 'naive-ui'
-import { BizField, fieldBindings, proFormProps, type FormField } from '@bizkit/vue'
+import { HsField, fieldBindings, proFormProps, type FormField } from '@hotshoe/vue'
 import { restoreLabelWidth, useLabelLayout } from './labels'
 
 const props = defineProps(proFormProps)
@@ -13,14 +13,14 @@ const requireMark = computed(() => (props.readonly ? false : undefined))
 
 <template>
   <NForm
-    class="bk-pro-form"
+    class="hs-pro-form"
     :label-placement="placement"
     :label-align="align"
     :label-width="width"
     :show-require-mark="requireMark"
     @submit.prevent
   >
-    <div class="bk-form-grid" :style="{ '--bk-form-columns': props.columns }">
+    <div class="hs-form-grid" :style="{ '--hs-form-columns': props.columns }">
       <NFormItem
         v-for="field in props.form.fields"
         :key="field.prop"
@@ -32,7 +32,7 @@ const requireMark = computed(() => (props.readonly ? false : undefined))
         :data-prop="field.prop"
         @vue:mounted="restoreLabelWidth"
       >
-        <div class="bk-form-control">
+        <div class="hs-form-control">
           <slot
             :name="`field-${field.prop}`"
             v-bind="{
@@ -42,9 +42,9 @@ const requireMark = computed(() => (props.readonly ? false : undefined))
               setValue: (value: unknown) => props.form.setValue(field.prop, value)
             }"
           >
-            <BizField v-bind="fieldBindings(props.form, field, { readonly: props.readonly })" />
+            <HsField v-bind="fieldBindings(props.form, field, { readonly: props.readonly })" />
           </slot>
-          <div v-if="field.tooltip && !props.readonly" class="bk-form-tip">
+          <div v-if="field.tooltip && !props.readonly" class="hs-form-tip">
             {{ field.tooltip }}
           </div>
         </div>

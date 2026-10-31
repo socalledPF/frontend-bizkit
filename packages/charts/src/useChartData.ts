@@ -1,5 +1,5 @@
 import { getCurrentScope, onScopeDispose, reactive, shallowRef, watch } from 'vue'
-import type { MaybePromise, Recordable } from '@bizkit/shared'
+import type { MaybePromise, Recordable } from '@hotshoe/shared'
 
 export interface UseChartDataOptions<T, P = Recordable> {
   request: (params: P, context: { signal?: AbortSignal }) => MaybePromise<T>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import { Field, Loading, Popup } from 'vant'
-import type { Recordable } from '@bizkit/shared'
-import { useBizKit } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { useHotshoe } from '@hotshoe/vue'
 import { namedOverlay } from '../overlay'
 
 const props = defineProps({
@@ -16,7 +16,7 @@ const props = defineProps({
   popup: { type: Boolean, default: true }
 })
 const open = defineModel<boolean>('open', { default: false })
-const { t } = useBizKit()
+const { t } = useHotshoe()
 
 // No is-link/clickable on the Field: they make the cell a role="button" around the input
 // (nested interactive controls). The focusable input opens the popup by click, Enter or Space.
@@ -26,7 +26,7 @@ function show() {
 </script>
 
 <template>
-  <div class="bk-popup-field" @keydown.enter.space.prevent="show">
+  <div class="hs-popup-field" @keydown.enter.space.prevent="show">
     <Field
       v-bind="props.fieldAttrs"
       :model-value="props.text"
@@ -34,7 +34,7 @@ function show() {
       :right-icon="props.loading ? undefined : 'arrow'"
       :placeholder="props.placeholder"
       :label="props.label"
-      label-class="bk-sr-only"
+      label-class="hs-sr-only"
       :disabled="props.disabled"
       @click="show"
     >

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElButton, ElDialog, ElDrawer } from 'element-plus'
-import type { Recordable } from '@bizkit/shared'
-import { modalFormEmits, modalFormProps, useBizKit } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { modalFormEmits, modalFormProps, useHotshoe } from '@hotshoe/vue'
 import ProForm from './ProForm.vue'
 
 const props = defineProps(modalFormProps)
 const emit = defineEmits(modalFormEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 // A drawer slides in from the right, as wide as a dialog would be.
 const frame = computed(() =>
   props.placement === 'drawer'
@@ -34,8 +34,8 @@ async function submit() {
   <component
     :is="frame.is"
     v-bind="frame.attrs"
-    class="bk-modal-form"
-    :class="`bk-modal-form--${props.placement}`"
+    class="hs-modal-form"
+    :class="`hs-modal-form--${props.placement}`"
     :model-value="props.open"
     :title="props.title"
     append-to-body

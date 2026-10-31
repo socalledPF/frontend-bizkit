@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BizChart } from '@bizkit/charts'
-import { createPieOption, formatMetric, type RankItem } from '@bizkit/charts-core'
-import { BizCarousel, BizScreenPanel } from '@bizkit/screen'
+import { HsChart } from '@hotshoe/charts'
+import { createPieOption, formatMetric, type RankItem } from '@hotshoe/charts-core'
+import { HsCarousel, HsScreenPanel } from '@hotshoe/screen'
 import { live } from '../live'
 import { screenMetrics } from '../metrics'
 
@@ -22,11 +22,11 @@ const share = computed(() =>
 </script>
 
 <template>
-  <BizScreenPanel title="区域排行" variant="glow">
+  <HsScreenPanel title="区域排行" variant="glow">
     <template #extra>
       <span class="rank-note">今日销售额</span>
     </template>
-    <BizCarousel :interval="10000" label="区域排行与占比">
+    <HsCarousel :interval="10000" label="区域排行与占比">
       <ol class="rank" aria-label="区域销售额排行">
         <li v-for="(item, index) in ranked" :key="item.name" class="rank__row">
           <span class="rank__badge" :class="{ 'is-top': index < 3 }">{{ index + 1 }}</span>
@@ -37,14 +37,14 @@ const share = computed(() =>
           <span class="rank__value">{{ item.text }}</span>
         </li>
       </ol>
-      <BizChart :option="share" :loading="!regions.data" aria-label="区域销售额占比" />
-    </BizCarousel>
-  </BizScreenPanel>
+      <HsChart :option="share" :loading="!regions.data" aria-label="区域销售额占比" />
+    </HsCarousel>
+  </HsScreenPanel>
 </template>
 
 <style scoped>
 .rank-note {
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
 }
 
@@ -71,33 +71,33 @@ const share = computed(() =>
   align-items: center;
   justify-content: center;
   height: 24px;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
   font-weight: 600;
-  border: 1px solid color-mix(in srgb, var(--bk-color-primary) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hs-color-primary) 40%, transparent);
   border-radius: 3px;
 }
 
 .rank__badge.is-top {
-  color: var(--bk-color-bg-page);
-  background: var(--bk-color-primary);
-  border-color: var(--bk-color-primary);
+  color: var(--hs-color-bg-page);
+  background: var(--hs-color-primary);
+  border-color: var(--hs-color-primary);
 }
 
 .rank__name {
-  color: color-mix(in srgb, var(--bk-color-text) 85%, var(--bk-color-text-secondary));
+  color: color-mix(in srgb, var(--hs-color-text) 85%, var(--hs-color-text-secondary));
 }
 
 .rank__track {
   height: 10px;
-  background: color-mix(in srgb, var(--bk-color-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--hs-color-primary) 12%, transparent);
   border-radius: 0 4px 4px 0;
 }
 
 .rank__track > span {
   display: block;
   height: 100%;
-  background: var(--bk-color-primary);
+  background: var(--hs-color-primary);
   border-radius: 0 4px 4px 0;
 }
 

@@ -1,12 +1,12 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { BizField, createBizKit } from '@bizkit/vue'
+import { HsField, createHotshoe } from '@hotshoe/vue'
 import { vantAdapter } from '../index'
 
 function mountSwitch(props: Record<string, unknown>) {
-  return mount(BizField, {
+  return mount(HsField, {
     props: { valueType: 'switch', ...props },
-    global: { plugins: [createBizKit({ adapter: vantAdapter() })] }
+    global: { plugins: [createHotshoe({ adapter: vantAdapter() })] }
   })
 }
 
@@ -39,9 +39,9 @@ describe('Vant date range window', () => {
   it('spans the last year to next quarter, widened to include the current value', async () => {
     const { Calendar } = await import('vant')
     const mountRange = (modelValue?: [string, string]) =>
-      mount(BizField, {
+      mount(HsField, {
         props: { valueType: 'dateRange', modelValue },
-        global: { plugins: [createBizKit({ adapter: vantAdapter() })] }
+        global: { plugins: [createHotshoe({ adapter: vantAdapter() })] }
       })
     const today = new Date()
 
@@ -58,9 +58,9 @@ describe('Vant popup fields', () => {
   it('open from the keyboard and never while disabled', async () => {
     const { Popup } = await import('vant')
     const mountSelect = (disabled: boolean) =>
-      mount(BizField, {
+      mount(HsField, {
         props: { valueType: 'select', options: [{ label: 'A', value: 'a' }], disabled },
-        global: { plugins: [createBizKit({ adapter: vantAdapter() })] }
+        global: { plugins: [createHotshoe({ adapter: vantAdapter() })] }
       })
 
     const enabled = mountSelect(false)
@@ -77,10 +77,10 @@ describe('Vant popup fields', () => {
 
 describe('Vant overlays', () => {
   it('names the click-to-close overlay of popup fields', async () => {
-    const wrapper = mount(BizField, {
+    const wrapper = mount(HsField, {
       props: { valueType: 'select', options: [{ label: 'A', value: 'a' }] },
       attachTo: document.body,
-      global: { plugins: [createBizKit({ adapter: vantAdapter() })] }
+      global: { plugins: [createHotshoe({ adapter: vantAdapter() })] }
     })
     await wrapper.find('.van-field').trigger('click')
 

@@ -5,8 +5,8 @@ import axios, {
   type AxiosRequestConfig,
   type AxiosResponse
 } from 'axios'
-import type { ApiCode, ApiResponse, MaybePromise } from '@bizkit/shared'
-import { getFileNameFromHeader, uuid } from '@bizkit/utils'
+import type { ApiCode, ApiResponse, MaybePromise } from '@hotshoe/shared'
+import { getFileNameFromHeader, uuid } from '@hotshoe/utils'
 
 /** Backend conventions plugged into the client: tokens, success codes and lifecycle hooks. */
 export interface RequestAdapter {
@@ -45,7 +45,7 @@ export interface CreateRequestOptions extends Omit<AxiosRequestConfig, 'adapter'
   axiosAdapter?: AxiosAdapter
 }
 
-const TOKEN_REFRESH_RETRIED = '__bizkitTokenRefreshRetried'
+const TOKEN_REFRESH_RETRIED = '__hotshoeTokenRefreshRetried'
 
 type RefreshableRequestConfig = AxiosRequestConfig & {
   [TOKEN_REFRESH_RETRIED]?: boolean

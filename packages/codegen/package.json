@@ -1,23 +1,29 @@
 {
-  "name": "@bizkit/codegen",
+  "name": "@hotshoe/codegen",
   "version": "0.0.0",
-  "description": "Generate bizkit schemas, CRUD APIs and pages from OpenAPI definitions.",
-  "license": "UNLICENSED",
+  "description": "Generate hotshoe schemas, CRUD APIs and pages from OpenAPI definitions.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/codegen"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "openapi",
     "codegen",
     "ruoyi"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
   },
   "type": "module",
   "bin": {
-    "bizkit-codegen": "./dist/cli.js"
+    "hotshoe-codegen": "./dist/cli.js"
   },
   "types": "./dist/index.d.ts",
   "exports": {

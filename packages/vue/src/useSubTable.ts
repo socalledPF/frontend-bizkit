@@ -1,5 +1,11 @@
 import { computed, shallowRef, watch } from 'vue'
-import type { DisplayFormat, FieldOption, FieldSchema, Recordable, ValueType } from '@bizkit/shared'
+import type {
+  DisplayFormat,
+  FieldOption,
+  FieldSchema,
+  Recordable,
+  ValueType
+} from '@hotshoe/shared'
 import {
   asRow,
   createModel,
@@ -10,9 +16,9 @@ import {
   viewSchema,
   type DisplayItem,
   type ViewField
-} from '@bizkit/core'
-import { uuid } from '@bizkit/utils'
-import { useBizKit } from './context'
+} from '@hotshoe/core'
+import { uuid } from '@hotshoe/utils'
+import { useHotshoe } from './context'
 import type { FieldRemote } from './contracts'
 import { useFieldOptions } from './options'
 import { fieldPlaceholder } from './useForm'
@@ -27,7 +33,7 @@ export interface SubTableColumn {
   fieldProps: Recordable
 }
 
-/** The `BizField` props of an editable cell. */
+/** The `HsField` props of an editable cell. */
 export interface SubTableCellBindings {
   valueType: ValueType
   modelValue: unknown
@@ -41,7 +47,7 @@ export interface SubTableCellBindings {
   remote?: FieldRemote
 }
 
-/** One cell, ready to bind to `BizField` (editing) or to show as text (read-only). */
+/** One cell, ready to bind to `HsField` (editing) or to show as text (read-only). */
 export interface SubTableCell {
   prop: string
   /** Accessible name, e.g. 单价（第 2 行）. */
@@ -58,7 +64,7 @@ export interface SubTableCell {
   display: DisplayItem[]
   /** Hidden for this row by the column's `visible`. */
   hidden: boolean
-  /** `v-bind` these on `BizField`, and listen for `update:modelValue`. */
+  /** `v-bind` these on `HsField`, and listen for `update:modelValue`. */
   bindings: SubTableCellBindings
 }
 
@@ -80,7 +86,7 @@ export function useSubTable(
   },
   emit: (rows: Recordable[]) => void
 ) {
-  const kit = useBizKit()
+  const kit = useHotshoe()
   const { t } = kit
   // Editing reads the form facet, read-only views the detail facet (with its format).
   type RowField = ViewField<Recordable, 'form'> & { format?: DisplayFormat }
@@ -156,7 +162,7 @@ export function useSubTable(
       label: field.label,
       valueType: field.valueType ?? 'text',
       required: !props.readonly && isRequired(field.rules),
-      // A column's width belongs to its table facet, as in BizProTable.
+      // A column's width belongs to its table facet, as in HsProTable.
       width: widthOf(field.prop),
       fieldProps: field.fieldProps ?? {}
     }))

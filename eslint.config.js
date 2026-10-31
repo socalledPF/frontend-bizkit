@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 import vue from 'eslint-plugin-vue'
 
 const uiLibraries = ['element-plus', 'element-plus/*', 'naive-ui', 'naive-ui/*', 'vant', 'vant/*']
-const uiPackages = ['@bizkit/element-plus', '@bizkit/naive', '@bizkit/vant']
+const uiPackages = ['@hotshoe/element-plus', '@hotshoe/naive', '@hotshoe/vant']
 
 function restrict(patterns, message) {
   return {
@@ -76,29 +76,29 @@ export default [
   {
     files: ['packages/{shared,utils,theme}/src/**/*.ts'],
     rules: restrict(
-      [...uiLibraries, ...uiPackages, 'vue', '@bizkit/*'],
+      [...uiLibraries, ...uiPackages, 'vue', '@hotshoe/*'],
       'shared/utils/theme are the bottom layer and must not depend on Vue or other kit packages.'
     )
   },
   {
     files: ['packages/request/src/**/*.ts'],
     rules: restrict(
-      [...uiLibraries, ...uiPackages, 'vue', '@bizkit/core', '@bizkit/vue', '@bizkit/theme'],
-      '@bizkit/request only builds on @bizkit/shared and @bizkit/utils.'
+      [...uiLibraries, ...uiPackages, 'vue', '@hotshoe/core', '@hotshoe/vue', '@hotshoe/theme'],
+      '@hotshoe/request only builds on @hotshoe/shared and @hotshoe/utils.'
     )
   },
   {
     files: ['packages/adapter-ruoyi/src/**/*.ts'],
     rules: restrict(
-      [...uiLibraries, ...uiPackages, 'vue', '@bizkit/core', '@bizkit/vue', '@bizkit/theme'],
-      'Backend adapters implement host interfaces from @bizkit/shared on top of @bizkit/request.'
+      [...uiLibraries, ...uiPackages, 'vue', '@hotshoe/core', '@hotshoe/vue', '@hotshoe/theme'],
+      'Backend adapters implement host interfaces from @hotshoe/shared on top of @hotshoe/request.'
     )
   },
   {
     files: ['packages/core/src/**/*.ts'],
     rules: restrict(
-      [...uiLibraries, ...uiPackages, 'vue', '@bizkit/vue', '@bizkit/request', '@bizkit/theme'],
-      '@bizkit/core is framework-free; reactive state belongs in @bizkit/vue.'
+      [...uiLibraries, ...uiPackages, 'vue', '@hotshoe/vue', '@hotshoe/request', '@hotshoe/theme'],
+      '@hotshoe/core is framework-free; reactive state belongs in @hotshoe/vue.'
     )
   },
   {
@@ -110,40 +110,47 @@ export default [
         'vue',
         'echarts',
         'echarts/*',
-        '@bizkit/core',
-        '@bizkit/vue',
-        '@bizkit/theme',
-        '@bizkit/request',
-        '@bizkit/charts'
+        '@hotshoe/core',
+        '@hotshoe/vue',
+        '@hotshoe/theme',
+        '@hotshoe/request',
+        '@hotshoe/charts'
       ],
-      '@bizkit/charts-core is framework-free and builds only on @bizkit/shared and @bizkit/utils.'
+      '@hotshoe/charts-core is framework-free and builds only on @hotshoe/shared and @hotshoe/utils.'
     )
   },
   {
     files: ['packages/charts/src/**/*.{ts,vue}'],
     rules: restrict(
       [...uiLibraries, ...uiPackages],
-      'Charts render on every adapter; reach UI components through the @bizkit/vue registry.'
+      'Charts render on every adapter; reach UI components through the @hotshoe/vue registry.'
     )
   },
   {
     files: ['packages/screen/src/**/*.{ts,vue}'],
     rules: restrict(
-      [...uiLibraries, ...uiPackages, '@bizkit/vue'],
-      'Screens run without UI adapters; build on @bizkit/charts and plain DOM.'
+      [...uiLibraries, ...uiPackages, '@hotshoe/vue'],
+      'Screens run without UI adapters; build on @hotshoe/charts and plain DOM.'
     )
   },
   {
     files: ['packages/element-plus/src/**/*.{ts,vue}'],
     rules: restrict(
-      ['naive-ui', 'naive-ui/*', 'vant', 'vant/*', '@bizkit/naive', '@bizkit/vant'],
+      ['naive-ui', 'naive-ui/*', 'vant', 'vant/*', '@hotshoe/naive', '@hotshoe/vant'],
       'Adapter packages must not depend on another UI library.'
     )
   },
   {
     files: ['packages/naive/src/**/*.{ts,vue}'],
     rules: restrict(
-      ['element-plus', 'element-plus/*', 'vant', 'vant/*', '@bizkit/element-plus', '@bizkit/vant'],
+      [
+        'element-plus',
+        'element-plus/*',
+        'vant',
+        'vant/*',
+        '@hotshoe/element-plus',
+        '@hotshoe/vant'
+      ],
       'Adapter packages must not depend on another UI library.'
     )
   },
@@ -155,8 +162,8 @@ export default [
         'element-plus/*',
         'naive-ui',
         'naive-ui/*',
-        '@bizkit/element-plus',
-        '@bizkit/naive'
+        '@hotshoe/element-plus',
+        '@hotshoe/naive'
       ],
       'Adapter packages must not depend on another UI library.'
     )
@@ -166,7 +173,7 @@ export default [
     files: ['apps/playground-shared/src/**/*.{ts,vue}'],
     rules: restrict(
       [...uiLibraries, ...uiPackages],
-      'Shared demo pages must only use @bizkit/vue contracts so they render on every adapter.'
+      'Shared demo pages must only use @hotshoe/vue contracts so they render on every adapter.'
     )
   }
 ]

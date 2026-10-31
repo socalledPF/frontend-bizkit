@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'bizkit',
+  title: 'hotshoe',
   description: '企业级 Vue 3 业务组件库：一份 schema，Element Plus / Naive UI / Vant 三端渲染。',
   cleanUrls: true,
   themeConfig: {
@@ -49,7 +49,10 @@ export default defineConfig({
         },
         {
           text: '项目',
-          items: [{ text: '路线图', link: '/guide/roadmap' }]
+          items: [
+            { text: '路线图', link: '/guide/roadmap' },
+            { text: '发布', link: '/guide/publishing' }
+          ]
         }
       ]
     },

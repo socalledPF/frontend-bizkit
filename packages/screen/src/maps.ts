@@ -9,7 +9,7 @@ export type GeoJsonLoader = (name: string) => Promise<object | null | undefined>
 let defaultLoader: GeoJsonLoader | undefined
 const loaded = new Map<string, Promise<boolean>>()
 
-/** Sets the loader `BizGeoMap` uses when it is not given one. */
+/** Sets the loader `HsGeoMap` uses when it is not given one. */
 export function setGeoJsonLoader(loader: GeoJsonLoader | undefined): void {
   defaultLoader = loader
 }
@@ -18,7 +18,7 @@ export function setGeoJsonLoader(loader: GeoJsonLoader | undefined): void {
 export function loadMap(name: string, loader = defaultLoader): Promise<boolean> {
   if (!loader) {
     return Promise.reject(
-      new Error(`[bizkit] No GeoJSON loader for map "${name}"; call setGeoJsonLoader().`)
+      new Error(`[hotshoe] No GeoJSON loader for map "${name}"; call setGeoJsonLoader().`)
     )
   }
   let pending = loaded.get(name)

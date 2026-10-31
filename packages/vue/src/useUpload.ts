@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef, warn, watch } from 'vue'
-import type { Recordable, UploadItem, UploadRequest } from '@bizkit/shared'
-import { screenFiles, type UploadLimits } from '@bizkit/core'
-import { useBizKit } from './context'
+import type { Recordable, UploadItem, UploadRequest } from '@hotshoe/shared'
+import { screenFiles, type UploadLimits } from '@hotshoe/core'
+import { useHotshoe } from './context'
 
 /** One row of an upload field: a completed file, or one still uploading or failed. */
 export interface UploadEntry {
@@ -35,7 +35,7 @@ export function useUpload(
   props: { modelValue?: unknown; fieldProps: Recordable; disabled: boolean; readonly: boolean },
   emit: (value: UploadItem[]) => void
 ) {
-  const kit = useBizKit()
+  const kit = useHotshoe()
   const uploader = () => (props.fieldProps.request as UploadRequest | undefined) ?? kit.upload
   const options = computed<UploadFieldOptions>(() => {
     const { accept, maxSize, maxCount, listType, multiple } = props.fieldProps
@@ -141,7 +141,7 @@ export function useUpload(
     }
     if (!accepted.length) return
     if (!uploader()) {
-      warn('[bizkit] `upload` fields need createBizKit({ upload }).')
+      warn('[hotshoe] `upload` fields need createHotshoe({ upload }).')
       kit.feedback.message({ type: 'error', content: kit.t('upload.unavailable') })
       return
     }

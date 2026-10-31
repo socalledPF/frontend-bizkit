@@ -1,10 +1,10 @@
 import { defineComponent, h, reactive, toRef, type PropType, type VNode } from 'vue'
-import type { FieldSchema, MaybePromise, PermissionRequirement, Recordable } from '@bizkit/shared'
-import { viewSchema } from '@bizkit/core'
-import { BizButton, BizModalForm, BizProList, BizProTable, BizQueryForm } from './components'
-import { useBizKit } from './context'
-import { BizImportDialog, type ImportRequest } from './importDialog'
-import { BizTableToolbar, useTableSettings } from './tableSettings'
+import type { FieldSchema, MaybePromise, PermissionRequirement, Recordable } from '@hotshoe/shared'
+import { viewSchema } from '@hotshoe/core'
+import { HsButton, HsModalForm, HsProList, HsProTable, HsQueryForm } from './components'
+import { useHotshoe } from './context'
+import { HsImportDialog, type ImportRequest } from './importDialog'
+import { HsTableToolbar, useTableSettings } from './tableSettings'
 import { useDownload, type DownloadFile } from './useDownload'
 import { useForm } from './useForm'
 import { useList } from './useList'
@@ -26,7 +26,7 @@ export interface CrudApi<T extends object = Recordable> {
   importTemplate?: () => MaybePromise<DownloadFile | Blob>
 }
 
-/** Settings for the import dialog; see `BizImportDialog`. */
+/** Settings for the import dialog; see `HsImportDialog`. */
 export interface CrudImportOptions {
   title?: string
   /** Default `.xlsx,.xls`. */
@@ -68,7 +68,7 @@ export const crudPageProps = {
   /**
    * Where records are created, edited and viewed: a dialog, a drawer from the right (PC), or
    * pages of their own: `page` emits `create`, `edit` and `view` for the host to route to a
-   * `BizCrudForm`.
+   * `HsCrudForm`.
    */
   mode: { type: String as PropType<'modal' | 'drawer' | 'page'>, default: 'modal' },
   /** PC: refresh, density and column settings on the right of the toolbar. */
@@ -97,12 +97,12 @@ const prefixed = (slots: Record<string, unknown>, prefix: string) =>
  * (also given `update(patch)` to write a saved value back into the row) and `field-<prop>`
  * customize cells and editor fields.
  */
-export const BizCrudPage = defineComponent({
-  name: 'BizCrudPage',
+export const HsCrudPage = defineComponent({
+  name: 'HsCrudPage',
   props: crudPageProps,
   emits: crudPageEmits,
   setup(props, { slots, expose, emit }) {
-    const kit = useBizKit()
+    const kit = useHotshoe()
     const { t } = kit
     const mobile = kit.adapter.platform === 'mobile'
     const query = useForm({ schema: props.schema, view: 'query' })
@@ -116,7 +116,7 @@ export const BizCrudPage = defineComponent({
         ? useTableSettings(props.schema, { storageKey: props.storageKey })
         : undefined
     const editor = useForm({ schema: props.schema })
-    // The read-only dialog shows the detail facet, like BizDescriptions does.
+    // The read-only dialog shows the detail facet, like HsDescriptions does.
     const viewer = useForm({ schema: viewSchema(props.schema, 'detail') as FieldSchema<any>[] })
     const exporter = useDownload((values: Recordable) => props.api.export!(values), {
       successMessage: t('crud.exported')
@@ -199,7 +199,7 @@ export const BizCrudPage = defineComponent({
     expose({ query, table, list, settings, reload, selected: toRef(state, 'selected') })
 
     const button = (label: string, onClick: () => unknown, extra: Recordable = {}) =>
-      h(BizButton, { onClick, ...extra }, () => label)
+      h(HsButton, { onClick, ...extra }, () => label)
     const link = { variant: 'text', type: 'primary', size: 'small' }
 
     const toolbar = (): VNode[] =>
@@ -228,7 +228,7 @@ export const BizCrudPage = defineComponent({
 
     const toolbarRow = () =>
       settings
-        ? h(BizTableToolbar, { table, settings }, toolbar)
+        ? h(HsTableToolbar, { table, settings }, toolbar)
         : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
     // Cell slots also get `update(patch)`, which writes a saved value back into the row.
     const updateRow = (row: Recordable, patch: Recordable) =>
@@ -250,8 +250,8 @@ export const BizCrudPage = defineComponent({
     return () => {
       const dialogs = props.mode !== 'page'
       const placement = props.mode === 'drawer' ? 'drawer' : 'dialog'
-      return h('div', { class: 'bk-crud-page', style: layout }, [
-        h(BizQueryForm, {
+      return h('div', { class: 'hs-crud-page', style: layout }, [
+        h(HsQueryForm, {
           form: query,
           loading: table ? table.loading : list!.loading && !list!.refreshing,
           onSearch: search,
@@ -259,12 +259,12 @@ export const BizCrudPage = defineComponent({
         }),
         list
           ? h(
-              BizProList,
+              HsProList,
               { list, schema: props.schema, rowKey: props.rowKey, titleProp },
               { toolbar: toolbarRow, actions, ...cells }
             )
           : h(
-              BizProTable,
+              HsProTable,
               {
                 table: table!,
                 schema: props.schema,
@@ -279,7 +279,7 @@ export const BizCrudPage = defineComponent({
             ),
         dialogs &&
           h(
-            BizModalForm,
+            HsModalForm,
             {
               open: state.editing,
               placement,
@@ -294,7 +294,7 @@ export const BizCrudPage = defineComponent({
             prefixed(slots, 'field-')
           ),
         dialogs &&
-          h(BizModalForm, {
+          h(HsModalForm, {
             open: state.viewing,
             placement,
             title: title('crud.viewTitle'),
@@ -305,7 +305,7 @@ export const BizCrudPage = defineComponent({
             'onUpdate:open': (value: boolean) => (state.viewing = value)
           }),
         allowed('import') &&
-          h(BizImportDialog, {
+          h(HsImportDialog, {
             ...props.importOptions,
             open: state.importing,
             request: props.api.import!,

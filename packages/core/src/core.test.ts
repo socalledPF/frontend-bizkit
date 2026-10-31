@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { FieldRule } from '@bizkit/shared'
+import type { FieldRule } from '@hotshoe/shared'
 import {
   buildPayload,
   cloneValue,

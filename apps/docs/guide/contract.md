@@ -15,12 +15,12 @@
 
 :::
 
-契约描述的是**适配器必须实现什么**：字段组件、复合组件和反馈服务的 props、事件、插槽与可观察行为。业务代码使用的 `useForm`、`useTable`、`Biz*` 组件的 API 另按 semver 管理。
+契约描述的是**适配器必须实现什么**：字段组件、复合组件和反馈服务的 props、事件、插槽与可观察行为。业务代码使用的 `useForm`、`useTable`、`Hs*` 组件的 API 另按 semver 管理。
 
 ## 版本规则
 
-- `@bizkit/vue` 导出 `CONTRACT_VERSION`（当前为 `7`）。适配器用**字面量**声明自己实现的版本：`contract: 7`。不要引用 `CONTRACT_VERSION`，否则任何版本都会自动“匹配”。
-- `createBizKit` 在版本不一致时直接抛错，尽早暴露不兼容的组合。
+- `@hotshoe/vue` 导出 `CONTRACT_VERSION`（当前为 `7`）。适配器用**字面量**声明自己实现的版本：`contract: 7`。不要引用 `CONTRACT_VERSION`，否则任何版本都会自动“匹配”。
+- `createHotshoe` 在版本不一致时直接抛错，尽早暴露不兼容的组合。
 - 只有当适配器**必须修改**才能保持一致时才升级版本：新增必须实现的字段类型或组件、改变一致性测试断言的行为、修改已有 props/事件/插槽的含义。升级需要一份 ADR、一个破坏性 changeset（1.0 之前为 minor，之后为 major），并同步更新三个官方适配器。
 - 不需要适配器改动的变化（`useForm` 新增方法、新的展示格式、文档）不升级契约版本。
 
@@ -34,7 +34,7 @@ interface UIAdapter {
   readonly fields: Partial<Record<ValueType, Component>> // 必须覆盖 BUILTIN_VALUE_TYPES
   readonly feedback: AdapterFeedback
   readonly components?: Partial<Record<ProComponentName, Component>>
-  install?(app: App, kit: BizKitContext): void
+  install?(app: App, kit: HotshoeContext): void
 }
 ```
 
@@ -47,7 +47,7 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 
 ## 字段组件
 
-用 `defineProps(fieldComponentProps)` 和 `defineEmits(fieldComponentEmits)` 声明。表单组件用 `v-bind="fieldBindings(form, field, { readonly })"` 渲染 `BizField`，字段的全部 props（包括以后新增的）就都会传到控件。
+用 `defineProps(fieldComponentProps)` 和 `defineEmits(fieldComponentEmits)` 声明。表单组件用 `v-bind="fieldBindings(form, field, { readonly })"` 渲染 `HsField`，字段的全部 props（包括以后新增的）就都会传到控件。
 
 | Prop          | 类型                      | 语义                                                          |
 | ------------- | ------------------------- | ------------------------------------------------------------- |
@@ -97,7 +97,7 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 
 ### subTable
 
-- 用 `useSubTable(props, emit)` 驱动：它给出行与稳定的行 key、每列的表头（含必填标记）、每个单元格的 `BizField` 绑定（无障碍名称为“{列名}（第 n 行）”）、错误、只读文本，以及 `add()`、`remove(index)`、`update(index, prop, value)`，每次都发出新数组；
+- 用 `useSubTable(props, emit)` 驱动：它给出行与稳定的行 key、每列的表头（含必填标记）、每个单元格的 `HsField` 绑定（无障碍名称为“{列名}（第 n 行）”）、错误、只读文本，以及 `add()`、`remove(index)`、`update(index, prop, value)`，每次都发出新数组；
 - PC 为表格，移动端为逐行卡片；每行有名为 `subTable.remove`（“删除第 n 行”）的删除按钮，下方有名为 `subTable.add`（“添加一行”）的添加按钮；`fieldProps.minRows` / `maxRows` 达到时禁用对应按钮，这两个键不透传；
 - 单元格的错误来自 `errors`，显示在该单元格下方；
 - 只读时显示 `detail` 分面的文本，没有输入与按钮；禁用时单元格不可编辑、没有按钮；
@@ -129,11 +129,11 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 
 ## 复合组件
 
-所有复合组件用 `@bizkit/vue` 导出的 props 对象声明（`buttonProps`、`proFormProps`、`queryFormProps`、`proTableProps`、`proListProps`、`descriptionsProps`、`modalFormProps`），文案一律来自 kit 的语言（`kit.t`），不使用 UI 库自己的文案。
+所有复合组件用 `@hotshoe/vue` 导出的 props 对象声明（`buttonProps`、`proFormProps`、`queryFormProps`、`proTableProps`、`proListProps`、`descriptionsProps`、`modalFormProps`），文案一律来自 kit 的语言（`kit.t`），不使用 UI 库自己的文案。
 
 ### Button
 
-页面级组件（`BizCrudPage`、`BizImportDialog`）的工具栏、行操作和弹窗附加操作都通过它渲染。用 `defineProps(buttonProps)` 与 `defineEmits(buttonEmits)` 声明。
+页面级组件（`HsCrudPage`、`HsImportDialog`）的工具栏、行操作和弹窗附加操作都通过它渲染。用 `defineProps(buttonProps)` 与 `defineEmits(buttonEmits)` 声明。
 
 | Prop         | 默认        | 语义                                                     |
 | ------------ | ----------- | -------------------------------------------------------- |
@@ -173,7 +173,7 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 - 按 Escape（焦点回到触发按钮）或点击面板与按钮以外的地方时，触发 `update:open(false)`；
 - 面板渲染在触发按钮旁边，不传送到 `body`，Tab 顺序因此紧跟在触发按钮之后。
 
-`BizTableToolbar`（刷新、密度、列设置）完全由 `Button`、`Popover` 和内置字段组成。
+`HsTableToolbar`（刷新、密度、列设置）完全由 `Button`、`Popover` 和内置字段组成。
 
 ### Provider
 

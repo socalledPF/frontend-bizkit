@@ -1,10 +1,10 @@
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { FieldOption } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
+import type { FieldOption } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
 import {
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   fieldBindings,
   useForm,
@@ -20,7 +20,7 @@ const people: FieldOption[] = [
 ]
 
 const kit = () =>
-  createBizKit({
+  createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,

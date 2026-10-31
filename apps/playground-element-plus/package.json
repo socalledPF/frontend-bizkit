@@ -1,5 +1,5 @@
 {
-  "name": "@bizkit-internal/playground-element-plus",
+  "name": "@hotshoe-internal/playground-element-plus",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit-internal/playground-shared": "workspace:*",
-    "@bizkit/element-plus": "workspace:*",
-    "@bizkit/vue": "workspace:*",
+    "@hotshoe-internal/playground-shared": "workspace:*",
+    "@hotshoe/element-plus": "workspace:*",
+    "@hotshoe/vue": "workspace:*",
     "element-plus": "^2.14.7",
     "vue": "^3.5.41"
   }

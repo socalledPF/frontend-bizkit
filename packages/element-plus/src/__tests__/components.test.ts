@@ -1,8 +1,8 @@
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineSchema } from '@bizkit/core'
-import { BizProTable, BizProvider, createBizKit, useTable } from '@bizkit/vue'
+import { defineSchema } from '@hotshoe/core'
+import { HsProTable, HsProvider, createHotshoe, useTable } from '@hotshoe/vue'
 import { elementPlusAdapter } from '../index'
 
 const schema = defineSchema<{ id: number; name: string }>([{ prop: 'name', label: 'Name' }])
@@ -16,14 +16,14 @@ function mountTable(locale: string, onSelectionChange = vi.fn()) {
           request: async () => ({ rows: [{ id: 1, name: 'Ada' }], total: 42 })
         })
         return () =>
-          h(BizProvider, null, {
-            default: () => h(BizProTable, { table, schema, selection: true, onSelectionChange })
+          h(HsProvider, null, {
+            default: () => h(HsProTable, { table, schema, selection: true, onSelectionChange })
           })
       }
     }),
     {
       attachTo: document.body,
-      global: { plugins: [createBizKit({ adapter: elementPlusAdapter(), locale: { locale } })] }
+      global: { plugins: [createHotshoe({ adapter: elementPlusAdapter(), locale: { locale } })] }
     }
   )
 }
@@ -60,9 +60,9 @@ describe('Element Plus theme', () => {
   it('applies configured tokens to the document root and restores them on unmount', () => {
     const root = document.documentElement
     const mountWith = (theme?: { colorPrimary: string }) =>
-      mount(BizProvider, {
+      mount(HsProvider, {
         slots: { default: () => 'x' },
-        global: { plugins: [createBizKit({ adapter: elementPlusAdapter(), theme })] }
+        global: { plugins: [createHotshoe({ adapter: elementPlusAdapter(), theme })] }
       })
 
     const plain = mountWith()
@@ -72,7 +72,7 @@ describe('Element Plus theme', () => {
     const themed = mountWith({ colorPrimary: '#409eff' })
     expect(root.style.getPropertyValue('--el-color-primary')).toBe('#409eff')
     expect(root.style.getPropertyValue('--el-color-primary-light-3')).toBe('#79bbff')
-    expect(root.style.getPropertyValue('--bk-color-primary')).toBe('#409eff')
+    expect(root.style.getPropertyValue('--hs-color-primary')).toBe('#409eff')
     themed.unmount()
     expect(root.style.getPropertyValue('--el-color-primary')).toBe('')
   })

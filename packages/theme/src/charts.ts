@@ -3,7 +3,7 @@ import type { ThemeTokens } from './tokens'
 
 /**
  * Categorical series colors, one step per surface. Validated as a set for colour-vision
- * deficiency on bizkit's light and dark surfaces, so the order matters: assign series in
+ * deficiency on hotshoe's light and dark surfaces, so the order matters: assign series in
  * sequence and fold anything past the eighth into "Other" instead of cycling.
  */
 export const chartColors = {
@@ -26,7 +26,7 @@ export interface EChartsThemeOptions {
 }
 
 /**
- * An ECharts theme object derived from bizkit tokens: series colors, text inks, recessive
+ * An ECharts theme object derived from hotshoe tokens: series colors, text inks, recessive
  * solid hairline grids and axes, 2px lines with ringed markers, and surface-colored gaps
  * between slices and stacked segments. Pass it to `echarts.init(element, theme)`.
  */

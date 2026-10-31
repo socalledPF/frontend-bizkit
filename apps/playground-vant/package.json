@@ -1,5 +1,5 @@
 {
-  "name": "@bizkit-internal/playground-vant",
+  "name": "@hotshoe-internal/playground-vant",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit-internal/playground-shared": "workspace:*",
-    "@bizkit/vant": "workspace:*",
-    "@bizkit/vue": "workspace:*",
+    "@hotshoe-internal/playground-shared": "workspace:*",
+    "@hotshoe/vant": "workspace:*",
+    "@hotshoe/vue": "workspace:*",
     "vant": "^4.10.2",
     "vue": "^3.5.41"
   }

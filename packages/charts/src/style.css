@@ -1,77 +1,77 @@
-/* Colors come from the --bk-* theme variables; the fallbacks are the light tokens. */
-.bk-chart {
+/* Colors come from the --hs-* theme variables; the fallbacks are the light tokens. */
+.hs-chart {
   position: relative;
   width: 100%;
   min-width: 0;
 }
 
-.bk-chart__canvas {
+.hs-chart__canvas {
   width: 100%;
   height: 100%;
   transition: opacity 0.2s;
 }
 
 /* Reloads keep the previous chart in place, dimmed, instead of flashing a placeholder. */
-.bk-chart--busy .bk-chart__canvas {
+.hs-chart--busy .hs-chart__canvas {
   opacity: 0.45;
 }
 
-.bk-chart__state {
+.hs-chart__state {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 13px;
 }
 
-.bk-chart__state--error {
-  color: var(--bk-color-danger, #dc2626);
+.hs-chart__state--error {
+  color: var(--hs-color-danger, #dc2626);
 }
 
 /* Cards sit on hairlines lighter than control borders. */
-.bk-metric,
-.bk-chart-panel {
-  --bk-card-border: color-mix(
+.hs-metric,
+.hs-chart-panel {
+  --hs-card-border: color-mix(
     in srgb,
-    var(--bk-color-border, #d1d5db) 65%,
-    var(--bk-color-bg-container, #ffffff)
+    var(--hs-color-border, #d1d5db) 65%,
+    var(--hs-color-bg-container, #ffffff)
   );
 }
 
-.bk-metric {
+.hs-metric {
   display: flex;
   flex-direction: column;
   gap: 6px;
   box-sizing: border-box;
   min-width: 0;
   padding: 16px 18px 14px;
-  color: var(--bk-color-text, #1f2937);
-  background: var(--bk-color-bg-container, #ffffff);
-  border: 1px solid var(--bk-card-border);
+  color: var(--hs-color-text, #1f2937);
+  background: var(--hs-color-bg-container, #ffffff);
+  border: 1px solid var(--hs-card-border);
   border-radius: 8px;
 }
 
-.bk-metric--busy .bk-metric__value {
+.hs-metric--busy .hs-metric__value {
   opacity: 0.45;
 }
 
-.bk-metric__head {
+.hs-metric__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.bk-metric__label {
+.hs-metric__label {
   margin: 0;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 13px;
   font-weight: 400;
 }
 
-.bk-metric__value {
+.hs-metric__value {
   margin: 0;
   font-size: 28px;
   font-weight: 600;
@@ -80,7 +80,7 @@
   letter-spacing: -0.01em;
 }
 
-.bk-metric__unit {
+.hs-metric__unit {
   margin-left: 2px;
   font-size: 16px;
   font-weight: 500;
@@ -89,28 +89,28 @@
 
 /* Status and change colors are mixed toward the text color, which keeps small text legible on
    light and dark surfaces alike; the tint behind them is the tone itself. */
-.bk-metric__status,
-.bk-metric__change {
-  --bk-tone: var(--bk-color-text-secondary, #6b7280);
+.hs-metric__status,
+.hs-metric__change {
+  --hs-tone: var(--hs-color-text-secondary, #6b7280);
 
   display: inline-flex;
   align-items: center;
   gap: 3px;
   padding: 0 6px;
-  color: color-mix(in srgb, var(--bk-tone) 78%, var(--bk-color-text, #1f2937));
+  color: color-mix(in srgb, var(--hs-tone) 78%, var(--hs-color-text, #1f2937));
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
-  background: color-mix(in srgb, var(--bk-tone) 11%, transparent);
+  background: color-mix(in srgb, var(--hs-tone) 11%, transparent);
   border-radius: 4px;
 }
 
-.bk-metric__status {
-  border: 1px solid color-mix(in srgb, var(--bk-tone) 30%, transparent);
+.hs-metric__status {
+  border: 1px solid color-mix(in srgb, var(--hs-tone) 30%, transparent);
 }
 
-.bk-metric__status svg {
+.hs-metric__status svg {
   width: 12px;
   height: 12px;
   fill: none;
@@ -120,28 +120,28 @@
   stroke-linejoin: round;
 }
 
-.bk-metric__change svg {
+.hs-metric__change svg {
   width: 9px;
   height: 9px;
   fill: currentColor;
 }
 
-.bk-metric__status.is-success,
-.bk-metric__change.is-success {
-  --bk-tone: var(--bk-color-success, #16a34a);
+.hs-metric__status.is-success,
+.hs-metric__change.is-success {
+  --hs-tone: var(--hs-color-success, #16a34a);
 }
 
-.bk-metric__status.is-warning,
-.bk-metric__change.is-warning {
-  --bk-tone: var(--bk-color-warning, #d97706);
+.hs-metric__status.is-warning,
+.hs-metric__change.is-warning {
+  --hs-tone: var(--hs-color-warning, #d97706);
 }
 
-.bk-metric__status.is-danger,
-.bk-metric__change.is-danger {
-  --bk-tone: var(--bk-color-danger, #dc2626);
+.hs-metric__status.is-danger,
+.hs-metric__change.is-danger {
+  --hs-tone: var(--hs-color-danger, #dc2626);
 }
 
-.bk-metric__delta {
+.hs-metric__delta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -149,86 +149,86 @@
   margin: 0;
 }
 
-.bk-metric__period {
-  color: var(--bk-color-text-secondary, #6b7280);
+.hs-metric__period {
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 12px;
 }
 
-.bk-metric__error {
+.hs-metric__error {
   margin: 0;
-  color: var(--bk-color-danger, #dc2626);
+  color: var(--hs-color-danger, #dc2626);
   font-size: 13px;
 }
 
 .is-success {
-  color: var(--bk-color-success, #16a34a);
+  color: var(--hs-color-success, #16a34a);
 }
 
 .is-warning {
-  color: var(--bk-color-warning, #d97706);
+  color: var(--hs-color-warning, #d97706);
 }
 
 .is-danger {
-  color: var(--bk-color-danger, #dc2626);
+  color: var(--hs-color-danger, #dc2626);
 }
 
-.bk-metric__target {
+.hs-metric__target {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-top: 6px;
 }
 
-.bk-metric__goal {
+.hs-metric__goal {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-.bk-metric__goal > :last-child {
-  color: var(--bk-color-text, #1f2937);
+.hs-metric__goal > :last-child {
+  color: var(--hs-color-text, #1f2937);
 }
 
 /* The track is a lighter step of the fill's own hue. */
-.bk-metric__progress {
+.hs-metric__progress {
   height: 6px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--bk-color-primary, #2563eb) 16%, transparent);
+  background: color-mix(in srgb, var(--hs-color-primary, #2563eb) 16%, transparent);
   border-radius: 3px;
 }
 
-.bk-metric__progress > span {
+.hs-metric__progress > span {
   display: block;
   height: 100%;
-  background: var(--bk-color-primary, #2563eb);
+  background: var(--hs-color-primary, #2563eb);
   border-radius: 3px;
 }
 
-.bk-metric__trend {
+.hs-metric__trend {
   margin-top: 4px;
 }
 
-.bk-chart-panel {
+.hs-chart-panel {
   box-sizing: border-box;
   min-width: 0;
   padding: 14px 16px 16px 20px;
-  color: var(--bk-color-text, #1f2937);
-  background: var(--bk-color-bg-container, #ffffff);
-  border: 1px solid var(--bk-card-border);
+  color: var(--hs-color-text, #1f2937);
+  background: var(--hs-color-bg-container, #ffffff);
+  border: 1px solid var(--hs-card-border);
   border-radius: 8px;
 }
 
-.bk-chart-panel:fullscreen {
+.hs-chart-panel:fullscreen {
   display: flex;
   flex-direction: column;
   padding: 24px;
   border-radius: 0;
 }
 
-.bk-chart-panel__header {
+.hs-chart-panel__header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -237,42 +237,42 @@
   margin-bottom: 12px;
 }
 
-.bk-chart-panel__title {
+.hs-chart-panel__title {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
   line-height: 28px;
 }
 
-.bk-chart-panel__description {
+.hs-chart-panel__description {
   margin: 0;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 13px;
 }
 
-.bk-chart-panel__tools {
+.hs-chart-panel__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
 }
 
-.bk-chart-panel__updated {
-  color: var(--bk-color-text-secondary, #6b7280);
+.hs-chart-panel__updated {
+  color: var(--hs-color-text-secondary, #6b7280);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-.bk-chart-panel__views {
+.hs-chart-panel__views {
   display: inline-flex;
   padding: 2px;
-  background: color-mix(in srgb, var(--bk-color-text, #1f2937) 6%, transparent);
+  background: color-mix(in srgb, var(--hs-color-text, #1f2937) 6%, transparent);
   border-radius: 6px;
 }
 
-.bk-chart-panel__view {
+.hs-chart-panel__view {
   padding: 2px 10px;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   font: inherit;
   font-size: 12px;
   line-height: 20px;
@@ -282,37 +282,37 @@
   cursor: pointer;
 }
 
-.bk-chart-panel__view[aria-pressed='true'] {
-  color: var(--bk-color-text, #1f2937);
+.hs-chart-panel__view[aria-pressed='true'] {
+  color: var(--hs-color-text, #1f2937);
   font-weight: 500;
-  background: var(--bk-color-bg-container, #ffffff);
+  background: var(--hs-color-bg-container, #ffffff);
   box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
 }
 
-.bk-chart-panel__tool {
+.hs-chart-panel__tool {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   padding: 0;
-  color: var(--bk-color-text-secondary, #6b7280);
+  color: var(--hs-color-text-secondary, #6b7280);
   background: transparent;
   border: 0;
   border-radius: 6px;
   cursor: pointer;
 }
 
-.bk-chart-panel__tool:hover:not(:disabled) {
-  color: var(--bk-color-text, #1f2937);
-  background: color-mix(in srgb, var(--bk-color-text, #1f2937) 6%, transparent);
+.hs-chart-panel__tool:hover:not(:disabled) {
+  color: var(--hs-color-text, #1f2937);
+  background: color-mix(in srgb, var(--hs-color-text, #1f2937) 6%, transparent);
 }
 
-.bk-chart-panel__tool:disabled {
+.hs-chart-panel__tool:disabled {
   cursor: default;
 }
 
-.bk-chart-panel__tool svg {
+.hs-chart-panel__tool svg {
   width: 16px;
   height: 16px;
   fill: none;
@@ -322,53 +322,53 @@
   stroke-linejoin: round;
 }
 
-.bk-chart-panel__tool.is-loading svg {
-  animation: bk-chart-spin 1s linear infinite;
+.hs-chart-panel__tool.is-loading svg {
+  animation: hs-chart-spin 1s linear infinite;
 }
 
-.bk-chart-panel__view:focus-visible,
-.bk-chart-panel__tool:focus-visible {
-  outline: 2px solid var(--bk-color-primary, #2563eb);
+.hs-chart-panel__view:focus-visible,
+.hs-chart-panel__tool:focus-visible {
+  outline: 2px solid var(--hs-color-primary, #2563eb);
   outline-offset: 1px;
 }
 
 /* Fingers need bigger targets than the pointer the toolbar was drawn for. */
 @media (pointer: coarse) {
-  .bk-chart-panel__tool {
+  .hs-chart-panel__tool {
     width: 40px;
     height: 40px;
   }
 
-  .bk-chart-panel__view {
+  .hs-chart-panel__view {
     padding: 6px 12px;
   }
 }
 
-@keyframes bk-chart-spin {
+@keyframes hs-chart-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bk-chart-panel__tool.is-loading svg {
+  .hs-chart-panel__tool.is-loading svg {
     animation: none;
   }
 }
 
-.bk-chart-panel:fullscreen .bk-chart-panel__body,
-.bk-chart-panel:fullscreen .bk-chart-panel__chart,
-.bk-chart-panel:fullscreen .bk-chart {
+.hs-chart-panel:fullscreen .hs-chart-panel__body,
+.hs-chart-panel:fullscreen .hs-chart-panel__chart,
+.hs-chart-panel:fullscreen .hs-chart {
   flex: 1;
   height: 100% !important;
 }
 
-.bk-chart-panel:fullscreen .bk-chart-panel__body {
+.hs-chart-panel:fullscreen .hs-chart-panel__body {
   display: flex;
   flex-direction: column;
 }
 
-.bk-visually-hidden {
+.hs-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -7,15 +7,15 @@ import {
   type FieldOptionValue,
   type UploadRequest,
   type ValueType
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 import {
-  BizField,
+  HsField,
   CONTRACT_VERSION,
-  createBizKit,
-  type BizKitOptions,
+  createHotshoe,
+  type HotshoeOptions,
   type UIAdapter
-} from '@bizkit/vue'
-import { defineSchema } from '@bizkit/core'
+} from '@hotshoe/vue'
+import { defineSchema } from '@hotshoe/core'
 import { namesOf } from './a11y'
 
 /**
@@ -140,12 +140,12 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
   async function mountField(
     valueType: ValueType,
     props: Record<string, unknown> = {},
-    kit: Partial<BizKitOptions> = {}
+    kit: Partial<HotshoeOptions> = {}
   ) {
-    const wrapper = mount(BizField, {
+    const wrapper = mount(HsField, {
       props: { valueType, ...props },
       attachTo: document.body,
-      global: { plugins: [createBizKit({ ...kit, adapter: createAdapter() })] }
+      global: { plugins: [createHotshoe({ ...kit, adapter: createAdapter() })] }
     })
     mounted.push(wrapper)
     await nextTick()
@@ -703,7 +703,7 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
     describe('subTable', () => {
       const cell = (wrapper: VueWrapper, name: string) =>
         wrapper.findAll('input').find((input) => namesOf(input.element).includes(name)) ??
-        wrapper.find('[data-bizkit-missing]')
+        wrapper.find('[data-hotshoe-missing]')
       const buttonNamed = (name: string) =>
         [...document.body.querySelectorAll('button')].find(
           (button) => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === name

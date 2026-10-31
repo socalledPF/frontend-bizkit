@@ -17,10 +17,10 @@ frontend-kit 已有 `@amusite/charts-core` 和 `@amusite/vue3-echarts-business`�
 1. **只用 ECharts 一个图表引擎**，作为 peer 依赖并按需注册图表类型。
 2. **图表不进入适配器契约**：图表由 ECharts 绘制，与 UI 库无关；面板里用到的按钮、表格和卡片列表通过已有的 `Button`、`ProTable`、`ProList` 取得，因此三端通用且**不升级契约**。
 3. **分层**：
-   - `@bizkit/charts-core`：纯 TS，包括指标定义、格式化、比率和 option 构建函数；
-   - `@bizkit/charts`：Vue 组件、`useChartData`，不安装 kit 也能使用；
-   - `@bizkit/screen`（5b）：大屏的缩放舞台、布局、实时数据和大屏组件，不依赖任何 UI 适配器；
-   - 主题桥接 `toEChartsTheme` 放在 `@bizkit/theme`，与其他三端桥接并列。
+   - `@hotshoe/charts-core`：纯 TS，包括指标定义、格式化、比率和 option 构建函数；
+   - `@hotshoe/charts`：Vue 组件、`useChartData`，不安装 kit 也能使用；
+   - `@hotshoe/screen`（5b）：大屏的缩放舞台、布局、实时数据和大屏组件，不依赖任何 UI 适配器；
+   - 主题桥接 `toEChartsTheme` 放在 `@hotshoe/theme`，与其他三端桥接并列。
 4. **一份指标定义**：`defineMetrics` 决定格式、单位、好坏方向和状态区间，指标卡、坐标轴、tooltip、表格视图和大屏共用。
 5. **设计规则写进构建函数，而不是交给每个页面**：
    - 只有一根数值轴，不提供双轴；
@@ -38,13 +38,13 @@ frontend-kit 已有 `@amusite/charts-core` 和 `@amusite/vue3-echarts-business`�
 | 把图表做成适配器组件，三端各实现一份     | 否决：ECharts 本身与 UI 无关，三份实现只会带来差异                   |
 | 沿用 frontend-kit 的双轴（`yAxisIndex`） | 否决：双轴的刻度对齐是任意的，会让读者误判两个指标的关系             |
 | 指标格式化写在每个组件的 props 上        | 否决：同一指标在卡片、坐标轴、表格里容易出现不同口径                 |
-| 图表放进 `@bizkit/vue`                   | 否决：`echarts` 会成为所有项目的依赖；拆包后只有用到图表的项目才安装 |
+| 图表放进 `@hotshoe/vue`                  | 否决：`echarts` 会成为所有项目的依赖；拆包后只有用到图表的项目才安装 |
 | 大屏复用后台的 UI 适配器                 | 否决：大屏不用 Element Plus 等组件库，引入只增加体积和样式冲突       |
 
 ## 结果
 
 - 从 frontend-kit 迁移的项目需要改写双轴图（拆成两张图），并注意变化率从“百分数”改为“比例”。
-- `@bizkit/charts` 的单测用替身代替 ECharts 实例（jsdom 没有 canvas）；真实渲染由三个 playground 的 e2e 覆盖，包括表格视图和 axe 检查。
+- `@hotshoe/charts` 的单测用替身代替 ECharts 实例（jsdom 没有 canvas）；真实渲染由三个 playground 的 e2e 覆盖，包括表格视图和 axe 检查。
 - 大屏的 API 在至少一个真实大屏项目中验证后再标记为稳定。
-- 实现过程中发现并修复了两个图表层的问题：透明背景下 ECharts 判断不出暗色主题，外侧标签会画成深色带白边（主题现在声明 `darkMode`）；ECharts 的无障碍组件会用自动生成的描述覆盖容器的 `aria-label`（`BizChart` 现在把名称作为描述传入）。
+- 实现过程中发现并修复了两个图表层的问题：透明背景下 ECharts 判断不出暗色主题，外侧标签会画成深色带白边（主题现在声明 `darkMode`）；ECharts 的无障碍组件会用自动生成的描述覆盖容器的 `aria-label`（`HsChart` 现在把名称作为描述传入）。
 - 大屏不做像素级视觉回归：中文字体在 macOS 与 CI 的 Linux 上渲染不同，截图基线无法共用。改为在四种分辨率下断言舞台的尺寸、居中、无滚动和 canvas 清晰度，并附截图供人工查看。

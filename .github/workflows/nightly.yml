@@ -69,6 +69,6 @@ jobs:
       - run: pnpm build
       - run: node scripts/check-consumers.mjs
         env:
-          BIZKIT_CONSUMER: ${{ matrix.consumer }}
-          BIZKIT_TEST_VUE_VERSION: ${{ matrix.vue }}
-          BIZKIT_TEST_UI_VERSION: ${{ matrix.ui }}
+          HOTSHOE_CONSUMER: ${{ matrix.consumer }}
+          HOTSHOE_TEST_VUE_VERSION: ${{ matrix.vue }}
+          HOTSHOE_TEST_UI_VERSION: ${{ matrix.ui }}

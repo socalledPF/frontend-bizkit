@@ -10,7 +10,7 @@ import {
   ElHeader,
   ElMain
 } from 'element-plus'
-import { kit } from '@/bizkit'
+import { kit } from '@/hotshoe'
 import { pages } from '@/router'
 import { useUserStore } from '@/stores/user'
 

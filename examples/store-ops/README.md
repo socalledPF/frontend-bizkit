@@ -1,6 +1,6 @@
 # 连锁门店运营平台（模拟项目）
 
-用来验证组件库的示例项目：由 `create-bizkit` 生成骨架，页面由 `bizkit-codegen` 从后端的 OpenAPI 文档生成后再修改，按 RuoYi 的约定与内置的模拟后端通过 HTTP 通信。验证过程与发现见文档 [模拟项目验证](../../apps/docs/guide/validation.md)。
+用来验证组件库的示例项目：由 `@hotshoe/create` 生成骨架，页面由 `hotshoe-codegen` 从后端的 OpenAPI 文档生成后再修改，按 RuoYi 的约定与内置的模拟后端通过 HTTP 通信。验证过程与发现见文档 [模拟项目验证](../../apps/docs/guide/validation.md)。
 
 ```bash
 pnpm build              # 项目使用各包的构建产物
@@ -19,8 +19,8 @@ pnpm dev:example        # http://localhost:4185
 重新生成页面（开发服务器运行时）：
 
 ```bash
-pnpm bizkit-codegen http://127.0.0.1:4185/dev-api/v3/api-docs --schema StoreShop --name Shop \
+pnpm hotshoe-codegen http://127.0.0.1:4185/dev-api/v3/api-docs --schema StoreShop --name Shop \
   --entity 门店 --base /store/shop --query shopName,shopCode,region,status \
   --dict region=store_region,status=store_status --permission store:shop \
-  --request @/bizkit --out src/views/store/shop
+  --request @/hotshoe --out src/views/store/shop
 ```

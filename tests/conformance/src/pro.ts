@@ -1,30 +1,30 @@
 import { defineComponent, h, ref, type VNode } from 'vue'
 import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineSchema } from '@bizkit/core'
+import { defineSchema } from '@hotshoe/core'
 import {
-  BizButton,
-  BizCrudForm,
-  BizCrudPage,
-  BizDescriptions,
-  BizModalForm,
-  BizPopover,
-  BizProForm,
-  BizProList,
-  BizProTable,
-  BizProvider,
-  BizQueryForm,
-  BizStatusSwitch,
-  BizTableToolbar,
-  createBizKit,
+  HsButton,
+  HsCrudForm,
+  HsCrudPage,
+  HsDescriptions,
+  HsModalForm,
+  HsPopover,
+  HsProForm,
+  HsProList,
+  HsProTable,
+  HsProvider,
+  HsQueryForm,
+  HsStatusSwitch,
+  HsTableToolbar,
+  createHotshoe,
   useForm,
   useList,
   useTable,
   useTableSettings,
-  type BizKitOptions,
+  type HotshoeOptions,
   type TableSize,
   type UIAdapter
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { namesOf } from './a11y'
 
 /** Library-specific gestures for composite components; table and list gestures by platform. */
@@ -100,7 +100,7 @@ const hasButton = (name: string) =>
   [...document.body.querySelectorAll('button')].some((el) => el.textContent?.trim() === name)
 // Adapters word the query toggle differently (Vant counts the folded fields), so find it by state.
 const queryToggle = () =>
-  document.body.querySelector<HTMLButtonElement>('.bk-query-form button[aria-expanded]')
+  document.body.querySelector<HTMLButtonElement>('.hs-query-form button[aria-expanded]')
 /** The checkbox or radio inside `root` named `name`, by ARIA or by its wrapping label. */
 const choice = (root: Element, name: string) => {
   const controls = root.querySelectorAll<HTMLElement>(
@@ -150,7 +150,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
 
   function mountWith<S>(
     setup: () => { state: S; render: () => VNode },
-    options: Partial<BizKitOptions> = {}
+    options: Partial<HotshoeOptions> = {}
   ) {
     let state!: S
     const wrapper = mount(
@@ -165,7 +165,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         attachTo: document.body,
         global: {
           plugins: [
-            createBizKit({
+            createHotshoe({
               adapter: createAdapter(),
               locale: { locale: 'en-US' },
               dict: async () => [
@@ -185,7 +185,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
   /** The input or textarea whose accessible name is `name` (aria-label or aria-labelledby). */
   const input = (wrapper: VueWrapper | DOMWrapper<Element>, name: string) =>
     wrapper.findAll('input, textarea').find((el) => namesOf(el.element).includes(name)) ??
-    wrapper.find('[data-bizkit-missing]')
+    wrapper.find('[data-hotshoe-missing]')
 
   afterEach(() => {
     mounted.splice(0).forEach((wrapper) => wrapper.unmount())
@@ -202,7 +202,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
     it('Provider renders its content', () => {
       const { wrapper } = mountWith(() => ({
         state: null,
-        render: () => h(BizProvider, null, { default: () => h('p', 'inside') })
+        render: () => h(HsProvider, null, { default: () => h('p', 'inside') })
       }))
 
       expect(wrapper.text()).toBe('inside')
@@ -213,7 +213,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const onClick = vi.fn()
         const { wrapper } = mountWith(() => ({
           state: null,
-          render: () => h(BizButton, { onClick, ...props }, () => 'Save')
+          render: () => h(HsButton, { onClick, ...props }, () => 'Save')
         }))
         return { onClick, element: wrapper.find('button') }
       }
@@ -259,7 +259,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           state: null,
           render: () =>
             h(
-              BizPopover,
+              HsPopover,
               {
                 label: 'Columns',
                 title: 'Column settings',
@@ -313,7 +313,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
       function mountForm(props: Record<string, unknown> = {}, slots = {}) {
         return mountWith(() => {
           const form = useForm({ schema, initialValues: { id: 7, name: 'Ada' } })
-          return { state: form, render: () => h(BizProForm, { form, ...props }, slots) }
+          return { state: form, render: () => h(HsProForm, { form, ...props }, slots) }
         })
       }
 
@@ -417,7 +417,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
       function mountOrder(initialValues: Partial<Order>) {
         return mountWith(() => {
           const form = useForm({ schema: orderSchema, initialValues })
-          return { state: form, render: () => h(BizProForm, { form }) }
+          return { state: form, render: () => h(HsProForm, { form }) }
         })
       }
 
@@ -444,7 +444,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const { wrapper } = mountWith(() => ({
           state: null,
           render: () =>
-            h(BizDescriptions, {
+            h(HsDescriptions, {
               schema: orderSchema,
               data: { customer: 'Ada', items: [{ name: 'Tea', qty: 2, unit: 'box' }] }
             })
@@ -465,7 +465,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           const form = useForm({ schema, view: 'query' })
           return {
             state: form,
-            render: () => h(BizQueryForm, { form, onSearch, onReset, ...props })
+            render: () => h(HsQueryForm, { form, onSearch, onReset, ...props })
           }
         })
         return { ...result, onSearch, onReset }
@@ -515,7 +515,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           state: null,
           render: () =>
             h(
-              BizDescriptions,
+              HsDescriptions,
               { schema, data: rows[0], title: 'Profile' },
               { 'item-age': ({ value }: { value: number }) => `${value} yrs` }
             )
@@ -539,7 +539,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           return {
             state: form,
             render: () =>
-              h(BizModalForm, {
+              h(HsModalForm, {
                 form,
                 open: open.value,
                 title: 'Edit user',
@@ -634,7 +634,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           () => ({
             state: null,
             render: () =>
-              h(BizStatusSwitch, {
+              h(HsStatusSwitch, {
                 modelValue: '0',
                 activeValue: '0',
                 inactiveValue: '1',
@@ -719,7 +719,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           () => ({
             state: null,
             render: () =>
-              h(BizCrudForm, { schema, api, entity: 'user', onSaved, onCancel, ...props })
+              h(HsCrudForm, { schema, api, entity: 'user', onSaved, onCancel, ...props })
           }),
           { feedback: { message } }
         )
@@ -793,7 +793,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           const list = useList<User>({ request, pageSize: 1 })
           return {
             state: list,
-            render: () => h(BizProList, { list, schema, titleProp: 'name', ...props }, slots)
+            render: () => h(HsProList, { list, schema, titleProp: 'name', ...props }, slots)
           }
         })
         return { ...result, request }
@@ -877,7 +877,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         }))
         const result = mountWith(() => {
           const table = useTable<User>({ request })
-          return { state: table, render: () => h(BizProTable, { table, schema, ...props }, slots) }
+          return { state: table, render: () => h(HsProTable, { table, schema, ...props }, slots) }
         })
         return { ...result, request }
       }
@@ -1030,11 +1030,10 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
             state: { table, settings },
             render: () =>
               h(
-                BizProTable,
+                HsProTable,
                 { table, schema, columns: settings.columns, size: settings.size },
                 {
-                  toolbar: () =>
-                    h(BizTableToolbar, { table, settings }, () => h('button', 'Create'))
+                  toolbar: () => h(HsTableToolbar, { table, settings }, () => h('button', 'Create'))
                 }
               )
           }
@@ -1095,7 +1094,7 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const result = mountWith(
           () => ({
             state: null,
-            render: () => h(BizCrudPage, { schema, api, entity: 'user', ...props }, slots)
+            render: () => h(HsCrudPage, { schema, api, entity: 'user', ...props }, slots)
           }),
           { feedback: { message, confirm } }
         )

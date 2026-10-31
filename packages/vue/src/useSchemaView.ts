@@ -1,5 +1,5 @@
 import { computed, inject } from 'vue'
-import type { FieldSchema, Recordable } from '@bizkit/shared'
+import type { FieldSchema, Recordable } from '@hotshoe/shared'
 import {
   createTranslator,
   formatDisplay,
@@ -7,8 +7,8 @@ import {
   viewSchema,
   type DisplayItem,
   type ViewField
-} from '@bizkit/core'
-import { BIZKIT_KEY } from './context'
+} from '@hotshoe/core'
+import { HOTSHOE_KEY } from './context'
 import { useFieldOptions } from './options'
 
 /**
@@ -19,7 +19,7 @@ export function useSchemaView<M extends object, V extends 'table' | 'list' | 'de
   schema: () => FieldSchema<M>[],
   view: V
 ) {
-  const kit = inject(BIZKIT_KEY, null)
+  const kit = inject(HOTSHOE_KEY, null)
   const t = kit?.t ?? createTranslator()
   const all = computed(() => viewSchema(schema(), view))
   // Options are loaded once per field; a table has no model to drive option loaders.

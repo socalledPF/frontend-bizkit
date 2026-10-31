@@ -7,12 +7,12 @@
 
 到 v3 为止，业务页面要自己拼：查询表单、表格或列表、编辑弹窗、删除确认、导出、导入。每个页面拼法相近，代码却都要重写一遍，这正是组件库要消除的重复。
 
-页面级组件需要按钮：工具栏的“新增 / 导出 / 导入”、行内的“查看 / 编辑 / 删除”、导入弹窗里的“下载模板”。但 v3 契约里没有按钮，`@bizkit/vue` 又不能依赖任何 UI 库。
+页面级组件需要按钮：工具栏的“新增 / 导出 / 导入”、行内的“查看 / 编辑 / 删除”、导入弹窗里的“下载模板”。但 v3 契约里没有按钮，`@hotshoe/vue` 又不能依赖任何 UI 库。
 
 ## 决策
 
 1. **契约新增 `Button` 原语**，PC 与移动端都必须实现：`type`（default / primary / danger）、`variant`（solid / text）、`size`、`loading`、`disabled`、`nativeType`、`block`，以及 `click` 事件。语义见[契约](./contract#button)。
-2. **页面级组件放在 `@bizkit/vue`，由注册表里的组件组合而成**：`BizCrudPage` 用 `BizQueryForm`、`BizProTable` / `BizProList`、`BizModalForm`、`BizButton`；`BizImportDialog` 用 `BizModalForm` 加一个 `upload` 字段。它们不需要适配器额外实现，任何满足契约 v4 的适配器都能直接渲染。
+2. **页面级组件放在 `@hotshoe/vue`，由注册表里的组件组合而成**：`HsCrudPage` 用 `HsQueryForm`、`HsProTable` / `HsProList`、`HsModalForm`、`HsButton`；`HsImportDialog` 用 `HsModalForm` 加一个 `upload` 字段。它们不需要适配器额外实现，任何满足契约 v4 的适配器都能直接渲染。
 3. **点击保护写进契约**：`loading` 和 `disabled` 时不触发 `click`，由适配器负责。各 UI 库的行为不一样（Naive 加载中仍会触发点击，Vant 加载时会隐藏文字），只有写进契约才能三端一致。
 4. **页面级组件的可选能力由 API 对象决定**：`api` 里没有 `remove` 就不显示删除，没有 `import` 就不显示导入；同时还要通过 `permissions` 的权限检查。
 5. **契约升级到 v4**：所有适配器都必须实现 `Button`。
@@ -28,7 +28,7 @@
 
 ## 结果
 
-- 三个官方适配器各新增约 30 行的 `Button`，`runProConformance` 新增按钮用例（原生按钮、`type` 属性、禁用和加载时不触发点击、保留文字），以及 `BizCrudPage` 在三端的增、改、查看、删除、导入用例。
+- 三个官方适配器各新增约 30 行的 `Button`，`runProConformance` 新增按钮用例（原生按钮、`type` 属性、禁用和加载时不触发点击、保留文字），以及 `HsCrudPage` 在三端的增、改、查看、删除、导入用例。
 - playground 新增“一键页面”：同一份 `userSchema` 加一个 API 对象生成整页，e2e 覆盖三端桌面和移动视口。
 - 第三方适配器升级到 v4 只需补一个 `Button` 组件。
-- `BizCrudPage` 覆盖了标准的增删改查页面；流程特殊的页面（多步表单、主从表）仍然用 `useForm`、`useTable` 和 `Biz*` 组件自己组合，两种写法可以在同一项目中并存。
+- `HsCrudPage` 覆盖了标准的增删改查页面；流程特殊的页面（多步表单、主从表）仍然用 `useForm`、`useTable` 和 `Hs*` 组件自己组合，两种写法可以在同一项目中并存。

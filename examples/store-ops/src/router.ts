@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { kit } from '@/bizkit'
+import { kit } from '@/hotshoe'
 import { useUserStore } from '@/stores/user'
 
 declare module 'vue-router' {
@@ -65,7 +65,7 @@ export const router = createRouter({
         // Resolved in the guard: a redirect would run before permissions have loaded.
         { path: '', name: 'home', component: { render: () => null } },
         ...pages,
-        // The store pages of BizCrudPage's page mode; not in the menu.
+        // The store pages of HsCrudPage's page mode; not in the menu.
         ...(
           [
             ['store/shop/new', 'shop-create', '新增门店', 'store:shop:add', false],

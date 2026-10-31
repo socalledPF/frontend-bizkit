@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { defineSchema } from '@bizkit/core'
-import { BizButton, BizProForm, useForm } from '@bizkit/vue'
+import { defineSchema } from '@hotshoe/core'
+import { HsButton, HsProForm, useForm } from '@hotshoe/vue'
 import { useUserStore } from '@/stores/user'
 
 interface LoginForm {
@@ -54,8 +54,8 @@ function useAccount(username: string, password: string) {
       <h1 id="login-title" class="login__title">连锁门店运营平台</h1>
       <p class="login__hint">演示环境：后端为本地模拟的 RuoYi 接口</p>
       <form @submit.prevent="submit">
-        <BizProForm :form="form" label-position="top" />
-        <BizButton
+        <HsProForm :form="form" label-position="top" />
+        <HsButton
           type="primary"
           native-type="submit"
           block
@@ -63,7 +63,7 @@ function useAccount(username: string, password: string) {
           class="login__submit"
         >
           登录
-        </BizButton>
+        </HsButton>
       </form>
       <p class="login__accounts">
         体验账号：

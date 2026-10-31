@@ -1,6 +1,6 @@
 import { NDataTable, NPagination } from 'naive-ui'
 import type { VueWrapper } from '@vue/test-utils'
-import { runProConformance } from '@bizkit-internal/conformance'
+import { runProConformance } from '@hotshoe-internal/conformance'
 import { naiveAdapter } from '../index'
 
 runProConformance(naiveAdapter, {

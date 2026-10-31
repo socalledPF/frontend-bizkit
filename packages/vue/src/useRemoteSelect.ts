@@ -1,9 +1,9 @@
 import { computed, onBeforeUnmount, ref, shallowReactive, shallowRef, warn, watch } from 'vue'
-import type { FieldOption, FieldOptionValue } from '@bizkit/shared'
-import { displayText, isEmptyValue } from '@bizkit/core'
-import { debounce } from '@bizkit/utils'
+import type { FieldOption, FieldOptionValue } from '@hotshoe/shared'
+import { displayText, isEmptyValue } from '@hotshoe/core'
+import { debounce } from '@hotshoe/utils'
 import type { FieldRemote } from './contracts'
-import { useBizKit } from './context'
+import { useHotshoe } from './context'
 
 /**
  * Headless state for `remoteSelect` fields, shared by every adapter. Searches run through
@@ -17,7 +17,7 @@ export function useRemoteSelect(props: {
   loading: boolean
   remote?: FieldRemote
 }) {
-  const { t } = useBizKit()
+  const { t } = useHotshoe()
   const known = shallowReactive(new Map<FieldOptionValue, FieldOption>())
   const results = shallowRef<FieldOption[]>()
   const searching = ref(false)
@@ -40,7 +40,7 @@ export function useRemoteSelect(props: {
       remember(found)
       results.value = found
     } catch (error) {
-      if (!control.signal.aborted) warn(`[bizkit] Remote search failed: ${String(error)}`)
+      if (!control.signal.aborted) warn(`[hotshoe] Remote search failed: ${String(error)}`)
     } finally {
       if (searchControl === control) searching.value = false
     }
@@ -83,7 +83,7 @@ export function useRemoteSelect(props: {
         if (!control.signal.aborted) remember(found)
       } catch (error) {
         if (!control.signal.aborted)
-          warn(`[bizkit] Resolving remote options failed: ${String(error)}`)
+          warn(`[hotshoe] Resolving remote options failed: ${String(error)}`)
       }
     },
     { immediate: true }

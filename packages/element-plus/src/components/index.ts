@@ -1,4 +1,4 @@
-import type { ComponentRegistry } from '@bizkit/vue'
+import type { ComponentRegistry } from '@hotshoe/vue'
 import Button from './Button.vue'
 import Descriptions from './Descriptions.vue'
 import ModalForm from './ModalForm.vue'

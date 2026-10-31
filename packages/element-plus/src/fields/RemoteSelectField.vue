@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElOption, ElSelect } from 'element-plus'
-import { fieldComponentEmits, fieldComponentProps, useRemoteSelect } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useRemoteSelect } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -13,10 +13,10 @@ const value = computed(
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ remote.text.value }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ remote.text.value }}</span>
   <ElSelect
     v-else
-    class="bk-field-block"
+    class="hs-field-block"
     filterable
     remote
     clearable

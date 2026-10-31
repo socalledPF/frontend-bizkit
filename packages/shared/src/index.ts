@@ -59,7 +59,7 @@ export interface UploadContext {
   onProgress(percent: number): void
 }
 
-/** Sends one file to the backend; the host provides it through `createBizKit({ upload })`. */
+/** Sends one file to the backend; the host provides it through `createHotshoe({ upload })`. */
 export type UploadRequest = (file: File, context: UploadContext) => Promise<UploadItem>
 
 export type PermissionRequirement = string | readonly string[]
@@ -88,7 +88,7 @@ export interface PermissionOptions {
  * through module augmentation and gets them type-checked everywhere a schema is written:
  *
  * ```ts
- * declare module '@bizkit/shared' {
+ * declare module '@hotshoe/shared' {
  *   interface ValueTypeMap { orgPicker: string[] }
  * }
  * ```

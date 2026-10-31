@@ -1,6 +1,6 @@
 import { ref } from 'vue'
-import type { Recordable } from '@bizkit/shared'
-import { useBizKit, useForm } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { useHotshoe, useForm } from '@hotshoe/vue'
 import { mockApi } from './mock'
 import { userSchema, type User } from './schema'
 
@@ -9,7 +9,7 @@ import { userSchema, type User } from './schema'
  * and confirmed deletes. The PC table page and the mobile list page share it unchanged.
  */
 export function useUserCrud(reload: () => unknown) {
-  const { feedback } = useBizKit()
+  const { feedback } = useHotshoe()
   const query = useForm({ schema: userSchema, view: 'query' })
   const editor = useForm({ schema: userSchema })
   const editing = ref(false)

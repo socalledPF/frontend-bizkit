@@ -28,7 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('@bizkit/utils', () => {
+describe('@hotshoe/utils', () => {
   it('checks empty values', () => {
     expect(isEmpty(null)).toBe(true)
     expect(isEmpty('  ')).toBe(true)

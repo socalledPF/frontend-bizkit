@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import type { Recordable } from '@bizkit/shared'
-import { listToTree, treeToList } from '@bizkit/utils'
-import { BizButton, BizProTable, BizTableToolbar, useTable, useTableSettings } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { listToTree, treeToList } from '@hotshoe/utils'
+import { HsButton, HsProTable, HsTableToolbar, useTable, useTableSettings } from '@hotshoe/vue'
 import { mockApi } from './mock'
 import PageHeader from './PageHeader.vue'
 import { deptSchema, type Department } from './schema'
@@ -33,11 +33,11 @@ function summary(rows: Recordable[]) {
       title="部门"
       title-id="dept-title"
       description="后端返回平铺的部门列表，listToTree 组装成树；表格展开子部门并在底部合计人数与预算，工具栏管理列与密度。"
-      :apis="['BizProTable', 'BizTableToolbar', 'useTableSettings', 'listToTree']"
+      :apis="['HsProTable', 'HsTableToolbar', 'useTableSettings', 'listToTree']"
     />
 
     <section class="pg-card dept__table" aria-label="部门列表">
-      <BizProTable
+      <HsProTable
         :key="String(expandAll)"
         :table="table"
         :schema="deptSchema"
@@ -49,13 +49,13 @@ function summary(rows: Recordable[]) {
         :size="settings.size"
       >
         <template #toolbar>
-          <BizTableToolbar :table="table" :settings="settings">
-            <BizButton @click="expandAll = !expandAll">
+          <HsTableToolbar :table="table" :settings="settings">
+            <HsButton @click="expandAll = !expandAll">
               {{ expandAll ? '折叠全部' : '展开全部' }}
-            </BizButton>
-          </BizTableToolbar>
+            </HsButton>
+          </HsTableToolbar>
         </template>
-      </BizProTable>
+      </HsProTable>
     </section>
   </section>
 </template>

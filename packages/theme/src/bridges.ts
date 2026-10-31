@@ -5,21 +5,21 @@ export type CssVars = Record<`--${string}`, string>
 
 const px = (value: number) => `${value}px`
 
-/** bizkit's own variables, used by component styles shared across adapters. */
+/** hotshoe's own variables, used by component styles shared across adapters. */
 export function toCssVars(tokens: ThemeTokens): CssVars {
   return {
-    '--bk-color-primary': tokens.colorPrimary,
-    '--bk-color-success': tokens.colorSuccess,
-    '--bk-color-warning': tokens.colorWarning,
-    '--bk-color-danger': tokens.colorDanger,
-    '--bk-color-info': tokens.colorInfo,
-    '--bk-color-text': tokens.colorText,
-    '--bk-color-text-secondary': tokens.colorTextSecondary,
-    '--bk-color-border': tokens.colorBorder,
-    '--bk-color-bg-page': tokens.colorBgPage,
-    '--bk-color-bg-container': tokens.colorBgContainer,
-    '--bk-border-radius': px(tokens.borderRadius),
-    '--bk-font-size': px(tokens.fontSize)
+    '--hs-color-primary': tokens.colorPrimary,
+    '--hs-color-success': tokens.colorSuccess,
+    '--hs-color-warning': tokens.colorWarning,
+    '--hs-color-danger': tokens.colorDanger,
+    '--hs-color-info': tokens.colorInfo,
+    '--hs-color-text': tokens.colorText,
+    '--hs-color-text-secondary': tokens.colorTextSecondary,
+    '--hs-color-border': tokens.colorBorder,
+    '--hs-color-bg-page': tokens.colorBgPage,
+    '--hs-color-bg-container': tokens.colorBgContainer,
+    '--hs-border-radius': px(tokens.borderRadius),
+    '--hs-font-size': px(tokens.fontSize)
   }
 }
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Button } from 'vant'
-import { queryFormEmits, queryFormProps, useBizKit, useQueryLayout } from '@bizkit/vue'
+import { queryFormEmits, queryFormProps, useHotshoe, useQueryLayout } from '@hotshoe/vue'
 import FormItems from './FormItems.vue'
 
 const props = defineProps(queryFormProps)
 const emit = defineEmits(queryFormEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const root = ref<HTMLElement>()
 // Fields stack in one column, but collapsing follows the same responsive rules as on PC.
 const { visible, collapsible, expanded, hiddenCount, toggle } = useQueryLayout(
@@ -29,7 +29,7 @@ function reset() {
 </script>
 
 <template>
-  <div ref="root" class="bk-query-form">
+  <div ref="root" class="hs-query-form">
     <form @submit.prevent="search">
       <FormItems
         :form="props.form"
@@ -41,18 +41,18 @@ function reset() {
           <slot :name="name" v-bind="scope ?? {}" />
         </template>
       </FormItems>
-      <div class="bk-mobile-actions">
+      <div class="hs-mobile-actions">
         <!-- A phone shows one field at a time, so the toggle says how many more there are. -->
         <button
           v-if="collapsible"
           type="button"
-          class="bk-query-toggle"
+          class="hs-query-toggle"
           :aria-expanded="expanded"
           @click="toggle"
         >
           {{ expanded ? t('common.collapse') : t('query.more') }}
-          <span v-if="hiddenCount" class="bk-query-toggle__count">{{ hiddenCount }}</span>
-          <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <span v-if="hiddenCount" class="hs-query-toggle__count">{{ hiddenCount }}</span>
+          <svg class="hs-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>

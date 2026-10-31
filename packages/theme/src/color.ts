@@ -3,7 +3,8 @@ type Rgb = [number, number, number]
 export function parseHex(color: string): Rgb {
   const hex = color.trim().replace(/^#/, '')
   const full = hex.length === 3 ? [...hex].map((char) => char + char).join('') : hex
-  if (!/^[\da-f]{6}$/i.test(full)) throw new Error(`[bizkit] Expected a hex color, got "${color}".`)
+  if (!/^[\da-f]{6}$/i.test(full))
+    throw new Error(`[hotshoe] Expected a hex color, got "${color}".`)
   return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16)) as Rgb
 }
 

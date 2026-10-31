@@ -1,4 +1,4 @@
-import type { Recordable } from '@bizkit/shared'
+import type { Recordable } from '@hotshoe/shared'
 
 export const zhCN = {
   'common.confirmTitle': '提示',

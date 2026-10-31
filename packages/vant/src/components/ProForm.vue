@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { proFormProps } from '@bizkit/vue'
+import { proFormProps } from '@hotshoe/vue'
 import FormItems from './FormItems.vue'
 
 // Mobile forms are single-column; `columns` and field spans do not apply.
@@ -7,7 +7,7 @@ const props = defineProps(proFormProps)
 </script>
 
 <template>
-  <form class="bk-pro-form" @submit.prevent>
+  <form class="hs-pro-form" @submit.prevent>
     <FormItems
       :form="props.form"
       :fields="props.form.fields"

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import {
-  BizCrudForm,
-  BizCrudPage,
-  BizStatusSwitch,
-  useBizKit,
+  HsCrudForm,
+  HsCrudPage,
+  HsStatusSwitch,
+  useHotshoe,
   type CrudApi,
   type CrudPermissions
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { mockApi } from './mock'
 import PageHeader from './PageHeader.vue'
 import { userSchema, type User } from './schema'
@@ -32,7 +32,7 @@ const permissions: CrudPermissions = {
 }
 
 type Mode = 'modal' | 'drawer' | 'page'
-const mobile = useBizKit().adapter.platform === 'mobile'
+const mobile = useHotshoe().adapter.platform === 'mobile'
 // Drawers are a PC layout; mobile sheets come up from the bottom either way.
 const modes = computed(() =>
   (
@@ -62,8 +62,8 @@ function choose(next: Mode) {
       group="组件"
       title="一键页面"
       title-id="quick-title"
-      description="同一份 userSchema 交给 BizCrudPage：查询、列表、增删改查、导出和导入都由组件完成，PC 用表格，移动端用无限列表。编辑可以在弹窗、抽屉或独立页面中进行。"
-      :apis="['BizCrudPage', 'BizCrudForm', 'BizStatusSwitch', 'CrudApi']"
+      description="同一份 userSchema 交给 HsCrudPage：查询、列表、增删改查、导出和导入都由组件完成，PC 用表格，移动端用无限列表。编辑可以在弹窗、抽屉或独立页面中进行。"
+      :apis="['HsCrudPage', 'HsCrudForm', 'HsStatusSwitch', 'CrudApi']"
     >
       <template #actions>
         <div class="pg-segmented" role="group" aria-label="编辑方式">
@@ -81,7 +81,7 @@ function choose(next: Mode) {
     </PageHeader>
 
     <section v-if="opened" class="pg-card quick__form">
-      <BizCrudForm
+      <HsCrudForm
         :schema="userSchema"
         :api="api"
         entity="用户"
@@ -92,7 +92,7 @@ function choose(next: Mode) {
         @cancel="opened = undefined"
       />
     </section>
-    <BizCrudPage
+    <HsCrudPage
       v-else
       :schema="userSchema"
       :api="api"
@@ -104,7 +104,7 @@ function choose(next: Mode) {
       @view="opened = { record: $event as User, readonly: true }"
     >
       <template #cell-status="{ row, update }">
-        <BizStatusSwitch
+        <HsStatusSwitch
           :model-value="row.status"
           active-value="0"
           inactive-value="1"
@@ -115,7 +115,7 @@ function choose(next: Mode) {
           @change="update({ status: $event })"
         />
       </template>
-    </BizCrudPage>
+    </HsCrudPage>
   </section>
 </template>
 
@@ -124,7 +124,7 @@ function choose(next: Mode) {
   padding: 20px 24px;
 }
 
-.quick__form .bk-crud-form__title {
+.quick__form .hs-crud-form__title {
   font-size: 16px;
 }
 </style>

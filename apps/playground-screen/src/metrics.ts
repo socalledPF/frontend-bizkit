@@ -1,4 +1,4 @@
-import { defineMetrics } from '@bizkit/charts-core'
+import { defineMetrics } from '@hotshoe/charts-core'
 
 export const screenMetrics = defineMetrics({
   // Digit tiles read best with every digit written out.

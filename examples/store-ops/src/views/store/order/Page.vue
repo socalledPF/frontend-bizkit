@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import { ElDrawer, ElMessage, ElMessageBox } from 'element-plus'
-import { formatMoney } from '@bizkit/utils'
+import { formatMoney } from '@hotshoe/utils'
 import {
-  BizButton,
-  BizDescriptions,
-  BizPermission,
-  BizProTable,
-  BizQueryForm,
+  HsButton,
+  HsDescriptions,
+  HsPermission,
+  HsProTable,
+  HsQueryForm,
   useDownload,
   useForm,
   useTable
-} from '@bizkit/vue'
-import { kit, request } from '@/bizkit'
+} from '@hotshoe/vue'
+import { kit, request } from '@/hotshoe'
 import { orderApi } from './api'
 import { orderSchema, type Order } from './schema'
 
 // Orders are not plain CRUD: no create or delete, a line-item detail and a shipping action, so
-// the page is composed from the parts instead of BizCrudPage.
+// the page is composed from the parts instead of HsCrudPage.
 const query = useForm({ schema: orderSchema, view: 'query' })
 const params = () => query.getPayload({ omitEmpty: true })
 const table = useTable<Order>({
@@ -66,7 +66,7 @@ async function ship(orders: Order[]) {
 <template>
   <div class="page">
     <section class="page__card" aria-label="查询条件">
-      <BizQueryForm
+      <HsQueryForm
         :form="query"
         :loading="table.loading"
         @search="table.search()"
@@ -75,7 +75,7 @@ async function ship(orders: Order[]) {
     </section>
 
     <section class="page__card" aria-label="订单列表">
-      <BizProTable
+      <HsProTable
         :table="table"
         :schema="orderSchema"
         row-key="orderId"
@@ -85,16 +85,16 @@ async function ship(orders: Order[]) {
       >
         <template #toolbar>
           <div class="orders__toolbar">
-            <BizPermission permission="store:order:ship">
-              <BizButton type="primary" :disabled="!shippable.length" @click="ship(shippable)">
+            <HsPermission permission="store:order:ship">
+              <HsButton type="primary" :disabled="!shippable.length" @click="ship(shippable)">
                 批量发货{{ shippable.length ? `（${shippable.length}）` : '' }}
-              </BizButton>
-            </BizPermission>
-            <BizPermission permission="store:order:export">
-              <BizButton :loading="exporter.loading" @click="exporter.run(params())">
+              </HsButton>
+            </HsPermission>
+            <HsPermission permission="store:order:export">
+              <HsButton :loading="exporter.loading" @click="exporter.run(params())">
                 导出
-              </BizButton>
-            </BizPermission>
+              </HsButton>
+            </HsPermission>
             <span v-if="selected.length > shippable.length" class="orders__hint">
               已忽略 {{ selected.length - shippable.length }} 个非待发货订单
             </span>
@@ -106,10 +106,10 @@ async function ship(orders: Order[]) {
           </button>
         </template>
         <template #actions="{ row }">
-          <BizButton variant="text" type="primary" size="small" @click="openDetail(row as Order)">
+          <HsButton variant="text" type="primary" size="small" @click="openDetail(row as Order)">
             详情
-          </BizButton>
-          <BizButton
+          </HsButton>
+          <HsButton
             v-if="canShip && row.status === '1'"
             variant="text"
             type="primary"
@@ -117,9 +117,9 @@ async function ship(orders: Order[]) {
             @click="ship([row as Order])"
           >
             发货
-          </BizButton>
+          </HsButton>
         </template>
-      </BizProTable>
+      </HsProTable>
     </section>
 
     <ElDrawer
@@ -129,11 +129,11 @@ async function ship(orders: Order[]) {
     >
       <template v-if="detail">
         <!-- The items are a sub table of the schema: the details show them read-only. -->
-        <BizDescriptions :schema="orderSchema" :data="detail" :columns="2" />
+        <HsDescriptions :schema="orderSchema" :data="detail" :columns="2" />
         <p class="orders__total">合计 {{ formatMoney(itemsTotal) }}</p>
-        <BizButton v-if="canShip && detail.status === '1'" type="primary" @click="ship([detail])">
+        <HsButton v-if="canShip && detail.status === '1'" type="primary" @click="ship([detail])">
           标记发货
-        </BizButton>
+        </HsButton>
       </template>
     </ElDrawer>
   </div>

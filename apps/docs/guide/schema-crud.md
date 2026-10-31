@@ -11,7 +11,7 @@ interface FieldSchema<M> {
   options?: FieldOption[] | ((ctx: { model: M }) => Promise<FieldOption[]>) // 树形选项用 children
   remote?: RemoteOptions<M> // remoteSelect 的后端搜索，见下文
   columns?: FieldSchema[] // subTable 一行的字段，见下文
-  dict?: string // 通过 createBizKit({ dict }) 加载并缓存
+  dict?: string // 通过 createHotshoe({ dict }) 加载并缓存
   dependencies?: (keyof M)[] // 依赖变化时清空本字段并重新加载 options
   defaultValue?: unknown
   rules?: FieldRule<M>[]
@@ -124,7 +124,7 @@ defineSchema<Order>([
 - **编辑**：PC 为表格，移动端为逐行卡片；“添加一行”使用各列的默认值，每行有“删除第 n 行”。子表格在表单里占满一整行。
 - **校验**：字段本身的规则作用于整个数组（`required`、`min` / `max` 为行数），列的规则作用于每个单元格，并以这一行作为模型（`visible`、`disabled`、`validator` 拿到的是行）。单元格的错误在 `form.errors` 里的键为 `items.0.price`，显示在单元格下方；改正后自动重新校验。
 - **载荷与回填**：提交时每一行去掉隐藏的单元格并执行列的 `transform`；从记录填充时每一行补默认值并执行列的 `parse`。
-- **只读**：详情（`BizDescriptions`、只读表单）用列的 `detail` 分面显示为表格，例如 `detail: { format: 'money' }`。
+- **只读**：详情（`HsDescriptions`、只读表单）用列的 `detail` 分面显示为表格，例如 `detail: { format: 'money' }`。
 - 列的选项（`options`、`dict`）每列加载一次，所有行共用；`remoteSelect` 列搜索时，`search` / `resolve` 拿到的 `model` 是所在的那一行。暂不支持按行加载的选项和行的拖拽排序。
 
 ### 校验规则
@@ -212,27 +212,27 @@ const list = useList<User>({
 
 ## Pro 组件
 
-| 组件              | 绑定                      | 插槽                                        | 事件                       |
-| ----------------- | ------------------------- | ------------------------------------------- | -------------------------- |
-| `BizProForm`      | `form`                    | `field-<prop>`、`actions`                   |                            |
-| `BizQueryForm`    | `form`（query 视图）      | `field-<prop>`                              | `search(payload)`、`reset` |
-| `BizProTable`     | `table`、`schema`         | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
-| `BizProList`      | `list`、`schema`          | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
-| `BizDescriptions` | `schema`、`data`          | `item-<prop>`                               |                            |
-| `BizModalForm`    | `form`、`v-model:open`    | 同 `BizProForm`                             | `success(payload)`         |
-| `BizTableToolbar` | `table`、`settings`       | 默认插槽（左侧的业务按钮）                  |                            |
-| `BizPopover`      | `v-model:open`、`label`   | 默认插槽（面板内容）                        |                            |
-| `BizStatusSwitch` | `v-model`、`request`      |                                             | `change(value)`            |
-| `BizCrudForm`     | `schema`、`api`、`record` | `field-<prop>`、`actions`                   | `saved(payload)`、`cancel` |
-| `BizProvider`     |                           | 默认插槽                                    |                            |
+| 组件             | 绑定                      | 插槽                                        | 事件                       |
+| ---------------- | ------------------------- | ------------------------------------------- | -------------------------- |
+| `HsProForm`      | `form`                    | `field-<prop>`、`actions`                   |                            |
+| `HsQueryForm`    | `form`（query 视图）      | `field-<prop>`                              | `search(payload)`、`reset` |
+| `HsProTable`     | `table`、`schema`         | `cell-<prop>`、`actions`、`toolbar`         | `selection-change(rows)`   |
+| `HsProList`      | `list`、`schema`          | `item`、`cell-<prop>`、`actions`、`toolbar` |                            |
+| `HsDescriptions` | `schema`、`data`          | `item-<prop>`                               |                            |
+| `HsModalForm`    | `form`、`v-model:open`    | 同 `HsProForm`                              | `success(payload)`         |
+| `HsTableToolbar` | `table`、`settings`       | 默认插槽（左侧的业务按钮）                  |                            |
+| `HsPopover`      | `v-model:open`、`label`   | 默认插槽（面板内容）                        |                            |
+| `HsStatusSwitch` | `v-model`、`request`      |                                             | `change(value)`            |
+| `HsCrudForm`     | `schema`、`api`、`record` | `field-<prop>`、`actions`                   | `saved(payload)`、`cancel` |
+| `HsProvider`     |                           | 默认插槽                                    |                            |
 
-`field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`BizModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）；`placement="drawer"` 在 PC 上改为右侧抽屉。`BizStatusSwitch` 与 `BizCrudForm` 见[一键页面](./crud-page#行内状态开关)。
+`field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`HsModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）；`placement="drawer"` 在 PC 上改为右侧抽屉。`HsStatusSwitch` 与 `HsCrudForm` 见[一键页面](./crud-page#行内状态开关)。
 
-`BizQueryForm` 按容器宽度自动减少列数，收起时至少保留第一个字段，并把操作按钮放在当前行最后一格。
+`HsQueryForm` 按容器宽度自动减少列数，收起时至少保留第一个字段，并把操作按钮放在当前行最后一格。
 
 ### 表格的其他能力
 
-`BizProTable` 还接受：
+`HsProTable` 还接受：
 
 | Prop               | 说明                                                                            |
 | ------------------ | ------------------------------------------------------------------------------- |
@@ -242,7 +242,7 @@ const list = useList<User>({
 | `childrenKey`      | 默认 `'children'`：行里这个键是数组时显示为可展开的子行                         |
 | `defaultExpandAll` | 每次加载后展开全部子行                                                          |
 
-树形数据通常由后端返回平铺列表，用 `@bizkit/utils` 的 `listToTree` 组装，例如 RuoYi 部门：`listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })`，并关闭分页（`:pagination="false"`）。
+树形数据通常由后端返回平铺列表，用 `@hotshoe/utils` 的 `listToTree` 组装，例如 RuoYi 部门：`listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })`，并关闭分页（`:pagination="false"`）。
 
 ### 工具栏与列设置
 
@@ -252,14 +252,14 @@ const settings = useTableSettings(userSchema, { storageKey: 'system-user' })
 </script>
 
 <template>
-  <BizProTable :table :schema="userSchema" :columns="settings.columns" :size="settings.size">
+  <HsProTable :table :schema="userSchema" :columns="settings.columns" :size="settings.size">
     <template #toolbar>
-      <BizTableToolbar :table :settings>
-        <BizButton type="primary" @click="create">新增</BizButton>
-      </BizTableToolbar>
+      <HsTableToolbar :table :settings>
+        <HsButton type="primary" @click="create">新增</HsButton>
+      </HsTableToolbar>
     </template>
-  </BizProTable>
+  </HsProTable>
 </template>
 ```
 
-工具栏右侧是刷新、密度和列设置；左侧是默认插槽。传了 `storageKey` 时，隐藏的列和密度会记在 `localStorage`（`bizkit:table:<storageKey>`）；存储不可用时（隐私模式等）设置只在当前页面有效。最后一个显示的列不能隐藏。`BizCrudPage` 在 PC 端默认带上这些工具。
+工具栏右侧是刷新、密度和列设置；左侧是默认插槽。传了 `storageKey` 时，隐藏的列和密度会记在 `localStorage`（`hotshoe:table:<storageKey>`）；存储不可用时（隐私模式等）设置只在当前页面有效。最后一个显示的列不能隐藏。`HsCrudPage` 在 PC 端默认带上这些工具。

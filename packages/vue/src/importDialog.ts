@@ -1,7 +1,7 @@
 import { defineComponent, h, watch, type PropType } from 'vue'
-import type { MaybePromise, Recordable, UploadItem, UploadRequest } from '@bizkit/shared'
-import { BizButton, BizModalForm } from './components'
-import { useBizKit } from './context'
+import type { MaybePromise, Recordable, UploadItem, UploadRequest } from '@hotshoe/shared'
+import { HsButton, HsModalForm } from './components'
+import { useHotshoe } from './context'
 import { useDownload, type DownloadFile } from './useDownload'
 import { useForm } from './useForm'
 
@@ -41,17 +41,17 @@ const messageOf = (result: unknown) =>
 
 /**
  * Spreadsheet import: pick one file, choose whether existing records are updated, submit.
- * Built from `BizModalForm` and an `upload` field, so it renders on every adapter.
+ * Built from `HsModalForm` and an `upload` field, so it renders on every adapter.
  */
-export const BizImportDialog = defineComponent({
-  name: 'BizImportDialog',
+export const HsImportDialog = defineComponent({
+  name: 'HsImportDialog',
   props: importDialogProps,
   emits: {
     'update:open': (_open: boolean) => true,
     success: (_result: unknown) => true
   },
   setup(props, { emit }) {
-    const kit = useBizKit()
+    const kit = useHotshoe()
     const { t } = kit
     const form = useForm<{ file: UploadItem[]; updateSupport: boolean }>({
       schema: [
@@ -92,7 +92,7 @@ export const BizImportDialog = defineComponent({
 
     return () =>
       h(
-        BizModalForm,
+        HsModalForm,
         {
           open: props.open,
           title: props.title ?? t('import.title'),
@@ -107,7 +107,7 @@ export const BizImportDialog = defineComponent({
           ? {
               actions: () =>
                 h(
-                  BizButton,
+                  HsButton,
                   {
                     variant: 'text',
                     type: 'primary',

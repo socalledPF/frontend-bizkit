@@ -26,7 +26,7 @@
 4. **headless 的 `useSubTable`** 给出：
    - 行和稳定的行 key；
    - 每列的表头（必填标记、宽度）；
-   - 每个单元格可直接绑定到 `BizField` 的属性：无障碍名称“单价（第 2 行）”、选项、占位、按行计算的禁用与显示、错误，以及只读时的展示文本；
+   - 每个单元格可直接绑定到 `HsField` 的属性：无障碍名称“单价（第 2 行）”、选项、占位、按行计算的禁用与显示、错误，以及只读时的展示文本；
    - 增加、删除、修改单元格三种操作，每次都发出新数组，表单因此重新校验。
 
    行数限制写在 `fieldProps.minRows` / `maxRows`，同时作为规则写在 `rules` 里用于提示。
@@ -49,7 +49,7 @@
 
 - 三个适配器都通过同一套用例：单元格的名称与回写（发出新数组，原数组不变）、按列默认值增加行、按名称删除行、显示传入的单元格错误、只读文本、行数限制与禁用；ProForm 里先校验行数再逐格校验、单元格修正后错误自动消失、提交时转换每一行；Descriptions 只读显示子表格。
 - UI 库差异：Naive 的表格要知道总宽度才会横向滚动（与 ProTable 相同）；子表格的容器是一列 `minmax(0, 1fr)`，宽表格在自己的列里滚动，不会撑宽页面；Vant 表单里的子表格把标签放在上方。
-- playground 的字段页加入“紧急联系人”子表格；模拟项目的订单详情改为在订单 schema 里声明 `items` 子表格，由 `BizDescriptions` 显示，不再手写 `ElTable`。
-- 体积预算：`@bizkit/vue` 从 17 KiB 调到 19 KiB（实际 16.91 KiB），`@bizkit/element-plus` 与 `@bizkit/naive` 从 12 KiB 调到 14 KiB（实际 10.71 与 11.95 KiB）。
+- playground 的字段页加入“紧急联系人”子表格；模拟项目的订单详情改为在订单 schema 里声明 `items` 子表格，由 `HsDescriptions` 显示，不再手写 `ElTable`。
+- 体积预算：`@hotshoe/vue` 从 17 KiB 调到 19 KiB（实际 16.91 KiB），`@hotshoe/element-plus` 与 `@hotshoe/naive` 从 12 KiB 调到 14 KiB（实际 10.71 与 11.95 KiB）。
 - 暂不支持：行的拖拽排序、按行加载的选项、子表格里再嵌套子表格、合计行（订单详情的合计仍由页面计算）。
 - 第三方适配器升级到 v7：实现 `subTable` 控件，`Descriptions` 支持只读子表格。

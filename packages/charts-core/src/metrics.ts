@@ -1,5 +1,5 @@
-import type { OptionTone } from '@bizkit/shared'
-import { formatCompact, formatMoney, formatPercent } from '@bizkit/utils'
+import type { OptionTone } from '@hotshoe/shared'
+import { formatCompact, formatMoney, formatPercent } from '@hotshoe/utils'
 
 /** `percent` values are ratios: 0.125 is shown as 12.5%. */
 export type MetricFormat = 'number' | 'money' | 'percent'

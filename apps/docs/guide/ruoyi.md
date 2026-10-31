@@ -1,23 +1,23 @@
 # 对接 RuoYi
 
-`@bizkit/adapter-ruoyi` 提供 RuoYi（含 RuoYi-Vue-Plus）后端约定的实现，只依赖 `@bizkit/shared` 与 `@bizkit/request`。
+`@hotshoe/adapter-ruoyi` 提供 RuoYi（含 RuoYi-Vue-Plus）后端约定的实现，只依赖 `@hotshoe/shared` 与 `@hotshoe/request`。
 
 ```bash
-pnpm add @bizkit/request @bizkit/adapter-ruoyi axios
+pnpm add @hotshoe/request @hotshoe/adapter-ruoyi axios
 ```
 
 ## 一次性配置
 
 ```ts
-import { createRequest } from '@bizkit/request'
+import { createRequest } from '@hotshoe/request'
 import {
   ruoyiDictLoader,
   ruoyiPermission,
   ruoyiRequestAdapter,
   ruoyiUploader
-} from '@bizkit/adapter-ruoyi'
-import { createBizKit } from '@bizkit/vue'
-import { elementPlusAdapter } from '@bizkit/element-plus'
+} from '@hotshoe/adapter-ruoyi'
+import { createHotshoe } from '@hotshoe/vue'
+import { elementPlusAdapter } from '@hotshoe/element-plus'
 import { getToken } from '@/utils/auth'
 import useUserStore from '@/store/modules/user'
 
@@ -35,7 +35,7 @@ export const request = createRequest({
 })
 
 app.use(
-  createBizKit({
+  createHotshoe({
     adapter: elementPlusAdapter(),
     dict: ruoyiDictLoader(request), // /system/dict/data/type/{type}
     upload: ruoyiUploader(request), // /common/upload
@@ -104,4 +104,4 @@ const exporter = useDownload(ruoyiExport(request, '/system/user/export', { fileN
 
 导出按钮：`exporter.run(query.getPayload({ omitEmpty: true }))`。
 
-可排序的列（`table: { sortable: true }`）按 RuoYi 的 `PageDomain` 发送 `orderByColumn`（属性名，后端转成下划线列名）与 `isAsc`（`asc` / `desc`），不需要额外配置；部门、菜单这类树形列表用 `listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })` 组装后交给 `BizProTable`。
+可排序的列（`table: { sortable: true }`）按 RuoYi 的 `PageDomain` 发送 `orderByColumn`（属性名，后端转成下划线列名）与 `isAsc`（`asc` / `desc`），不需要额外配置；部门、菜单这类树形列表用 `listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })` 组装后交给 `HsProTable`。

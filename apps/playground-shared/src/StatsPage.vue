@@ -1,29 +1,29 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
 import {
-  BizChart,
-  BizChartPanel,
-  BizMetricCard,
-  BizRankChart,
-  BizTrendChart,
+  HsChart,
+  HsChartPanel,
+  HsMetricCard,
+  HsRankChart,
+  HsTrendChart,
   useChartData,
   useChartEnv
-} from '@bizkit/charts'
+} from '@hotshoe/charts'
 import {
   createPieOption,
   formatMetric,
   rankTable,
   trendTable,
   type TrendSeries
-} from '@bizkit/charts-core'
-import { chartColors, isDarkTheme } from '@bizkit/theme'
-import { formatDate, formatPercent } from '@bizkit/utils'
-import { useBizKit } from '@bizkit/vue'
+} from '@hotshoe/charts-core'
+import { chartColors, isDarkTheme } from '@hotshoe/theme'
+import { formatDate, formatPercent } from '@hotshoe/utils'
+import { useHotshoe } from '@hotshoe/vue'
 import { mockApi } from './mock'
 import PageHeader from './PageHeader.vue'
 import { statsMetrics, type StatsPeriod } from './stats'
 
-const mobile = useBizKit().adapter.platform === 'mobile'
+const mobile = useHotshoe().adapter.platform === 'mobile'
 const { tokens } = useChartEnv()
 const periods = [
   { value: '7d', label: '近 7 天', compare: '较前 7 天' },
@@ -95,7 +95,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
       title="经营统计"
       title-id="stats-title"
       description="指标卡、趋势、排行和占比都来自同一份 defineMetrics；图表跟随主题，表格视图由当前适配器渲染。"
-      :apis="['defineMetrics', 'BizMetricCard', 'BizTrendChart', 'BizRankChart', 'BizChartPanel']"
+      :apis="['defineMetrics', 'HsMetricCard', 'HsTrendChart', 'HsRankChart', 'HsChartPanel']"
     >
       <template #actions>
         <span class="stats__updated">{{ updated }}</span>
@@ -114,7 +114,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
     </PageHeader>
 
     <div class="stats__cards">
-      <BizMetricCard
+      <HsMetricCard
         v-for="card in stats.data?.cards ?? []"
         :key="card.key"
         :metric="statsMetrics[card.key]"
@@ -128,7 +128,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
     </div>
 
     <div class="stats__row">
-      <BizChartPanel
+      <HsChartPanel
         class="stats__wide"
         title="访客趋势"
         description="新访客与回访客，单位：人"
@@ -137,7 +137,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
         :loading="stats.loading"
         @refresh="stats.refresh()"
       >
-        <BizTrendChart
+        <HsTrendChart
           :data="visitors"
           dimension="day"
           :series="visitorSeries"
@@ -146,9 +146,9 @@ const detailView = shallowRef<'chart' | 'table'>('table')
           :error="stats.error"
           aria-label="访客趋势折线图"
         />
-      </BizChartPanel>
+      </HsChartPanel>
 
-      <BizChartPanel
+      <HsChartPanel
         class="stats__narrow"
         title="渠道订单占比"
         :description="`${compare.replace('较前', '近')}，单位：单`"
@@ -156,7 +156,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
         :fullscreen="false"
       >
         <div class="stats__donut">
-          <BizChart
+          <HsChart
             :option="channelOption"
             :height="200"
             :loading="stats.loading"
@@ -177,16 +177,16 @@ const detailView = shallowRef<'chart' | 'table'>('table')
             <span class="stats__share">{{ item.share }}</span>
           </li>
         </ul>
-      </BizChartPanel>
+      </HsChartPanel>
     </div>
 
     <div class="stats__row">
-      <BizChartPanel
+      <HsChartPanel
         title="区域销售额"
         description="前 8 个区域，其余合并为“其他”"
         :table="regionTable"
       >
-        <BizRankChart
+        <HsRankChart
           :data="regions"
           :metric="statsMetrics.revenue"
           :top-n="mobile ? 5 : 8"
@@ -194,16 +194,16 @@ const detailView = shallowRef<'chart' | 'table'>('table')
           :error="stats.error"
           aria-label="区域销售额排行"
         />
-      </BizChartPanel>
+      </HsChartPanel>
 
-      <BizChartPanel
+      <HsChartPanel
         v-if="!mobile"
         v-model:view="detailView"
         title="区域明细"
         description="与左侧排行同一份数据，默认以表格查看"
         :table="regionTable"
       >
-        <BizRankChart
+        <HsRankChart
           :data="regions"
           :metric="statsMetrics.revenue"
           :top-n="8"
@@ -211,7 +211,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
           :error="stats.error"
           aria-label="区域明细排行"
         />
-      </BizChartPanel>
+      </HsChartPanel>
     </div>
   </section>
 </template>
@@ -237,7 +237,7 @@ const detailView = shallowRef<'chart' | 'table'>('table')
   margin-bottom: 16px;
 }
 
-.stats__row > .bk-chart-panel {
+.stats__row > .hs-chart-panel {
   flex: 1 1 420px;
 }
 
@@ -333,30 +333,30 @@ const detailView = shallowRef<'chart' | 'table'>('table')
   margin-bottom: 12px;
 }
 
-.pg--mobile .bk-metric,
-.pg--mobile .bk-chart-panel {
+.pg--mobile .hs-metric,
+.pg--mobile .hs-chart-panel {
   border: 0;
   border-radius: 10px;
 }
 
-.pg--mobile .bk-metric {
+.pg--mobile .hs-metric {
   padding: 12px 14px;
 }
 
-.pg--mobile .bk-metric__value {
+.pg--mobile .hs-metric__value {
   font-size: 22px;
 }
 
-.pg--mobile .bk-metric__unit {
+.pg--mobile .hs-metric__unit {
   font-size: 13px;
 }
 
-.pg--mobile .bk-metric__trend,
-.pg--mobile .bk-metric__delta .bk-metric__period {
+.pg--mobile .hs-metric__trend,
+.pg--mobile .hs-metric__delta .hs-metric__period {
   display: none;
 }
 
-.pg--mobile .bk-chart-panel {
+.pg--mobile .hs-chart-panel {
   padding: 12px 14px;
 }
 </style>

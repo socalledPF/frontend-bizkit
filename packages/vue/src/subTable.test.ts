@@ -1,10 +1,10 @@
 import { defineComponent, h, nextTick, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import type { Recordable } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
+import type { Recordable } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
 import {
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   fieldBindings,
   useForm,
@@ -13,7 +13,7 @@ import {
 } from './index'
 
 const kit = () =>
-  createBizKit({
+  createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,

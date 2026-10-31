@@ -11,19 +11,19 @@ export {
   type ProComponentName,
   type UIAdapter
 } from './adapter'
-export { BizField } from './BizField'
+export { HsField } from './HsField'
 export {
-  BizButton,
-  BizDescriptions,
-  BizModalForm,
-  BizPopover,
-  BizProForm,
-  BizProList,
-  BizProTable,
-  BizProvider,
-  BizQueryForm
+  HsButton,
+  HsDescriptions,
+  HsModalForm,
+  HsPopover,
+  HsProForm,
+  HsProList,
+  HsProTable,
+  HsProvider,
+  HsQueryForm
 } from './components'
-export { BIZKIT_KEY, useBizKit, useDict, type BizKitContext } from './context'
+export { HOTSHOE_KEY, useHotshoe, useDict, type HotshoeContext } from './context'
 export {
   buttonEmits,
   buttonProps,
@@ -44,9 +44,9 @@ export {
   type FieldRemote,
   type TableSize
 } from './contracts'
-export { BizCrudForm, crudFormEmits, crudFormProps } from './crudForm'
+export { HsCrudForm, crudFormEmits, crudFormProps } from './crudForm'
 export {
-  BizCrudPage,
+  HsCrudPage,
   crudPageEmits,
   crudPageProps,
   type CrudApi,
@@ -55,10 +55,10 @@ export {
 } from './crud'
 export { createDictStore, type DictLoader, type DictStore } from './dict'
 export { fieldBindings, type FieldBindingOptions } from './fieldBindings'
-export { BizImportDialog, importDialogProps, type ImportRequest } from './importDialog'
+export { HsImportDialog, importDialogProps, type ImportRequest } from './importDialog'
 export { useDisplayText } from './display'
-export { createBizKit, type BizKit, type BizKitOptions } from './kit'
-export { BizPermission, usePermission, type PermissionBinding } from './permission'
+export { createHotshoe, type Hotshoe, type HotshoeOptions } from './kit'
+export { HsPermission, usePermission, type PermissionBinding } from './permission'
 export { useFieldOptions, type OptionsEntry } from './options'
 export {
   fieldPlaceholder,
@@ -79,9 +79,9 @@ export {
   type SubTableCellBindings,
   type SubTableColumn
 } from './useSubTable'
-export { BizStatusSwitch, statusSwitchEmits, statusSwitchProps } from './statusSwitch'
+export { HsStatusSwitch, statusSwitchEmits, statusSwitchProps } from './statusSwitch'
 export {
-  BizTableToolbar,
+  HsTableToolbar,
   tableToolbarProps,
   useTableSettings,
   type TableSettings,

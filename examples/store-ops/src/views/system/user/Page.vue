@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  BizButton,
-  BizCrudPage,
-  BizPermission,
-  BizStatusSwitch,
+  HsButton,
+  HsCrudPage,
+  HsPermission,
+  HsStatusSwitch,
   type CrudPermissions
-} from '@bizkit/vue'
-import { kit, request } from '@/bizkit'
+} from '@hotshoe/vue'
+import { kit, request } from '@/hotshoe'
 import { userApi } from './api'
 import { userSchema, type User } from './schema'
 
@@ -19,7 +19,7 @@ const permissions: CrudPermissions = {
   import: 'system:user:import'
 }
 
-// RuoYi's list toggles an account in place: BizStatusSwitch confirms, saves and goes back if
+// RuoYi's list toggles an account in place: HsStatusSwitch confirms, saves and goes back if
 // the backend refuses; `update` writes the saved status into the row the edit dialog opens.
 const changeStatus = (row: User) => (status: unknown) =>
   request.put('/system/user/changeStatus', { userId: row.userId, status })
@@ -40,7 +40,7 @@ async function resetPassword(row: User) {
 </script>
 
 <template>
-  <BizCrudPage
+  <HsCrudPage
     :schema="userSchema"
     :api="userApi"
     entity="用户"
@@ -51,7 +51,7 @@ async function resetPassword(row: User) {
     :import-options="{ accept: '.csv', title: '导入用户', maxSize: 2 }"
   >
     <template #cell-status="{ row, update }">
-      <BizStatusSwitch
+      <HsStatusSwitch
         :model-value="row.status"
         active-value="0"
         inactive-value="1"
@@ -64,8 +64,8 @@ async function resetPassword(row: User) {
       />
     </template>
     <template #actions="{ row }">
-      <BizPermission permission="system:user:resetPwd">
-        <BizButton
+      <HsPermission permission="system:user:resetPwd">
+        <HsButton
           v-if="!row.admin"
           variant="text"
           type="primary"
@@ -73,8 +73,8 @@ async function resetPassword(row: User) {
           @click="resetPassword(row as User)"
         >
           重置密码
-        </BizButton>
-      </BizPermission>
+        </HsButton>
+      </HsPermission>
     </template>
-  </BizCrudPage>
+  </HsCrudPage>
 </template>

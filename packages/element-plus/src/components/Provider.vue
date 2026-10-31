@@ -3,12 +3,12 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { ElConfigProvider } from 'element-plus'
 import en from 'element-plus/es/locale/lang/en'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import { applyCssVars, toCssVars, toElementPlusVars } from '@bizkit/theme'
-import { useBizKit } from '@bizkit/vue'
+import { applyCssVars, toCssVars, toElementPlusVars } from '@hotshoe/theme'
+import { useHotshoe } from '@hotshoe/vue'
 
 defineOptions({ inheritAttrs: false })
 
-const { t, theme } = useBizKit()
+const { t, theme } = useHotshoe()
 // Element Plus ships English built-in copy (pagination, pickers); follow the kit's locale.
 const locale = computed(() => (t.locale.toLowerCase().startsWith('zh') ? zhCn : en))
 

@@ -1,8 +1,8 @@
 import { defineComponent, h, ref, useId, watch, type PropType } from 'vue'
-import type { FieldSchema, Recordable } from '@bizkit/shared'
-import { viewSchema } from '@bizkit/core'
-import { BizButton, BizProForm } from './components'
-import { useBizKit } from './context'
+import type { FieldSchema, Recordable } from '@hotshoe/shared'
+import { viewSchema } from '@hotshoe/core'
+import { HsButton, HsProForm } from './components'
+import { useHotshoe } from './context'
 import type { CrudApi } from './crud'
 import { useForm } from './useForm'
 
@@ -17,7 +17,7 @@ export const crudFormProps = {
    */
   // `object` so interfaces without an index signature (e.g. `User`) are accepted.
   record: { type: Object as PropType<object>, default: undefined },
-  /** Shows the `detail` facet as text, like the detail dialog of `BizCrudPage`. */
+  /** Shows the `detail` facet as text, like the detail dialog of `HsCrudPage`. */
   readonly: { type: Boolean, default: false },
   columns: { type: Number, default: 2 },
   labelWidth: { type: [String, Number] as PropType<string | number>, default: undefined },
@@ -32,14 +32,14 @@ export const crudFormEmits = {
   cancel: () => true
 }
 
-// The form of one projection (`readonly` and `schema` fixed); BizCrudForm swaps it when they
+// The form of one projection (`readonly` and `schema` fixed); HsCrudForm swaps it when they
 // change, since `useForm` reads its schema once.
 const CrudFormBody = defineComponent({
-  name: 'BizCrudFormBody',
+  name: 'HsCrudFormBody',
   props: crudFormProps,
   emits: crudFormEmits,
   setup(props, { emit, slots }) {
-    const kit = useBizKit()
+    const kit = useHotshoe()
     const { t } = kit
     const titleId = useId()
     const form = useForm({
@@ -94,16 +94,16 @@ const CrudFormBody = defineComponent({
 
     const body = () => {
       if (state.value === 'loading') {
-        return h('p', { class: 'bk-crud-form__status', role: 'status' }, t('common.loading'))
+        return h('p', { class: 'hs-crud-form__status', role: 'status' }, t('common.loading'))
       }
       if (state.value === 'failed') {
-        return h('div', { class: 'bk-crud-form__status', role: 'alert' }, [
+        return h('div', { class: 'hs-crud-form__status', role: 'alert' }, [
           h('p', t('crud.loadFailed')),
-          h(BizButton, { onClick: load }, () => t('crud.retry'))
+          h(HsButton, { onClick: load }, () => t('crud.retry'))
         ])
       }
       return h(
-        BizProForm,
+        HsProForm,
         {
           form,
           columns: props.columns,
@@ -115,13 +115,13 @@ const CrudFormBody = defineComponent({
     }
 
     const actions = () =>
-      h('div', { class: 'bk-crud-form__actions', style: { display: 'flex', gap: '8px' } }, [
-        h(BizButton, { onClick: () => emit('cancel') }, () =>
+      h('div', { class: 'hs-crud-form__actions', style: { display: 'flex', gap: '8px' } }, [
+        h(HsButton, { onClick: () => emit('cancel') }, () =>
           t(props.readonly ? 'common.close' : 'common.cancel')
         ),
         !props.readonly &&
           h(
-            BizButton,
+            HsButton,
             {
               type: 'primary',
               loading: form.submitting,
@@ -137,12 +137,12 @@ const CrudFormBody = defineComponent({
       h(
         'section',
         {
-          class: 'bk-crud-form',
+          class: 'hs-crud-form',
           'aria-labelledby': titleId,
           style: { display: 'grid', gap: '16px' }
         },
         [
-          h('h2', { id: titleId, class: 'bk-crud-form__title', style: { margin: 0 } }, title()),
+          h('h2', { id: titleId, class: 'hs-crud-form__title', style: { margin: 0 } }, title()),
           body(),
           actions()
         ]
@@ -151,14 +151,14 @@ const CrudFormBody = defineComponent({
 })
 
 /**
- * The create / edit / view form of a CRUD resource as a page of its own, for `BizCrudPage` in
+ * The create / edit / view form of a CRUD resource as a page of its own, for `HsCrudPage` in
  * `mode: 'page'` or any route: loads the record through `api.detail`, saves through `create` or
- * `update` and reports success. Slots: `field-<prop>` as on `BizProForm`, `actions` (extra
+ * `update` and reports success. Slots: `field-<prop>` as on `HsProForm`, `actions` (extra
  * buttons after the built-in ones). Changing `readonly` or `schema` starts a fresh form, e.g.
  * when a router reuses the page to go from viewing a record to editing it.
  */
-export const BizCrudForm = defineComponent({
-  name: 'BizCrudForm',
+export const HsCrudForm = defineComponent({
+  name: 'HsCrudForm',
   props: crudFormProps,
   emits: crudFormEmits,
   setup(props, { emit, slots }) {

@@ -1,4 +1,4 @@
-import { defineAdapter, type UIAdapter } from '@bizkit/vue'
+import { defineAdapter, type UIAdapter } from '@hotshoe/vue'
 import { components } from './components'
 import { createElementPlusFeedback } from './feedback'
 import { fields } from './fields'

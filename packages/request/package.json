@@ -1,15 +1,21 @@
 {
-  "name": "@bizkit/request",
+  "name": "@hotshoe/request",
   "version": "0.0.0",
   "description": "Adapter-driven axios client: tokens, business codes, refresh, downloads and lifecycle hooks.",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/request"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "axios",
     "request"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -33,8 +39,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/utils": "workspace:*"
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/utils": "workspace:*"
   },
   "peerDependencies": {
     "axios": "^1.6.0"

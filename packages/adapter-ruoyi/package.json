@@ -1,15 +1,21 @@
 {
-  "name": "@bizkit/adapter-ruoyi",
+  "name": "@hotshoe/adapter-ruoyi",
   "version": "0.0.0",
-  "description": "RuoYi backend conventions for bizkit: requests, dictionaries, uploads, exports, permissions.",
-  "license": "UNLICENSED",
+  "description": "RuoYi backend conventions for hotshoe: requests, dictionaries, uploads, exports, permissions.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/adapter-ruoyi"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "ruoyi",
     "adapter"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -33,8 +39,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/request": "workspace:*",
-    "@bizkit/shared": "workspace:*"
+    "@hotshoe/request": "workspace:*",
+    "@hotshoe/shared": "workspace:*"
   },
   "devDependencies": {
     "axios": "^1.7.9"

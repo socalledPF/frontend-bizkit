@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useId, watch } from 'vue'
 import { NButton, NPopover } from 'naive-ui'
-import { popoverEmits, popoverProps } from '@bizkit/vue'
+import { popoverEmits, popoverProps } from '@hotshoe/vue'
 
 const props = defineProps(popoverProps)
 const emit = defineEmits(popoverEmits)
@@ -44,7 +44,7 @@ onBeforeUnmount(() => listen(false))
     :placement="props.placement"
     :style="{ width: typeof props.width === 'number' ? `${props.width}px` : props.width }"
     :to="false"
-    class="bk-popover"
+    class="hs-popover"
   >
     <template #trigger>
       <NButton
@@ -64,7 +64,7 @@ onBeforeUnmount(() => listen(false))
       ref="panel"
       role="dialog"
       :aria-label="props.title ?? props.label"
-      class="bk-popover__panel"
+      class="hs-popover__panel"
     >
       <slot />
     </div>

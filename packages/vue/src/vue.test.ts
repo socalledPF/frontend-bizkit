@@ -2,12 +2,12 @@ import { defineComponent, h, nextTick, resolveComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  BizField,
-  createBizKit,
+  HsField,
+  createHotshoe,
   defineAdapter,
   fieldComponentEmits,
   fieldComponentProps,
-  useBizKit,
+  useHotshoe,
   type UIAdapter
 } from './index'
 
@@ -51,26 +51,26 @@ function createAdapter(overrides: Partial<UIAdapter> = {}) {
   })
 }
 
-function mountField(kit = createBizKit({ adapter: createAdapter() }), props = {}) {
-  return mount(BizField, { props, global: { plugins: [kit] } })
+function mountField(kit = createHotshoe({ adapter: createAdapter() }), props = {}) {
+  return mount(HsField, { props, global: { plugins: [kit] } })
 }
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('createBizKit', () => {
-  it('provides the kit, registers BizField globally and runs the adapter install hook', () => {
+describe('createHotshoe', () => {
+  it('provides the kit, registers HsField globally and runs the adapter install hook', () => {
     const install = vi.fn()
-    const kit = createBizKit({ adapter: createAdapter({ install }) })
+    const kit = createHotshoe({ adapter: createAdapter({ install }) })
     const Probe = defineComponent({
       setup() {
-        const context = useBizKit()
+        const context = useHotshoe()
         return () => h('span', context.adapter.name)
       }
     })
     const Host = defineComponent({
-      setup: () => () => [h(Probe), h(resolveComponent('BizField'))]
+      setup: () => () => [h(Probe), h(resolveComponent('HsField'))]
     })
     const wrapper = mount(Host, { global: { plugins: [kit] } })
 
@@ -82,7 +82,7 @@ describe('createBizKit', () => {
   it('lets host fields and feedback override the adapter defaults', async () => {
     const message = vi.fn()
     const adapter = createAdapter()
-    const kit = createBizKit({ adapter, fields: { text: SwitchStub }, feedback: { message } })
+    const kit = createHotshoe({ adapter, fields: { text: SwitchStub }, feedback: { message } })
 
     kit.feedback.message({ content: 'saved' })
     await kit.feedback.confirm({ content: 'sure?' })
@@ -94,8 +94,8 @@ describe('createBizKit', () => {
 
   it('fills confirm texts from the active locale and keeps explicit ones', async () => {
     const adapter = createAdapter()
-    const zh = createBizKit({ adapter })
-    const en = createBizKit({ adapter, locale: { locale: 'en-US' } })
+    const zh = createHotshoe({ adapter })
+    const en = createHotshoe({ adapter, locale: { locale: 'en-US' } })
 
     await zh.feedback.confirm({ content: 'a' })
     await en.feedback.confirm({ content: 'b', type: 'error', confirmText: 'Delete' })
@@ -120,17 +120,17 @@ describe('createBizKit', () => {
   it('throws a clear error when used without the plugin', () => {
     const Probe = defineComponent({
       setup() {
-        useBizKit()
+        useHotshoe()
         return () => null
       }
     })
     vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    expect(() => mount(Probe)).toThrow('createBizKit() is not installed')
+    expect(() => mount(Probe)).toThrow('createHotshoe() is not installed')
   })
 })
 
-describe('BizField', () => {
+describe('HsField', () => {
   it('passes the field contract through and re-emits model updates', async () => {
     const wrapper = mountField(undefined, {
       modelValue: 'Ada',
@@ -154,7 +154,7 @@ describe('BizField', () => {
 
   it('re-renders when a field is registered after mount', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const kit = createBizKit({ adapter: createAdapter() })
+    const kit = createHotshoe({ adapter: createAdapter() })
     const wrapper = mountField(kit, { valueType: 'switch' })
 
     expect(wrapper.element.nodeType).toBe(Node.COMMENT_NODE)

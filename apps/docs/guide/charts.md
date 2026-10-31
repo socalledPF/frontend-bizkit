@@ -1,23 +1,23 @@
 # 图表
 
-`@bizkit/charts` 提供后台统计页常用的图表组件：指标卡、趋势图、排行图、图表面板，以及直接渲染任意 ECharts option 的 `BizChart`。图表本身不经过 UI 适配器，所以在 Element Plus、Naive UI、Vant 上表现一致；只有面板的表格视图使用当前适配器的组件。
+`@hotshoe/charts` 提供后台统计页常用的图表组件：指标卡、趋势图、排行图、图表面板，以及直接渲染任意 ECharts option 的 `HsChart`。图表本身不经过 UI 适配器，所以在 Element Plus、Naive UI、Vant 上表现一致；只有面板的表格视图使用当前适配器的组件。
 
 ```bash
-pnpm add @bizkit/charts @bizkit/charts-core echarts
+pnpm add @hotshoe/charts @hotshoe/charts-core echarts
 ```
 
 ```ts
-import '@bizkit/charts/style.css'
+import '@hotshoe/charts/style.css'
 ```
 
-`echarts` 是 peer 依赖（`^6.0.0`）。`@bizkit/charts-core` 是不依赖 Vue 的部分：指标定义、格式化和 option 构建函数。
+`echarts` 是 peer 依赖（`^6.0.0`）。`@hotshoe/charts-core` 是不依赖 Vue 的部分：指标定义、格式化和 option 构建函数。
 
 ## 指标定义
 
 先用 `defineMetrics` 声明每个指标怎么显示、怎么判断好坏。指标卡、坐标轴、tooltip、表格视图都读同一份定义，口径不会各写各的。
 
 ```ts
-import { defineMetrics } from '@bizkit/charts-core'
+import { defineMetrics } from '@hotshoe/charts-core'
 
 export const metrics = defineMetrics({
   revenue: { label: '销售额', format: 'money', prefix: '¥' },
@@ -44,10 +44,10 @@ export const metrics = defineMetrics({
 
 ## 组件
 
-### BizMetricCard
+### HsMetricCard
 
 ```vue
-<BizMetricCard
+<HsMetricCard
   :metric="metrics.revenue"
   :value="348000"
   :previous="306000"
@@ -59,10 +59,10 @@ export const metrics = defineMetrics({
 
 显示数值（单位字号小于数字）、带符号的变化量徽标（▲/▼ 加读屏文字“上升/下降”，颜色按指标的好坏取成功或危险色）、带目标值的完成率进度条和迷你趋势线；指标阈值的状态（如“偏高”）以带图标的标签显示在标题旁。重新加载时保留旧数值并降低透明度，不会闪成占位块。
 
-### BizTrendChart
+### HsTrendChart
 
 ```vue
-<BizTrendChart
+<HsTrendChart
   :data="rows"
   dimension="day"
   :series="[{ key: 'newVisitors', area: true }, { key: 'returningVisitors' }]"
@@ -77,16 +77,16 @@ export const metrics = defineMetrics({
 - 系列共用单位时，单位写在坐标轴名上，刻度不再重复。
 - `type: 'bar'` 画柱状，`stack` 堆叠；超过 30 个点时出现缩放条（`zoom-from` 可调）。
 
-### BizRankChart
+### HsRankChart
 
 横向条形图，从大到小排列，数值标在条形末端。默认取前 10 名，其余合并为“其他”（`others` 关闭合并）；高度按条数自动计算。所有标签按最大的一条决定单位：只要有一条达到 1 万，其余也写成“万”，不会出现“¥9,139.00”和“¥1.3万”混排；精确数值在 tooltip 和表格视图里。
 
-### BizChart
+### HsChart
 
-任意 ECharts option，包括 `@bizkit/charts-core` 的 `createPieOption`、`createGaugeOption`，或手写的 option：
+任意 ECharts option，包括 `@hotshoe/charts-core` 的 `createPieOption`、`createGaugeOption`，或手写的 option：
 
 ```vue
-<BizChart :option="option" :height="300" aria-label="渠道订单占比环形图" />
+<HsChart :option="option" :height="300" aria-label="渠道订单占比环形图" />
 ```
 
 | Prop                        | 说明                                                        |
@@ -102,17 +102,17 @@ export const metrics = defineMetrics({
 
 ```ts
 import { GaugeChart } from 'echarts/charts'
-import { registerCharts } from '@bizkit/charts'
+import { registerCharts } from '@hotshoe/charts'
 
 registerCharts(GaugeChart)
 ```
 
-### BizChartPanel
+### HsChartPanel
 
-图表的外框：标题、说明、更新时间，“图表 / 表格”切换，以及刷新、下载图片、全屏三个图标按钮（带 `aria-label` 和悬停提示，触屏上自动放大点击区域）。表格视图由当前适配器渲染（PC 端为表格，移动端为卡片列表），因此需要先安装 `createBizKit`。
+图表的外框：标题、说明、更新时间，“图表 / 表格”切换，以及刷新、下载图片、全屏三个图标按钮（带 `aria-label` 和悬停提示，触屏上自动放大点击区域）。表格视图由当前适配器渲染（PC 端为表格，移动端为卡片列表），因此需要先安装 `createHotshoe`。
 
 ```vue
-<BizChartPanel
+<HsChartPanel
   title="访客趋势"
   :table="trendTable(config, '日期')"
   refreshable
@@ -120,11 +120,11 @@ registerCharts(GaugeChart)
   :updated-at="stats.updatedAt"
   @refresh="stats.refresh()"
 >
-  <BizTrendChart v-bind="config" />
-</BizChartPanel>
+  <HsTrendChart v-bind="config" />
+</HsChartPanel>
 ```
 
-每张图表都应提供表格视图：它是读屏、打印和色觉障碍用户读取数值的方式，也是浅色主题下几种低对比度系列颜色的补偿。`trendTable` 与 `rankTable`（来自 `@bizkit/charts-core`）把图表数据转成 `{ schema, rows }`，数值完整书写、不缩写。
+每张图表都应提供表格视图：它是读屏、打印和色觉障碍用户读取数值的方式，也是浅色主题下几种低对比度系列颜色的补偿。`trendTable` 与 `rankTable`（来自 `@hotshoe/charts-core`）把图表数据转成 `{ schema, rows }`，数值完整书写、不缩写。
 
 ## 加载数据
 
@@ -142,10 +142,10 @@ const stats = useChartData({
 
 ## 主题
 
-图表颜色由主题 token 生成（`toEChartsTheme`）：系列颜色、文字、网格、tooltip 都随 `createBizKit({ theme })` 变化，暗色 token 会自动换成为暗色背景挑选的系列颜色。局部覆盖用 `provideChartTheme`，它接受 ref，主题切换时图表会重建：
+图表颜色由主题 token 生成（`toEChartsTheme`）：系列颜色、文字、网格、tooltip 都随 `createHotshoe({ theme })` 变化，暗色 token 会自动换成为暗色背景挑选的系列颜色。局部覆盖用 `provideChartTheme`，它接受 ref，主题切换时图表会重建：
 
 ```ts
-import { darkTokens } from '@bizkit/theme'
+import { darkTokens } from '@hotshoe/theme'
 provideChartTheme(darkTokens)
 ```
 
@@ -153,4 +153,4 @@ provideChartTheme(darkTokens)
 
 ## 不安装 kit 也能用
 
-`BizChart`、`BizTrendChart`、`BizRankChart`、`BizMetricCard` 不依赖 `createBizKit`，此时使用中文文案和浅色主题。独立的大屏页面可以只用这些组件；`BizChartPanel` 需要 kit。
+`HsChart`、`HsTrendChart`、`HsRankChart`、`HsMetricCard` 不依赖 `createHotshoe`，此时使用中文文案和浅色主题。独立的大屏页面可以只用这些组件；`HsChartPanel` 需要 kit。

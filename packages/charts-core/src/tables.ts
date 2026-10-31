@@ -1,4 +1,4 @@
-import type { FieldSchema, Recordable } from '@bizkit/shared'
+import type { FieldSchema, Recordable } from '@hotshoe/shared'
 import { formatMetric, type MetricInput } from './metrics'
 import { topNWithOthers, type RankItem, type TrendOptionConfig } from './options'
 

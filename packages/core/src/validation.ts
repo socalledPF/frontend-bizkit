@@ -1,4 +1,4 @@
-import type { FieldRule, Recordable, ValueType } from '@bizkit/shared'
+import type { FieldRule, Recordable, ValueType } from '@hotshoe/shared'
 import type { MessageKey, Translator } from './locale'
 import { isFieldVisible } from './schema'
 import { asRow, isEmptyValue } from './value'

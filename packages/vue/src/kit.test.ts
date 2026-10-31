@@ -3,9 +3,9 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import {
   CONTRACT_VERSION,
-  BizProForm,
-  BizProvider,
-  createBizKit,
+  HsProForm,
+  HsProvider,
+  createHotshoe,
   createDictStore,
   defineAdapter,
   proFormProps,
@@ -73,11 +73,11 @@ describe('adapter components', () => {
       }
     })
     const onCustom = vi.fn()
-    const wrapper = mount(BizProForm, {
+    const wrapper = mount(HsProForm, {
       props: { form: {} as never, columns: 3 },
       attrs: { onCustom },
       slots: { actions: () => 'go' },
-      global: { plugins: [createBizKit({ adapter: adapter({ ProForm }) })] }
+      global: { plugins: [createHotshoe({ adapter: adapter({ ProForm }) })] }
     })
 
     expect(wrapper.find('form').attributes('data-columns')).toBe('3')
@@ -88,8 +88,8 @@ describe('adapter components', () => {
 
   it('warn and render nothing when the adapter lacks the component', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const wrapper = mount(BizProvider, {
-      global: { plugins: [createBizKit({ adapter: adapter() })] }
+    const wrapper = mount(HsProvider, {
+      global: { plugins: [createHotshoe({ adapter: adapter() })] }
     })
 
     expect(wrapper.element.nodeType).toBe(Node.COMMENT_NODE)
@@ -100,7 +100,7 @@ describe('adapter components', () => {
 
 describe('composables bound to the kit', () => {
   it('expose the dict store and localized display text', async () => {
-    const kit = createBizKit({
+    const kit = createHotshoe({
       adapter: adapter(),
       locale: { locale: 'en-US' },
       dict: async () => [{ label: 'Male', value: 'm' }]
@@ -133,8 +133,8 @@ describe('composables bound to the kit', () => {
 describe('contract version', () => {
   it('rejects adapters written for another contract version', () => {
     expect(CONTRACT_VERSION).toBe(7)
-    expect(() => createBizKit({ adapter: { ...adapter(), contract: 1 } })).toThrow(
-      'Adapter "stub" implements contract v1, but @bizkit/vue expects v7'
+    expect(() => createHotshoe({ adapter: { ...adapter(), contract: 1 } })).toThrow(
+      'Adapter "stub" implements contract v1, but @hotshoe/vue expects v7'
     )
   })
 })

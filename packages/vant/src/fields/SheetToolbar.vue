@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { useBizKit } from '@bizkit/vue'
+import { useHotshoe } from '@hotshoe/vue'
 
 // The picker's toolbar for sheets that are not a Picker, so every popup field reads the same.
 const props = defineProps({ title: { type: String, default: undefined } })
 const emit = defineEmits<{ cancel: []; confirm: [] }>()
-const { t } = useBizKit()
+const { t } = useHotshoe()
 </script>
 
 <template>
@@ -15,7 +15,7 @@ const { t } = useBizKit()
     <div class="van-picker__title van-ellipsis">{{ props.title }}</div>
     <button
       type="button"
-      class="van-picker__confirm van-haptics-feedback bk-sheet-confirm"
+      class="van-picker__confirm van-haptics-feedback hs-sheet-confirm"
       @click="emit('confirm')"
     >
       {{ t('common.confirm') }}

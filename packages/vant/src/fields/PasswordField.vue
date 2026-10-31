@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Field, Icon } from 'vant'
-import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useHotshoe, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const text = useDisplayText(props, 'password')
 const value = computed(() => (props.modelValue ?? '') as string)
 const revealed = ref(false)
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <Field
     v-else
     autocomplete="new-password"
@@ -21,14 +21,14 @@ const revealed = ref(false)
     :model-value="value"
     :placeholder="props.placeholder"
     :label="props.label"
-    label-class="bk-sr-only"
+    label-class="hs-sr-only"
     :disabled="props.disabled"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <template #right-icon>
       <button
         type="button"
-        class="bk-password-toggle"
+        class="hs-password-toggle"
         :aria-label="t(revealed ? 'password.hide' : 'password.show')"
         :aria-pressed="revealed"
         :disabled="props.disabled"

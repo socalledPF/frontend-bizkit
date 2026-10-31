@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Picker, Search, type PickerConfirmEventParams } from 'vant'
-import { fieldComponentEmits, fieldComponentProps, useBizKit, useRemoteSelect } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useHotshoe, useRemoteSelect } from '@hotshoe/vue'
 import PopupField from './PopupField.vue'
 import { usePickerProps } from './picker'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const remote = useRemoteSelect(props)
 const { fieldAttrs, pickerAttrs } = usePickerProps(props)
 const open = ref(false)
@@ -38,7 +38,7 @@ function confirm({ selectedValues }: PickerConfirmEventParams) {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ remote.text.value }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ remote.text.value }}</span>
   <PopupField
     v-else
     v-model:open="open"

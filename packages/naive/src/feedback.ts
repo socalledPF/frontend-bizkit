@@ -1,5 +1,5 @@
 import { createDiscreteApi } from 'naive-ui'
-import type { AdapterFeedback } from '@bizkit/vue'
+import type { AdapterFeedback } from '@hotshoe/vue'
 
 export type NaiveFeedbackOptions = Parameters<typeof createDiscreteApi>[1]
 

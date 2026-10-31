@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
 import { ElPagination, ElTable, ElTableColumn, vLoading, type TableInstance } from 'element-plus'
-import type { Recordable } from '@bizkit/shared'
+import type { Recordable } from '@hotshoe/shared'
 import {
   columnClass,
   markSortedHeaders,
@@ -10,7 +10,7 @@ import {
   proTableProps,
   useSchemaView,
   type TableSort
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(proTableProps)
@@ -88,8 +88,8 @@ watch(
 </script>
 
 <template>
-  <div ref="root" class="bk-pro-table">
-    <div v-if="slots.toolbar" class="bk-pro-table__toolbar">
+  <div ref="root" class="hs-pro-table">
+    <div v-if="slots.toolbar" class="hs-pro-table__toolbar">
       <slot name="toolbar" />
     </div>
     <ElTable
@@ -139,13 +139,13 @@ watch(
         fixed="right"
       >
         <template #default="{ row, $index }: { row: Recordable; $index: number }">
-          <div class="bk-pro-table__actions">
+          <div class="hs-pro-table__actions">
             <slot name="actions" v-bind="{ row, index: $index }" />
           </div>
         </template>
       </ElTableColumn>
     </ElTable>
-    <div v-if="props.pagination" class="bk-pro-table__pagination">
+    <div v-if="props.pagination" class="hs-pro-table__pagination">
       <!-- Total copy comes from the kit locale (not Element Plus') so every adapter matches. -->
       <ElPagination
         background

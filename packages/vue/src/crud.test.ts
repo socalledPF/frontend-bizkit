@@ -1,13 +1,13 @@
 import { defineComponent, h, nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Recordable } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
+import type { Recordable } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
 import {
-  BizCrudPage,
-  BizImportDialog,
+  HsCrudPage,
+  HsImportDialog,
   buttonProps,
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   modalFormProps,
   popoverProps,
@@ -172,14 +172,14 @@ function mountPage(
     schema?: unknown[]
   } = {}
 ) {
-  const kit = createBizKit({
+  const kit = createHotshoe({
     adapter: adapter(options.platform),
     locale: { locale: 'en-US' },
     permission: { permissions: () => options.grants ?? ['*:*:*'] }
   })
   const message = vi.spyOn(kit.feedback, 'message')
   const confirm = vi.spyOn(kit.feedback, 'confirm')
-  const wrapper = mount(BizCrudPage, {
+  const wrapper = mount(HsCrudPage, {
     props: {
       schema: (options.schema ?? schema) as typeof schema,
       api: (options.api ?? api()) as CrudApi<User>,
@@ -205,7 +205,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('BizCrudPage actions', () => {
+describe('HsCrudPage actions', () => {
   it('shows the actions the API supports and the user may perform', async () => {
     const full = mountPage()
     await flush()
@@ -425,7 +425,7 @@ describe('BizCrudPage actions', () => {
     await flush()
 
     await button(wrapper, 'Import')!.trigger('click')
-    expect(wrapper.findComponent(BizImportDialog).props()).toMatchObject({
+    expect(wrapper.findComponent(HsImportDialog).props()).toMatchObject({
       accept: '.csv',
       title: 'Import users'
     })
@@ -505,7 +505,7 @@ describe('BizCrudPage actions', () => {
     page.settings.setColumns(['name'])
     await nextTick()
     expect(table.props('columns')).toEqual(['name'])
-    expect(JSON.parse(localStorage.getItem('bizkit:table:crud-users')!)).toMatchObject({
+    expect(JSON.parse(localStorage.getItem('hotshoe:table:crud-users')!)).toMatchObject({
       hidden: ['id']
     })
     localStorage.clear()
@@ -546,11 +546,11 @@ describe('BizCrudPage actions', () => {
   })
 })
 
-describe('BizImportDialog', () => {
-  function mountDialog(props: InstanceType<typeof BizImportDialog>['$props']) {
-    const kit = createBizKit({ adapter: adapter(), locale: { locale: 'en-US' } })
+describe('HsImportDialog', () => {
+  function mountDialog(props: InstanceType<typeof HsImportDialog>['$props']) {
+    const kit = createHotshoe({ adapter: adapter(), locale: { locale: 'en-US' } })
     const message = vi.spyOn(kit.feedback, 'message')
-    const wrapper = mount(BizImportDialog, {
+    const wrapper = mount(HsImportDialog, {
       props: { open: true, ...props },
       global: { plugins: [kit] }
     })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Calendar } from 'vant'
-import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 import PopupField from './PopupField.vue'
 import { fromYmd, toYmd, usePickerProps } from './picker'
 
@@ -33,7 +33,7 @@ function confirm(dates: Date[]) {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <PopupField
     v-else
     v-model:open="open"

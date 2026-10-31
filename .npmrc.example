@@ -1,3 +1,0 @@
-@bizkit:registry=${NPM_REGISTRY_URL}
-//your-private-registry.example.com/:_authToken=${NPM_TOKEN}
-access=restricted

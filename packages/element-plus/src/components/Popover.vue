@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { ElButton, ElPopover } from 'element-plus'
-import { popoverEmits, popoverProps } from '@bizkit/vue'
+import { popoverEmits, popoverProps } from '@hotshoe/vue'
 
 const props = defineProps(popoverProps)
 const emit = defineEmits(popoverEmits)
@@ -16,7 +16,7 @@ function close(refocus = false) {
 // Fully controlled: Element Plus' own triggers stay out, so `open` is the only source of truth.
 function onPointerDown(event: PointerEvent) {
   const target = event.target as Node
-  const popper = panel.value?.closest('.bk-popover') ?? panel.value
+  const popper = panel.value?.closest('.hs-popover') ?? panel.value
   if (!trigger.value?.ref?.contains(target) && !popper?.contains(target)) close()
 }
 function onKeydown(event: KeyboardEvent) {
@@ -44,7 +44,7 @@ onBeforeUnmount(() => listen(false))
     :placement="props.placement"
     :width="props.width"
     :teleported="false"
-    popper-class="bk-popover"
+    popper-class="hs-popover"
   >
     <template #reference>
       <ElButton
@@ -58,7 +58,7 @@ onBeforeUnmount(() => listen(false))
         {{ props.label }}
       </ElButton>
     </template>
-    <div ref="panel" class="bk-popover__panel">
+    <div ref="panel" class="hs-popover__panel">
       <slot />
     </div>
   </ElPopover>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
 import { NDataTable, NPagination, type DataTableColumns, type DataTableSortState } from 'naive-ui'
-import type { Recordable } from '@bizkit/shared'
+import type { Recordable } from '@hotshoe/shared'
 import {
   columnClass,
   markSortedHeaders,
@@ -10,7 +10,7 @@ import {
   proTableProps,
   useSchemaView,
   type TableSort
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { labelMissing } from './aria'
 import { toPixels } from './labels'
 import ValueDisplay from './ValueDisplay.vue'
@@ -64,7 +64,7 @@ const columns = computed<DataTableColumns<Recordable>>(() => [
           width: props.actionsWidth,
           fixed: 'right' as const,
           render: (row: Recordable, index: number) =>
-            h('div', { class: 'bk-pro-table__actions' }, slots.actions!({ row, index }))
+            h('div', { class: 'hs-pro-table__actions' }, slots.actions!({ row, index }))
         }
       ]
     : [])
@@ -152,8 +152,8 @@ onUpdated(update)
 </script>
 
 <template>
-  <div ref="root" class="bk-pro-table">
-    <div v-if="slots.toolbar" class="bk-pro-table__toolbar">
+  <div ref="root" class="hs-pro-table">
+    <div v-if="slots.toolbar" class="hs-pro-table__toolbar">
       <slot name="toolbar" />
     </div>
     <NDataTable
@@ -173,7 +173,7 @@ onUpdated(update)
     >
       <template #empty>{{ t('common.empty') }}</template>
     </NDataTable>
-    <div v-if="props.pagination" class="bk-pro-table__pagination">
+    <div v-if="props.pagination" class="hs-pro-table__pagination">
       <NPagination
         :page="props.table.pageNum"
         :page-size="props.table.pageSize"

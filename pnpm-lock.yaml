@@ -92,13 +92,13 @@ importers:
 
   apps/playground-element-plus:
     dependencies:
-      '@bizkit-internal/playground-shared':
+      '@hotshoe-internal/playground-shared':
         specifier: workspace:*
         version: link:../playground-shared
-      '@bizkit/element-plus':
+      '@hotshoe/element-plus':
         specifier: workspace:*
         version: link:../../packages/element-plus
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       element-plus:
@@ -110,13 +110,13 @@ importers:
 
   apps/playground-naive:
     dependencies:
-      '@bizkit-internal/playground-shared':
+      '@hotshoe-internal/playground-shared':
         specifier: workspace:*
         version: link:../playground-shared
-      '@bizkit/naive':
+      '@hotshoe/naive':
         specifier: workspace:*
         version: link:../../packages/naive
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       naive-ui:
@@ -128,19 +128,19 @@ importers:
 
   apps/playground-screen:
     dependencies:
-      '@bizkit/charts':
+      '@hotshoe/charts':
         specifier: workspace:*
         version: link:../../packages/charts
-      '@bizkit/charts-core':
+      '@hotshoe/charts-core':
         specifier: workspace:*
         version: link:../../packages/charts-core
-      '@bizkit/screen':
+      '@hotshoe/screen':
         specifier: workspace:*
         version: link:../../packages/screen
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../../packages/theme
       echarts:
@@ -152,25 +152,25 @@ importers:
 
   apps/playground-shared:
     dependencies:
-      '@bizkit/charts':
+      '@hotshoe/charts':
         specifier: workspace:*
         version: link:../../packages/charts
-      '@bizkit/charts-core':
+      '@hotshoe/charts-core':
         specifier: workspace:*
         version: link:../../packages/charts-core
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../../packages/theme
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
     devDependencies:
@@ -180,13 +180,13 @@ importers:
 
   apps/playground-vant:
     dependencies:
-      '@bizkit-internal/playground-shared':
+      '@hotshoe-internal/playground-shared':
         specifier: workspace:*
         version: link:../playground-shared
-      '@bizkit/vant':
+      '@hotshoe/vant':
         specifier: workspace:*
         version: link:../../packages/vant
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       vant:
@@ -198,37 +198,37 @@ importers:
 
   examples/store-ops:
     dependencies:
-      '@bizkit/adapter-ruoyi':
+      '@hotshoe/adapter-ruoyi':
         specifier: workspace:*
         version: link:../../packages/adapter-ruoyi
-      '@bizkit/charts':
+      '@hotshoe/charts':
         specifier: workspace:*
         version: link:../../packages/charts
-      '@bizkit/charts-core':
+      '@hotshoe/charts-core':
         specifier: workspace:*
         version: link:../../packages/charts-core
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@bizkit/element-plus':
+      '@hotshoe/element-plus':
         specifier: workspace:*
         version: link:../../packages/element-plus
-      '@bizkit/request':
+      '@hotshoe/request':
         specifier: workspace:*
         version: link:../../packages/request
-      '@bizkit/screen':
+      '@hotshoe/screen':
         specifier: workspace:*
         version: link:../../packages/screen
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../../packages/theme
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       axios:
@@ -250,7 +250,7 @@ importers:
         specifier: ^4.5.1
         version: 4.6.4(vue@3.5.44(typescript@5.9.3))
     devDependencies:
-      '@bizkit/codegen':
+      '@hotshoe/codegen':
         specifier: workspace:*
         version: link:../../packages/codegen
       '@vitejs/plugin-vue':
@@ -268,10 +268,10 @@ importers:
 
   packages/adapter-ruoyi:
     dependencies:
-      '@bizkit/request':
+      '@hotshoe/request':
         specifier: workspace:*
         version: link:../request
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:
@@ -281,22 +281,22 @@ importers:
 
   packages/charts:
     dependencies:
-      '@bizkit/charts-core':
+      '@hotshoe/charts-core':
         specifier: workspace:*
         version: link:../charts-core
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../vue
     devDependencies:
@@ -309,10 +309,10 @@ importers:
 
   packages/charts-core:
     dependencies:
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
 
@@ -320,31 +320,31 @@ importers:
 
   packages/core:
     dependencies:
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
 
-  packages/create-bizkit: {}
+  packages/create: {}
 
   packages/element-plus:
     dependencies:
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../vue
     devDependencies:
-      '@bizkit-internal/conformance':
+      '@hotshoe-internal/conformance':
         specifier: workspace:*
         version: link:../../tests/conformance
       element-plus:
@@ -356,20 +356,20 @@ importers:
 
   packages/naive:
     dependencies:
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../vue
     devDependencies:
-      '@bizkit-internal/conformance':
+      '@hotshoe-internal/conformance':
         specifier: workspace:*
         version: link:../../tests/conformance
       naive-ui:
@@ -381,10 +381,10 @@ importers:
 
   packages/request:
     dependencies:
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -394,19 +394,19 @@ importers:
 
   packages/screen:
     dependencies:
-      '@bizkit/charts':
+      '@hotshoe/charts':
         specifier: workspace:*
         version: link:../charts
-      '@bizkit/charts-core':
+      '@hotshoe/charts-core':
         specifier: workspace:*
         version: link:../charts-core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -425,20 +425,20 @@ importers:
 
   packages/vant:
     dependencies:
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../vue
     devDependencies:
-      '@bizkit-internal/conformance':
+      '@hotshoe-internal/conformance':
         specifier: workspace:*
         version: link:../../tests/conformance
       vant:
@@ -450,16 +450,16 @@ importers:
 
   packages/vue:
     dependencies:
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../shared
-      '@bizkit/theme':
+      '@hotshoe/theme':
         specifier: workspace:*
         version: link:../theme
-      '@bizkit/utils':
+      '@hotshoe/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -469,13 +469,13 @@ importers:
 
   tests/conformance:
     dependencies:
-      '@bizkit/core':
+      '@hotshoe/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@bizkit/shared':
+      '@hotshoe/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@bizkit/vue':
+      '@hotshoe/vue':
         specifier: workspace:*
         version: link:../../packages/vue
     devDependencies:

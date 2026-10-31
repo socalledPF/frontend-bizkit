@@ -1,5 +1,5 @@
 import { ElMessage, ElMessageBox } from 'element-plus'
-import type { AdapterFeedback } from '@bizkit/vue'
+import type { AdapterFeedback } from '@hotshoe/vue'
 
 export function createElementPlusFeedback(): AdapterFeedback {
   return {

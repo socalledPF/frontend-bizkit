@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { BizProvider } from '@bizkit/vue'
+import { HsProvider } from '@hotshoe/vue'
 </script>
 
 <template>
-  <BizProvider>
+  <HsProvider>
     <RouterView />
-  </BizProvider>
+  </HsProvider>
 </template>

@@ -1,5 +1,5 @@
 import { reactive, ref, shallowRef } from 'vue'
-import type { MaybePromise, PageResult, Recordable } from '@bizkit/shared'
+import type { MaybePromise, PageResult, Recordable } from '@hotshoe/shared'
 import {
   patchRow,
   resolvePageResult,

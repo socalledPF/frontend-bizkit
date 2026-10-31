@@ -11,7 +11,7 @@ export function pickColumns<F extends { prop: string }>(
 }
 
 /** The class an adapter gives a column's header (and cells), so `markSortedHeaders` finds it. */
-export const columnClass = (prop: string) => `bk-col-${prop}`
+export const columnClass = (prop: string) => `hs-col-${prop}`
 
 /**
  * Sets `aria-sort` on the headers of sortable columns — `ascending`, `descending` or `none` —

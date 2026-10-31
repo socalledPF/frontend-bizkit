@@ -1,6 +1,6 @@
 import { List, PullRefresh } from 'vant'
 import type { VueWrapper } from '@vue/test-utils'
-import { runProConformance } from '@bizkit-internal/conformance'
+import { runProConformance } from '@hotshoe-internal/conformance'
 import { vantAdapter } from '../index'
 
 const emitFrom = async (wrapper: VueWrapper, component: object, event: string) => {

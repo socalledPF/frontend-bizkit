@@ -9,13 +9,20 @@ on:
         options: [next, latest]
         default: next
 
+# `id-token: write` lets npm trade the job's OIDC token for a publish token (trusted publishing).
 permissions:
   contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: private-registry
+    # Must match the environment of the trusted publisher of each package on npmjs.com.
+    environment: npm
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,18 +34,26 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: ${{ vars.NPM_REGISTRY_URL }}
+      # Trusted publishing needs npm 11.5.1, and 11.21 to change dist-tags through it.
+      - run: npm install -g npm@11.21.1
       - run: pnpm install --frozen-lockfile
+      - name: Verify
+        if: inputs.channel == 'next'
+        run: pnpm verify
       - name: Publish candidate
         if: inputs.channel == 'next'
-        run: pnpm release:next
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          pnpm release:publish
         env:
+          # Only until every package has a trusted publisher; then delete the secret
+          # (see apps/docs/guide/publishing.md).
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Promote tested versions
         if: inputs.channel == 'latest'
         run: pnpm release:promote
         env:
-          NPM_REGISTRY_URL: ${{ vars.NPM_REGISTRY_URL }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Push generated tags
         if: inputs.channel == 'next'

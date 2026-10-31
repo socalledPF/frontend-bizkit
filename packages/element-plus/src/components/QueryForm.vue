@@ -2,17 +2,17 @@
 import { computed, ref } from 'vue'
 import { ElButton, ElForm, ElFormItem } from 'element-plus'
 import {
-  BizField,
+  HsField,
   fieldBindings,
   queryFormEmits,
   queryFormProps,
-  useBizKit,
+  useHotshoe,
   useQueryLayout
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 
 const props = defineProps(queryFormProps)
 const emit = defineEmits(queryFormEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const root = ref<HTMLElement>()
 const { columns, visible, collapsible, expanded, spanOf, toggle } = useQueryLayout(
   root,
@@ -34,9 +34,9 @@ function reset() {
 </script>
 
 <template>
-  <div ref="root" class="bk-query-form">
+  <div ref="root" class="hs-query-form">
     <ElForm :label-width="labelWidth" @submit.prevent="search">
-      <div class="bk-query-grid" :style="{ '--bk-query-columns': columns }">
+      <div class="hs-query-grid" :style="{ '--hs-query-columns': columns }">
         <ElFormItem
           v-for="field in visible"
           :key="field.prop"
@@ -53,12 +53,12 @@ function reset() {
               setValue: (value: unknown) => props.form.setValue(field.prop, value)
             }"
           >
-            <BizField
+            <HsField
               v-bind="fieldBindings(props.form, field, { fieldProps: { clearable: true } })"
             />
           </slot>
         </ElFormItem>
-        <div class="bk-query-actions">
+        <div class="hs-query-actions">
           <ElButton type="primary" native-type="submit" :loading="props.loading">
             {{ t('common.search') }}
           </ElButton>
@@ -67,12 +67,12 @@ function reset() {
             v-if="collapsible"
             link
             type="primary"
-            class="bk-query-toggle"
+            class="hs-query-toggle"
             :aria-expanded="expanded"
             @click="toggle"
           >
             {{ t(expanded ? 'common.collapse' : 'common.expand') }}
-            <svg class="bk-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="hs-query-toggle__icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
           </ElButton>

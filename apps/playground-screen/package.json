@@ -1,5 +1,5 @@
 {
-  "name": "@bizkit-internal/playground-screen",
+  "name": "@hotshoe-internal/playground-screen",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,11 +10,11 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/charts": "workspace:*",
-    "@bizkit/charts-core": "workspace:*",
-    "@bizkit/screen": "workspace:*",
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/theme": "workspace:*",
+    "@hotshoe/charts": "workspace:*",
+    "@hotshoe/charts-core": "workspace:*",
+    "@hotshoe/screen": "workspace:*",
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/theme": "workspace:*",
     "echarts": "^6.1.0",
     "vue": "^3.5.41"
   }

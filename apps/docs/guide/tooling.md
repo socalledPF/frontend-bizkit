@@ -1,11 +1,11 @@
 # 脚手架与代码生成
 
-两个命令行工具，把“新建项目”和“新建页面”变成一条命令。两者生成的代码都在 CI 中验证：`pnpm check:scaffold` 会为三种 UI 库各生成一个项目，加入一个由 OpenAPI 生成的页面，再用打包后的 `@bizkit/*` 安装、`vue-tsc` 检查并 `vite build`。
+两个命令行工具，把“新建项目”和“新建页面”变成一条命令。两者生成的代码都在 CI 中验证：`pnpm check:scaffold` 会为三种 UI 库各生成一个项目，加入一个由 OpenAPI 生成的页面，再用打包后的 `@hotshoe/*` 安装、`vue-tsc` 检查并 `vite build`。
 
-## create-bizkit
+## @hotshoe/create
 
 ```bash
-pnpm create bizkit my-admin --ui element-plus
+pnpm create @hotshoe my-admin --ui element-plus
 cd my-admin
 pnpm install
 pnpm dev
@@ -25,24 +25,24 @@ my-admin/
 ├─ vite.config.ts          # /dev-api 代理到 http://localhost:8080
 ├─ tsconfig.json
 └─ src/
-   ├─ main.ts              # 引入 UI 库与适配器样式，createBizKit
-   ├─ bizkit.ts            # 请求客户端与宿主能力（字典、上传、权限）
-   ├─ App.vue              # BizProvider 包裹
+   ├─ main.ts              # 引入 UI 库与适配器样式，createHotshoe
+   ├─ hotshoe.ts           # 请求客户端与宿主能力（字典、上传、权限）
+   ├─ App.vue              # HsProvider 包裹
    └─ views/user/
       ├─ schema.ts         # 示例 schema
       ├─ api.ts            # CrudApi
-      └─ UserPage.vue      # BizCrudPage
+      └─ UserPage.vue      # HsCrudPage
 ```
 
-`src/bizkit.ts` 是接入后端的唯一位置：RuoYi 预设已经配置好 `ruoyiRequestAdapter`、`ruoyiDictLoader`、`ruoyiUploader` 和 `ruoyiPermission`，把其中的 token 与权限来源换成项目自己的 store 即可。所有 `@bizkit/*` 依赖使用与脚手架相同的版本（它们统一发布）。
+`src/hotshoe.ts` 是接入后端的唯一位置：RuoYi 预设已经配置好 `ruoyiRequestAdapter`、`ruoyiDictLoader`、`ruoyiUploader` 和 `ruoyiPermission`，把其中的 token 与权限来源换成项目自己的 store 即可。所有 `@hotshoe/*` 依赖使用与脚手架相同的版本（它们统一发布）。
 
-## bizkit-codegen
+## hotshoe-codegen
 
 从 OpenAPI（3.x 或 Swagger 2）文档的一个对象 schema 生成 `schema.ts`、`api.ts` 和 `Page.vue`：
 
 ```bash
-pnpm add -D @bizkit/codegen
-pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
+pnpm add -D @hotshoe/codegen
+pnpm hotshoe-codegen http://localhost:8080/v3/api-docs \
   --schema SysUser --name User --entity 用户 --base /system/user \
   --query userName,status,createTime --dict sex=sys_user_sex,status=sys_normal_disable \
   --import --permission system:user \
@@ -62,7 +62,7 @@ pnpm bizkit-codegen http://localhost:8080/v3/api-docs \
 | `--omit a,b`            | 跳过的属性                                                            |
 | `--import`              | 生成导入接口（`importData`、`importTemplate`，仅 `ruoyi`）            |
 | `--permission <prefix>` | RuoYi 权限前缀，生成 `:add`、`:edit`、`:remove`、`:export`、`:import` |
-| `--request <path>`      | 导出 `request` 的模块，相对于输出目录，默认 `../../bizkit`            |
+| `--request <path>`      | 导出 `request` 的模块，相对于输出目录，默认 `../../hotshoe`           |
 | `--out <dir>`           | 输出目录，默认当前目录                                                |
 
 ### 映射规则

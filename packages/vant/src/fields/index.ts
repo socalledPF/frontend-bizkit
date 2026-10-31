@@ -1,4 +1,4 @@
-import type { FieldRegistry } from '@bizkit/vue'
+import type { FieldRegistry } from '@hotshoe/vue'
 import CascaderField from './CascaderField.vue'
 import CheckboxField from './CheckboxField.vue'
 import DateField from './DateField.vue'

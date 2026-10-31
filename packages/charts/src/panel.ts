@@ -8,4 +8,4 @@ export interface ChartHandle {
 }
 
 export const CHART_PANEL_KEY: InjectionKey<{ register(handle: ChartHandle | undefined): void }> =
-  Symbol('bizkit-chart-panel')
+  Symbol('hotshoe-chart-panel')

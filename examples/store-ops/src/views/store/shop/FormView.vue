@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { BizCrudForm } from '@bizkit/vue'
+import { HsCrudForm } from '@hotshoe/vue'
 import { shopApi } from './api'
 import { shopSchema } from './schema'
 
@@ -16,7 +16,7 @@ const back = () => router.push({ name: 'shop' })
 <template>
   <div class="page">
     <section class="page__card">
-      <BizCrudForm
+      <HsCrudForm
         :schema="shopSchema"
         :api="shopApi"
         entity="门店"

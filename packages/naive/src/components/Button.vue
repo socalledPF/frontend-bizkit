@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NButton } from 'naive-ui'
-import { buttonEmits, buttonProps } from '@bizkit/vue'
+import { buttonEmits, buttonProps } from '@hotshoe/vue'
 
 const props = defineProps(buttonProps)
 const emit = defineEmits(buttonEmits)

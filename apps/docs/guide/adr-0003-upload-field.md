@@ -10,7 +10,7 @@
 ## 决策
 
 1. **新增内置类型 `upload`**，值为 `UploadItem[]`（`name`、`url`、`id`、`size`、`type`），只包含**已上传完成**的文件。这让 `required`、`maxCount` 等规则、只读展示和提交载荷与其他字段完全一致。
-2. **上传方法由宿主提供**：`createBizKit({ upload })`，签名为 `(file, { signal, onProgress }) => Promise<UploadItem>`；`@bizkit/adapter-ruoyi` 提供 `ruoyiUploader`。
+2. **上传方法由宿主提供**：`createHotshoe({ upload })`，签名为 `(file, { signal, onProgress }) => Promise<UploadItem>`；`@hotshoe/adapter-ruoyi` 提供 `ruoyiUploader`。
 3. **状态与校验在 headless 层**：`useUpload` 负责校验（`accept`、`maxSize`、`maxCount`）、并行上传、进度、失败重试、取消与卸载时中止。适配器只渲染。
 4. **PC 端不使用 ElUpload / NUpload**：它们各自维护一套文件状态，与 headless 状态并存时难以保持一致；改用原生文件输入 + UI 库按钮 + 自渲染列表（UI 库的链接、进度条、按钮）。移动端使用 Vant `Uploader` 的预览网格，但删除、重试按钮放在自己的覆盖层里。
 5. **契约升级到 v3**：所有适配器都必须实现新的内置类型。

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElButton } from 'element-plus'
-import { buttonEmits, buttonProps } from '@bizkit/vue'
+import { buttonEmits, buttonProps } from '@hotshoe/vue'
 
 const props = defineProps(buttonProps)
 const emit = defineEmits(buttonEmits)
@@ -15,7 +15,7 @@ function click(event: MouseEvent) {
 
 <template>
   <ElButton
-    :class="{ 'bk-button--block': props.block }"
+    :class="{ 'hs-button--block': props.block }"
     :type="type"
     :link="props.variant === 'text'"
     :size="props.size"

@@ -22,7 +22,7 @@ for (const [width, height] of resolutions) {
       await expect(page.getByRole('heading', { name: '智慧经营监控中心' })).toBeVisible()
 
       const scale = Math.min(width / 1920, height / 1080)
-      const box = (await page.locator('.bk-screen__stage').boundingBox())!
+      const box = (await page.locator('.hs-screen__stage').boundingBox())!
       expect(box.width).toBeCloseTo(1920 * scale, 0)
       expect(box.height).toBeCloseTo(1080 * scale, 0)
       expect(box.x).toBeCloseTo((width - box.width) / 2, 0)
@@ -51,8 +51,8 @@ test.describe('screen content', () => {
     await page.goto(url)
     await expect(page.getByRole('status')).toHaveText('实时')
     const kpi = page.getByRole('region', { name: '核心指标' })
-    await expect(kpi.locator('.bk-count-up__tile').first()).toBeVisible()
-    await expect(kpi.locator('.bk-visually-hidden').first()).toHaveText(/^[\d,]+单$/)
+    await expect(kpi.locator('.hs-count-up__tile').first()).toBeVisible()
+    await expect(kpi.locator('.hs-visually-hidden').first()).toHaveText(/^[\d,]+单$/)
     for (const name of ['近 24 小时订单', '区域销售分布', '系统负载']) {
       await expect(page.getByRole('region', { name }).locator('canvas').first()).toBeVisible()
     }

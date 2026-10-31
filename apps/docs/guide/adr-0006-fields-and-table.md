@@ -34,8 +34,8 @@
    - **合计行**：`summary(rows)` 按列返回值，按该列的展示规则格式化。
    - **列与密度**：`columns`（显示哪些列及顺序）、`size`。
 4. **契约新增 `Popover` 原语**（PC 必需）：一个按钮加一个浮层面板，按钮带 `aria-expanded` / `aria-haspopup`，面板为 `role="dialog"` 并以 `title` 命名，按 Escape 或点击外部关闭。
-5. **`BizTableToolbar` 与 `useTableSettings` 放在 `@bizkit/vue`**，由 `BizButton`、`BizPopover` 和内置字段组合而成，不需要适配器额外实现。设置可以按 `storageKey` 存进 `localStorage`，存的是隐藏的列，所以 schema 以后新增的列默认显示。`BizCrudPage` 在 PC 端默认带上刷新、密度、列设置。
-6. **`fieldBindings(form, field)` 成为适配器渲染字段的方式**：表单组件用 `v-bind="fieldBindings(...)"` 把字段的全部 props 传给 `BizField`，以后契约再加字段 prop 时，适配器的表单组件不必改。
+5. **`HsTableToolbar` 与 `useTableSettings` 放在 `@hotshoe/vue`**，由 `HsButton`、`HsPopover` 和内置字段组合而成，不需要适配器额外实现。设置可以按 `storageKey` 存进 `localStorage`，存的是隐藏的列，所以 schema 以后新增的列默认显示。`HsCrudPage` 在 PC 端默认带上刷新、密度、列设置。
+6. **`fieldBindings(form, field)` 成为适配器渲染字段的方式**：表单组件用 `v-bind="fieldBindings(...)"` 把字段的全部 props 传给 `HsField`，以后契约再加字段 prop 时，适配器的表单组件不必改。
 7. **契约升级到 v5**。
 
 ## 备选方案
@@ -47,12 +47,12 @@
 | 树选择只允许选叶子                                 | 否决：部门、组织几乎都要能选上级节点；只要叶子的场景用 `cascader`                                |
 | 前端排序                                           | 否决：分页数据只能在后端排序，前端排序只排当前页，结果是错的                                     |
 | 每个适配器各实现一个 TableToolbar                  | 否决：设置逻辑要写三遍，持久化和“至少保留一列”这类规则难以一致；与 ADR-0004 的理由相同           |
-| 列设置用对话框（`BizModalForm`）                   | 否决：一个开关要开关整个对话框，打断浏览；浮层是表格工具栏的通常做法                             |
+| 列设置用对话框（`HsModalForm`）                    | 否决：一个开关要开关整个对话框，打断浏览；浮层是表格工具栏的通常做法                             |
 
 ## 结果
 
 - 三个官方适配器各新增 8 个字段组件；Element Plus 与 Naive 新增 `Popover`、扩展 `ProTable`。一致性套件新增 8 种类型的用例（显示、回写的值形状、只读、加载、远程搜索与回显、显示密码），以及 `Popover`、排序与 `aria-sort`、列顺序、合计行、树形数据、密度、工具栏的用例，三端全部通过。
 - UI 库差异在适配层处理：Element Plus 的级联选择器不转发无障碍属性、`ElPopover` 的标题使用了无效的 `role="title"`、两个 PC 库的排序表头都没有 `aria-sort`；Naive 的级联值是叶子而不是路径，`default-expand-all` 只对挂载时已有的行生效；Vant 没有树选择和多选下拉，分别用缩进的单列选择器和带确认的复选列表实现。
-- 体积预算：`@bizkit/core` 从 6 KiB 调到 7 KiB，`@bizkit/vue` 从 12 KiB 调到 15 KiB，`@bizkit/vant` 从 12 KiB 调到 14 KiB。
+- 体积预算：`@hotshoe/core` 从 6 KiB 调到 7 KiB，`@hotshoe/vue` 从 12 KiB 调到 15 KiB，`@hotshoe/vant` 从 12 KiB 调到 14 KiB。
 - 暂不支持：`treeSelect` 与 `remoteSelect` 多选、级联与树的懒加载子节点、树形表格懒加载、拖拽调整列顺序（`columns` 已支持顺序，工具栏暂只管显隐）。
 - 第三方适配器升级到 v5：实现 8 个字段组件和 `Popover`，`ProTable` 支持新的 props，表单组件改用 `fieldBindings`。

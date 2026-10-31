@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="900" viewBox="0 0 1480 900" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif">
-  <title>bizkit 整体架构</title>
-  <desc>业务应用依赖 UI 适配器（Element Plus、Naive UI、Vant）与 @bizkit/vue；适配器实现契约 v4，@bizkit/vue 的 Biz* 组件在运行时按注册表渲染适配器组件；@bizkit/vue 依赖 headless 内核 @bizkit/core，内核依赖 shared、utils、theme、request。左侧为数据可视化：大屏 @bizkit/screen 依赖图表 @bizkit/charts，图表依赖 @bizkit/charts-core，均不经过 UI 适配器。右侧为工程工具、一致性测试、后端适配与工程门禁。</desc>
+  <title>hotshoe 整体架构</title>
+  <desc>业务应用依赖 UI 适配器（Element Plus、Naive UI、Vant）与 @hotshoe/vue；适配器实现契约 v4，@hotshoe/vue 的 Hs* 组件在运行时按注册表渲染适配器组件；@hotshoe/vue 依赖 headless 内核 @hotshoe/core，内核依赖 shared、utils、theme、request。左侧为数据可视化：大屏 @hotshoe/screen 依赖图表 @hotshoe/charts，图表依赖 @hotshoe/charts-core，均不经过 UI 适配器。右侧为工程工具、一致性测试、后端适配与工程门禁。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
@@ -20,7 +20,7 @@
 
   <rect x="0.5" y="0.5" width="1479" height="899" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
 
-  <text x="40" y="50" font-size="22" font-weight="700" fill="#0f172a">bizkit 整体架构</text>
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#0f172a">hotshoe 整体架构</text>
   <text x="40" y="76" class="m" font-size="13">一份 schema 驱动查询、表格（列表）、表单、详情；业务逻辑写一次，在 Element Plus、Naive UI（PC）和 Vant 4（移动端）上原样运行；图表与大屏不经过 UI 适配器</text>
 
   <!-- Layer tags -->
@@ -42,9 +42,9 @@
   <!-- Business application -->
   <rect x="100" y="96" width="1040" height="90" rx="10" fill="#ffffff" stroke="#94a3b8"/>
   <text x="120" y="124" font-size="15" class="b" fill="#0f172a">业务应用</text>
-  <text x="196" y="124" class="m">后台页面只依赖 @bizkit/vue，不直接引用任何 UI 库；大屏页面可以不安装 createBizKit</text>
-  <text x="120" y="150" class="t"><tspan class="code" fill="#1e40af">&lt;BizCrudPage :schema :api /&gt;</tspan><tspan dx="6">一键页面</tspan><tspan dx="14" fill="#64748b">或</tspan><tspan dx="14" class="code" fill="#1e40af">useForm / useTable + Biz*</tspan><tspan dx="6">组件自由组合</tspan><tspan dx="14" fill="#64748b">·</tspan><tspan dx="14" class="code" fill="#1e40af">&lt;BizScreen&gt;</tspan><tspan dx="6">大屏</tspan></text>
-  <text x="120" y="172" class="m code">app.use(createBizKit({ adapter, dict, upload, permission, theme, locale }))</text>
+  <text x="196" y="124" class="m">后台页面只依赖 @hotshoe/vue，不直接引用任何 UI 库；大屏页面可以不安装 createHotshoe</text>
+  <text x="120" y="150" class="t"><tspan class="code" fill="#1e40af">&lt;HsCrudPage :schema :api /&gt;</tspan><tspan dx="6">一键页面</tspan><tspan dx="14" fill="#64748b">或</tspan><tspan dx="14" class="code" fill="#1e40af">useForm / useTable + Hs*</tspan><tspan dx="6">组件自由组合</tspan><tspan dx="14" fill="#64748b">·</tspan><tspan dx="14" class="code" fill="#1e40af">&lt;HsScreen&gt;</tspan><tspan dx="6">大屏</tspan></text>
+  <text x="120" y="172" class="m code">app.use(createHotshoe({ adapter, dict, upload, permission, theme, locale }))</text>
 
   <!-- App -> screen, app -> adapters -->
   <line x1="230" y1="188" x2="230" y2="223" class="line" marker-end="url(#arrow)"/>
@@ -54,7 +54,7 @@
   <!-- Visualization column -->
   <g>
     <rect x="100" y="226" width="260" height="160" rx="10" fill="#f0f9ff" stroke="#7dd3fc"/>
-    <text x="114" y="249" font-size="13" class="code b" fill="#075985">@bizkit/screen</text>
+    <text x="114" y="249" font-size="13" class="code b" fill="#075985">@hotshoe/screen</text>
     <rect x="304" y="235" width="42" height="20" rx="10" fill="#0ea5e9"/>
     <text x="325" y="249" class="pill" text-anchor="middle">大屏</text>
     <line x1="100" y1="262" x2="360" y2="262" stroke="#bae6fd"/>
@@ -66,11 +66,11 @@
   <line x1="230" y1="388" x2="230" y2="423" class="line" marker-end="url(#arrow)"/>
   <g>
     <rect x="100" y="426" width="260" height="160" rx="10" fill="#f0f9ff" stroke="#7dd3fc"/>
-    <text x="114" y="449" font-size="13" class="code b" fill="#075985">@bizkit/charts</text>
+    <text x="114" y="449" font-size="13" class="code b" fill="#075985">@hotshoe/charts</text>
     <rect x="304" y="435" width="42" height="20" rx="10" fill="#0ea5e9"/>
     <text x="325" y="449" class="pill" text-anchor="middle">图表</text>
     <line x1="100" y1="462" x2="360" y2="462" stroke="#bae6fd"/>
-    <text x="114" y="484" class="s"><tspan class="code">BizChart</tspan> · 指标卡 · 趋势 · 排行</text>
+    <text x="114" y="484" class="s"><tspan class="code">HsChart</tspan> · 指标卡 · 趋势 · 排行</text>
     <text x="114" y="504" class="s">图表面板（表格视图）· <tspan class="code">useChartData</tspan></text>
     <text x="114" y="524" class="m">面板按钮与表格走注册表</text>
     <rect x="114" y="556" width="104" height="20" rx="4" fill="#ffffff" stroke="#bae6fd"/>
@@ -80,7 +80,7 @@
   <line x1="230" y1="588" x2="230" y2="613" class="line" marker-end="url(#arrow)"/>
   <g>
     <rect x="100" y="616" width="260" height="70" rx="10" fill="#f0f9ff" stroke="#7dd3fc"/>
-    <text x="114" y="642" font-size="13" class="code b" fill="#075985">@bizkit/charts-core</text>
+    <text x="114" y="642" font-size="13" class="code b" fill="#075985">@hotshoe/charts-core</text>
     <text x="114" y="668" class="s"><tspan class="code">defineMetrics</tspan> · option 构建（纯 TS）</text>
   </g>
   <line x1="230" y1="688" x2="230" y2="713" class="line" marker-end="url(#arrow)"/>
@@ -88,7 +88,7 @@
   <!-- L4 adapters -->
   <g>
     <rect x="380" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
-    <text x="394" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/element-plus</text>
+    <text x="394" y="249" font-size="13" class="code b" fill="#065f46">@hotshoe/element-plus</text>
     <rect x="566" y="235" width="40" height="20" rx="10" fill="#10b981"/>
     <text x="586" y="249" class="pill" text-anchor="middle">PC</text>
     <line x1="380" y1="262" x2="620" y2="262" stroke="#a7f3d0"/>
@@ -101,7 +101,7 @@
   </g>
   <g>
     <rect x="640" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
-    <text x="654" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/naive</text>
+    <text x="654" y="249" font-size="13" class="code b" fill="#065f46">@hotshoe/naive</text>
     <rect x="826" y="235" width="40" height="20" rx="10" fill="#10b981"/>
     <text x="846" y="249" class="pill" text-anchor="middle">PC</text>
     <line x1="640" y1="262" x2="880" y2="262" stroke="#a7f3d0"/>
@@ -114,7 +114,7 @@
   </g>
   <g>
     <rect x="900" y="226" width="240" height="160" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
-    <text x="914" y="249" font-size="13" class="code b" fill="#065f46">@bizkit/vant</text>
+    <text x="914" y="249" font-size="13" class="code b" fill="#065f46">@hotshoe/vant</text>
     <rect x="1074" y="235" width="52" height="20" rx="10" fill="#10b981"/>
     <text x="1100" y="249" class="pill" text-anchor="middle">移动端</text>
     <line x1="900" y1="262" x2="1140" y2="262" stroke="#a7f3d0"/>
@@ -130,28 +130,28 @@
   <line x1="580" y1="388" x2="580" y2="423" class="line" marker-end="url(#arrow)"/>
   <text x="592" y="410" class="m">实现契约 v4：字段 · Button · 复合组件 · 反馈</text>
   <line x1="940" y1="423" x2="940" y2="389" class="line dash" marker-end="url(#arrow)"/>
-  <text x="952" y="410" class="m">Biz* 运行时按注册表渲染</text>
+  <text x="952" y="410" class="m">Hs* 运行时按注册表渲染</text>
 
   <!-- L3 vue -->
   <rect x="380" y="426" width="760" height="160" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="400" y="452" font-size="15" class="code b" fill="#1e40af">@bizkit/vue</text>
+  <text x="400" y="452" font-size="15" class="code b" fill="#1e40af">@hotshoe/vue</text>
   <text x="512" y="452" class="m">Vue 绑定层 · 不引用任何 UI 库</text>
   <line x1="380" y1="464" x2="1140" y2="464" stroke="#bfdbfe"/>
   <text x="400" y="488" class="t b" fill="#1e40af">页面级组件</text>
-  <text x="494" y="488" class="t"><tspan class="code">BizCrudPage · BizImportDialog</tspan><tspan fill="#64748b">（由注册表组件组合，天然跨 UI 库）</tspan></text>
-  <text x="400" y="512" class="t b" fill="#1e40af">Biz* 组件</text>
-  <text x="494" y="512" class="t code">BizProForm · BizQueryForm · BizProTable / BizProList · BizModalForm · BizButton · …</text>
+  <text x="494" y="488" class="t"><tspan class="code">HsCrudPage · HsImportDialog</tspan><tspan fill="#64748b">（由注册表组件组合，天然跨 UI 库）</tspan></text>
+  <text x="400" y="512" class="t b" fill="#1e40af">Hs* 组件</text>
+  <text x="494" y="512" class="t code">HsProForm · HsQueryForm · HsProTable / HsProList · HsModalForm · HsButton · …</text>
   <text x="400" y="536" class="t b" fill="#1e40af">控制器</text>
   <text x="494" y="536" class="t code">useForm · useTable · useList · useUpload · useDownload · usePermission</text>
   <text x="400" y="560" class="t b" fill="#1e40af">运行时</text>
-  <text x="494" y="560" class="t"><tspan class="code">createBizKit</tspan> · 字段与组件注册表 · 字典缓存 · 反馈服务 · 适配器契约 v4</text>
+  <text x="494" y="560" class="t"><tspan class="code">createHotshoe</tspan> · 字段与组件注册表 · 字典缓存 · 反馈服务 · 适配器契约 v4</text>
 
   <!-- vue -> core -->
   <line x1="760" y1="588" x2="760" y2="613" class="line" marker-end="url(#arrow)"/>
 
   <!-- L2 core -->
   <rect x="380" y="616" width="760" height="70" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
-  <text x="400" y="642" font-size="15" class="code b" fill="#5b21b6">@bizkit/core</text>
+  <text x="400" y="642" font-size="15" class="code b" fill="#5b21b6">@hotshoe/core</text>
   <text x="516" y="642" class="m">headless 内核 · 纯 TypeScript，无 Vue</text>
   <text x="400" y="668" class="t">视图分面 · 校验引擎 · 联动与异步选项 · 展示格式 · 载荷构建 · 权限判定 · 国际化（zh-CN / en-US）</text>
 
@@ -161,25 +161,25 @@
   <!-- L1 foundations -->
   <g>
     <rect x="100" y="716" width="245" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-    <text x="114" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/shared</text>
+    <text x="114" y="742" font-size="13.5" class="code b" fill="#9a3412">@hotshoe/shared</text>
     <text x="114" y="766" class="s">协议与类型</text>
     <text x="114" y="786" class="s"><tspan class="code">FieldSchema</tspan> · 宿主接口</text>
   </g>
   <g>
     <rect x="365" y="716" width="245" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-    <text x="379" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/utils</text>
+    <text x="379" y="742" font-size="13.5" class="code b" fill="#9a3412">@hotshoe/utils</text>
     <text x="379" y="766" class="s">格式化 · 树 · 文件</text>
     <text x="379" y="786" class="s">时间 · 节流防抖</text>
   </g>
   <g>
     <rect x="630" y="716" width="245" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-    <text x="644" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/theme</text>
-    <text x="644" y="766" class="s">token → <tspan class="code">--bk-*</tspan> 变量 · 大屏 token</text>
+    <text x="644" y="742" font-size="13.5" class="code b" fill="#9a3412">@hotshoe/theme</text>
+    <text x="644" y="766" class="s">token → <tspan class="code">--hs-*</tspan> 变量 · 大屏 token</text>
     <text x="644" y="786" class="s">三端与 ECharts 主题桥接</text>
   </g>
   <g>
     <rect x="895" y="716" width="245" height="90" rx="10" fill="#fff7ed" stroke="#fdba74"/>
-    <text x="909" y="742" font-size="13.5" class="code b" fill="#9a3412">@bizkit/request</text>
+    <text x="909" y="742" font-size="13.5" class="code b" fill="#9a3412">@hotshoe/request</text>
     <text x="909" y="766" class="s">axios 请求客户端</text>
     <text x="909" y="786" class="s">token · 业务码 · 下载</text>
   </g>
@@ -187,8 +187,8 @@
   <!-- Right column: tools -->
   <rect x="1170" y="96" width="270" height="90" rx="10" fill="#fdf2f8" stroke="#f9a8d4"/>
   <text x="1186" y="120" font-size="14" class="b" fill="#9d174d">工程工具</text>
-  <text x="1186" y="146" class="s"><tspan class="code b" fill="#9d174d">create-bizkit</tspan><tspan dx="10">按 UI 库生成项目</tspan></text>
-  <text x="1186" y="170" class="s"><tspan class="code b" fill="#9d174d">@bizkit/codegen</tspan><tspan dx="10">OpenAPI → 页面</tspan></text>
+  <text x="1186" y="146" class="s"><tspan class="code b" fill="#9d174d">@hotshoe/create</tspan><tspan dx="10">按 UI 库生成项目</tspan></text>
+  <text x="1186" y="170" class="s"><tspan class="code b" fill="#9d174d">@hotshoe/codegen</tspan><tspan dx="10">OpenAPI → 页面</tspan></text>
   <line x1="1168" y1="146" x2="1143" y2="146" class="line dash" marker-end="url(#arrow)"/>
   <text x="1155" y="138" class="cap" text-anchor="middle">生成</text>
 
@@ -209,7 +209,7 @@
   <text x="1203" y="450" class="pill" text-anchor="middle">L0</text>
   <text x="1228" y="451" font-size="14" class="b" fill="#854d0e">后端适配</text>
   <text x="1290" y="451" class="m">可替换</text>
-  <text x="1186" y="478" font-size="13" class="code b" fill="#854d0e">@bizkit/adapter-ruoyi</text>
+  <text x="1186" y="478" font-size="13" class="code b" fill="#854d0e">@hotshoe/adapter-ruoyi</text>
   <text x="1186" y="502" class="s">请求 · 字典 · 上传 · 权限</text>
   <text x="1186" y="522" class="s">导出 · 导入 · 日期范围</text>
   <text x="1186" y="548" class="m">只依赖 shared + request，</text>

@@ -32,13 +32,13 @@ function mockAdapter(data: unknown, options: Partial<AxiosResponse> = {}): Axios
   })
 }
 
-describe('@bizkit/request', () => {
+describe('@hotshoe/request', () => {
   it('unwraps successful RuoYi data responses', async () => {
     const client = createRequest({
-      axiosAdapter: mockAdapter({ code: 200, msg: 'ok', data: { name: 'bizkit' } })
+      axiosAdapter: mockAdapter({ code: 200, msg: 'ok', data: { name: 'hotshoe' } })
     })
 
-    await expect(client.get('/user')).resolves.toEqual({ name: 'bizkit' })
+    await expect(client.get('/user')).resolves.toEqual({ name: 'hotshoe' })
   })
 
   it('keeps RuoYi list responses when data is absent', async () => {

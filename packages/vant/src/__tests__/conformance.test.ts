@@ -9,9 +9,9 @@ import {
   TimePicker
 } from 'vant'
 import type { VueWrapper } from '@vue/test-utils'
-import { findOptionPath } from '@bizkit/core'
-import type { FieldOption } from '@bizkit/shared'
-import { runAdapterConformance } from '@bizkit-internal/conformance'
+import { findOptionPath } from '@hotshoe/core'
+import type { FieldOption } from '@hotshoe/shared'
+import { runAdapterConformance } from '@hotshoe-internal/conformance'
 import { vantAdapter } from '../index'
 
 /** Opens the popup through its field and lets the popup content mount. */
@@ -45,7 +45,7 @@ runAdapterConformance(vantAdapter, {
     await openPopup(wrapper)
     ;(wrapper.findComponent(CheckboxGroup) as VueWrapper).vm.$emit('update:modelValue', values)
     await wrapper.vm.$nextTick()
-    ;(document.querySelector('.bk-sheet-confirm') as HTMLButtonElement).click()
+    ;(document.querySelector('.hs-sheet-confirm') as HTMLButtonElement).click()
     await wrapper.vm.$nextTick()
   },
   pickDate: (wrapper, value) =>
@@ -75,7 +75,7 @@ runAdapterConformance(vantAdapter, {
       (wrapper.findComponent(Picker) as VueWrapper).props() as { columns: Array<{ text: string }> }
     ).columns.map((column) => column.text),
   async revealPassword(wrapper) {
-    await wrapper.find('.bk-password-toggle').trigger('click')
+    await wrapper.find('.hs-password-toggle').trigger('click')
   },
   isLoading: (wrapper) => wrapper.find('.van-field .van-loading').exists()
 })

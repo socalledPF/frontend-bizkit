@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElDescriptions, ElDescriptionsItem } from 'element-plus'
 import { computed } from 'vue'
-import type { Recordable } from '@bizkit/shared'
-import { BizField, descriptionsProps, useSchemaView } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { HsField, descriptionsProps, useSchemaView } from '@hotshoe/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(descriptionsProps)
@@ -12,7 +12,7 @@ const data = computed(() => props.data as Recordable)
 
 <template>
   <ElDescriptions
-    class="bk-descriptions"
+    class="hs-descriptions"
     :title="props.title"
     :column="props.columns"
     :label-width="props.labelWidth"
@@ -26,7 +26,7 @@ const data = computed(() => props.data as Recordable)
       :span="field.valueType === 'subTable' ? props.columns : (field.span ?? 1)"
     >
       <slot :name="`item-${field.prop}`" v-bind="{ value: data[field.prop], field, data }">
-        <BizField
+        <HsField
           v-if="field.valueType === 'subTable'"
           value-type="subTable"
           readonly

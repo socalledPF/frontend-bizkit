@@ -7,7 +7,7 @@ import {
   ElTreeSelect
 } from 'element-plus'
 import type { VueWrapper } from '@vue/test-utils'
-import { runAdapterConformance } from '@bizkit-internal/conformance'
+import { runAdapterConformance } from '@hotshoe-internal/conformance'
 import { elementPlusAdapter } from '../index'
 
 const emitFrom = async (wrapper: VueWrapper, component: object, value: unknown) => {

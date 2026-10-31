@@ -1,21 +1,21 @@
 import { defineComponent, h, nextTick, ref, withDirectives, resolveDirective } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { UploadContext, UploadItem } from '@bizkit/shared'
+import type { UploadContext, UploadItem } from '@hotshoe/shared'
 import {
-  BizPermission,
-  createBizKit,
+  HsPermission,
+  createHotshoe,
   defineAdapter,
   useDownload,
   usePermission,
   useUpload,
-  type BizKitOptions
+  type HotshoeOptions
 } from './index'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve))
 
-function kit(options: Partial<BizKitOptions> = {}) {
-  return createBizKit({
+function kit(options: Partial<HotshoeOptions> = {}) {
+  return createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,
@@ -60,8 +60,8 @@ describe('permissions', () => {
     expect(result.can({ roles: 'ops' })).toBe(true)
   })
 
-  it('BizPermission switches between its slots as grants change', async () => {
-    const wrapper = mount(BizPermission, {
+  it('HsPermission switches between its slots as grants change', async () => {
+    const wrapper = mount(HsPermission, {
       props: { permission: 'system:user:add' },
       slots: { default: () => 'add', fallback: () => 'no access' },
       global: { plugins: [kit({ permission })] }
@@ -174,7 +174,7 @@ describe('useUpload', () => {
       modelValue?: UploadItem[]
       disabled?: boolean
     } = {},
-    upload?: BizKitOptions['upload']
+    upload?: HotshoeOptions['upload']
   ) {
     const props = {
       modelValue: options.modelValue,
@@ -311,6 +311,6 @@ describe('useUpload', () => {
     const missing = setup()
     missing.upload.choose([file('a.pdf')])
     expect(missing.message).toHaveBeenCalledWith({ type: 'error', content: '未配置上传方法' })
-    expect(warn.mock.calls[0][0]).toContain('createBizKit({ upload })')
+    expect(warn.mock.calls[0][0]).toContain('createHotshoe({ upload })')
   })
 })

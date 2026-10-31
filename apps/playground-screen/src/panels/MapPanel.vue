@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import type { RankItem } from '@bizkit/charts-core'
-import { BizGeoMap, BizScreenPanel, type MapPoint } from '@bizkit/screen'
-import { chartColors } from '@bizkit/theme'
+import type { RankItem } from '@hotshoe/charts-core'
+import { HsGeoMap, HsScreenPanel, type MapPoint } from '@hotshoe/screen'
+import { chartColors } from '@hotshoe/theme'
 import { live } from '../live'
 import { screenMetrics } from '../metrics'
 
@@ -29,16 +29,16 @@ const points = computed(() => {
   }
   return [...seen.values()]
 })
-// The color BizGeoMap gives the points on a dark surface.
+// The color HsGeoMap gives the points on a dark surface.
 const pointColor = chartColors.dark[3]
 </script>
 
 <template>
-  <BizScreenPanel title="区域销售分布" variant="tab">
+  <HsScreenPanel title="区域销售分布" variant="tab">
     <template #extra>
       <span class="map-hint">点击区域查看片区</span>
     </template>
-    <BizGeoMap
+    <HsGeoMap
       v-model:map="map"
       :data="data"
       :metric="screenMetrics.regionRevenue"
@@ -51,12 +51,12 @@ const pointColor = chartColors.dark[3]
       <span class="map-points__dot" :style="{ background: pointColor }" aria-hidden="true" />
       最近成交门店
     </p>
-  </BizScreenPanel>
+  </HsScreenPanel>
 </template>
 
 <style scoped>
 .map-hint {
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
 }
 
@@ -68,7 +68,7 @@ const pointColor = chartColors.dark[3]
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 13px;
   pointer-events: none;
 }

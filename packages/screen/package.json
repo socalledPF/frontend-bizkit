@@ -1,10 +1,16 @@
 {
-  "name": "@bizkit/screen",
+  "name": "@hotshoe/screen",
   "version": "0.0.0",
-  "description": "Display-screen kit for bizkit: a scaling stage, layout and panels, realtime data and screen widgets.",
-  "license": "UNLICENSED",
+  "description": "Display-screen kit for hotshoe: a scaling stage, layout and panels, realtime data and screen widgets.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/screen"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "vue",
     "screen",
     "dashboard",
@@ -12,7 +18,7 @@
     "echarts"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -39,11 +45,11 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/charts": "workspace:*",
-    "@bizkit/charts-core": "workspace:*",
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/theme": "workspace:*",
-    "@bizkit/utils": "workspace:*"
+    "@hotshoe/charts": "workspace:*",
+    "@hotshoe/charts-core": "workspace:*",
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/theme": "workspace:*",
+    "@hotshoe/utils": "workspace:*"
   },
   "peerDependencies": {
     "echarts": "^6.0.0",

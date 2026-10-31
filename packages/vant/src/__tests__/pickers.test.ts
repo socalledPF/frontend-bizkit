@@ -2,8 +2,8 @@ import { nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DatePicker } from 'vant'
-import type { ValueType } from '@bizkit/shared'
-import { BizField, createBizKit } from '@bizkit/vue'
+import type { ValueType } from '@hotshoe/shared'
+import { HsField, createHotshoe } from '@hotshoe/vue'
 import { vantAdapter } from '../index'
 import { dateBounds, splitDatetime } from '../fields/picker'
 
@@ -11,10 +11,10 @@ const mounted: VueWrapper[] = []
 afterEach(() => mounted.splice(0).forEach((wrapper) => wrapper.unmount()))
 
 async function openField(valueType: ValueType, props: Record<string, unknown>) {
-  const wrapper = mount(BizField, {
+  const wrapper = mount(HsField, {
     props: { valueType, ...props },
     attachTo: document.body,
-    global: { plugins: [createBizKit({ adapter: vantAdapter() })] }
+    global: { plugins: [createHotshoe({ adapter: vantAdapter() })] }
   })
   mounted.push(wrapper)
   await wrapper.find('.van-field').trigger('click')

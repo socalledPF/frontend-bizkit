@@ -1,4 +1,4 @@
-import { defineMetrics, type RankItem } from '@bizkit/charts-core'
+import { defineMetrics, type RankItem } from '@hotshoe/charts-core'
 
 export type StatsPeriod = '7d' | '30d'
 

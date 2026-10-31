@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUpdated, ref } from 'vue'
 import { ElCascader, type CascaderOption } from 'element-plus'
-import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -22,10 +22,10 @@ onUpdated(nameInput)
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
-  <div v-else ref="root" class="bk-field-block">
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
+  <div v-else ref="root" class="hs-field-block">
     <ElCascader
-      class="bk-field-block"
+      class="hs-field-block"
       clearable
       separator=" / "
       v-bind="props.fieldProps"

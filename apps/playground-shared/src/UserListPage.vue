@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  BizModalForm,
-  BizProList,
-  BizQueryForm,
-  useForm,
-  useList,
-  useSchemaView
-} from '@bizkit/vue'
+import { HsModalForm, HsProList, HsQueryForm, useForm, useList, useSchemaView } from '@hotshoe/vue'
 import { mockApi } from './mock'
 import PageHeader from './PageHeader.vue'
 import PgIcon from './PgIcon.vue'
@@ -50,7 +43,7 @@ const status = (row: User) => items('status', row)[0]
       title="用户管理"
       title-id="crud-title"
       description="同一份 userSchema 与业务逻辑，在移动端渲染为卡片列表与底部弹层。"
-      :apis="['useList', 'BizQueryForm', 'BizProList', 'BizModalForm']"
+      :apis="['useList', 'HsQueryForm', 'HsProList', 'HsModalForm']"
     >
       <template #title-extra>
         <span class="list__count">共 {{ list.total }} 人</span>
@@ -63,7 +56,7 @@ const status = (row: User) => items('status', row)[0]
     </PageHeader>
 
     <div class="list__query">
-      <BizQueryForm
+      <HsQueryForm
         :form="query"
         :loading="list.loading && !list.refreshing"
         @search="list.search()"
@@ -71,12 +64,12 @@ const status = (row: User) => items('status', row)[0]
       />
     </div>
 
-    <BizProList :list="list" :schema="userSchema" title-prop="name">
+    <HsProList :list="list" :schema="userSchema" title-prop="name">
       <template #item="{ row }">
         <div class="list__head">
           <span class="list__avatar" aria-hidden="true">{{ row.name.slice(0, 1) }}</span>
           <div class="list__who">
-            <h3 class="bk-pro-list__title">{{ row.name }}</h3>
+            <h3 class="hs-pro-list__title">{{ row.name }}</h3>
             <p>{{ text('gender', row as User) }} · {{ row.age }} 岁 · 编号 {{ row.id }}</p>
           </div>
           <span
@@ -100,16 +93,16 @@ const status = (row: User) => items('status', row)[0]
           删除
         </button>
       </template>
-    </BizProList>
+    </HsProList>
 
-    <BizModalForm
+    <HsModalForm
       v-model:open="editing"
       :title="editingId ? '编辑用户' : '新增用户'"
       :form="editor"
       :submit="save"
       @success="saved"
     />
-    <BizModalForm v-model:open="viewing" title="用户详情" :form="viewer" readonly />
+    <HsModalForm v-model:open="viewing" title="用户详情" :form="viewer" readonly />
   </section>
 </template>
 
@@ -132,11 +125,11 @@ const status = (row: User) => items('status', row)[0]
   border-radius: 10px;
 }
 
-.list__query .bk-mobile-actions {
+.list__query .hs-mobile-actions {
   padding: 8px 12px 10px;
 }
 
-.crud--mobile .bk-pro-list__item {
+.crud--mobile .hs-pro-list__item {
   margin: 0 0 10px;
   padding: 0;
   overflow: hidden;
@@ -169,7 +162,7 @@ const status = (row: User) => items('status', row)[0]
   min-width: 0;
 }
 
-.list__who .bk-pro-list__title {
+.list__who .hs-pro-list__title {
   margin: 0;
   font-size: 15px;
   font-weight: 500;
@@ -225,7 +218,7 @@ const status = (row: User) => items('status', row)[0]
 }
 
 /* The actions become an equal-width bar across the bottom of the card. */
-.crud--mobile .bk-pro-list__actions {
+.crud--mobile .hs-pro-list__actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
@@ -234,22 +227,22 @@ const status = (row: User) => items('status', row)[0]
   border-top: 1px solid #f0f1f4;
 }
 
-.crud--mobile .bk-pro-list__actions .pg-link {
+.crud--mobile .hs-pro-list__actions .pg-link {
   min-height: 44px;
   margin: 0;
   color: #374151;
   font-size: 13px;
 }
 
-.crud--mobile .bk-pro-list__actions .pg-link + .pg-link {
+.crud--mobile .hs-pro-list__actions .pg-link + .pg-link {
   border-left: 1px solid #f0f1f4;
 }
 
-.crud--mobile .bk-pro-list__actions .pg-link:nth-child(2) {
+.crud--mobile .hs-pro-list__actions .pg-link:nth-child(2) {
   color: var(--pg-primary);
 }
 
-.crud--mobile .bk-pro-list__actions .pg-link--danger {
+.crud--mobile .hs-pro-list__actions .pg-link--danger {
   color: var(--pg-danger);
 }
 </style>

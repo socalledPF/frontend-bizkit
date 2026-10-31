@@ -1,0 +1,45 @@
+{
+  "name": "@hotshoe/create",
+  "version": "0.0.0",
+  "description": "Scaffold a Vue 3 admin or mobile app on hotshoe with Element Plus, Naive UI or Vant.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/create"
+  },
+  "keywords": [
+    "hotshoe",
+    "scaffold",
+    "vue",
+    "ruoyi"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "type": "module",
+  "bin": {
+    "create-hotshoe": "./dist/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

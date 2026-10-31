@@ -1,15 +1,21 @@
 {
-  "name": "@bizkit/shared",
+  "name": "@hotshoe/shared",
   "version": "0.0.0",
-  "description": "Protocol types shared by every bizkit layer: field schema, value types and page contracts.",
-  "license": "UNLICENSED",
+  "description": "Protocol types shared by every hotshoe layer: field schema, value types and page contracts.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/shared"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "schema",
     "contracts"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"

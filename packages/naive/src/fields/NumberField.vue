@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, type InputHTMLAttributes } from 'vue'
 import { NInputNumber } from 'naive-ui'
-import { fieldComponentEmits, fieldComponentProps, useBizKit, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useHotshoe, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const text = useDisplayText(props, 'number')
 const value = computed(() => (props.modelValue ?? null) as number | null)
 const inputProps = computed<InputHTMLAttributes>(() => ({
@@ -15,10 +15,10 @@ const inputProps = computed<InputHTMLAttributes>(() => ({
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <NInputNumber
     v-else
-    class="bk-field-block"
+    class="hs-field-block"
     v-bind="props.fieldProps"
     :value="value"
     :placeholder="props.placeholder ?? ''"
@@ -28,16 +28,16 @@ const inputProps = computed<InputHTMLAttributes>(() => ({
   >
     <!-- Naive's stepper buttons carry only an icon; give them names for assistive tech. -->
     <template #minus-icon>
-      <svg class="bk-stepper-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <svg class="hs-stepper-icon" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M3 8h10" stroke="currentColor" stroke-width="1.5" />
       </svg>
-      <span class="bk-sr-only">{{ t('common.decrease') }}</span>
+      <span class="hs-sr-only">{{ t('common.decrease') }}</span>
     </template>
     <template #add-icon>
-      <svg class="bk-stepper-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <svg class="hs-stepper-icon" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5" />
       </svg>
-      <span class="bk-sr-only">{{ t('common.increase') }}</span>
+      <span class="hs-sr-only">{{ t('common.increase') }}</span>
     </template>
   </NInputNumber>
 </template>

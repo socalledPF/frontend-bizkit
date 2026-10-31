@@ -1,15 +1,21 @@
 {
-  "name": "@bizkit/core",
+  "name": "@hotshoe/core",
   "version": "0.0.0",
   "description": "Framework-free business kernel: schema views, validation, display rules and locale.",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/core"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "headless",
     "schema"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -33,7 +39,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/utils": "workspace:*"
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/utils": "workspace:*"
   }
 }

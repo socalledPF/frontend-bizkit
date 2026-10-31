@@ -1,9 +1,9 @@
 # 宿主能力
 
-业务组件不直接依赖后端协议、Store 或路由；字典、上传、权限等能力都由宿主在 `createBizKit` 时提供。
+业务组件不直接依赖后端协议、Store 或路由；字典、上传、权限等能力都由宿主在 `createHotshoe` 时提供。
 
 ```ts
-createBizKit({
+createHotshoe({
   adapter: elementPlusAdapter(),
   dict: (type) => api.getDict(type), // schema 的 dict 字段
   upload: (file, { signal, onProgress }) => api.upload(file, { signal, onProgress }), // upload 字段
@@ -53,10 +53,10 @@ schema 里用 `valueType: 'upload'`，限制写在 `fieldProps` 里：
 <el-button v-permission="'system:user:add'">新增</el-button>
 <el-button v-permission.all="['system:user:edit', 'system:user:audit']">审核</el-button>
 
-<BizPermission permission="system:user:import">
+<HsPermission permission="system:user:import">
   <ImportButton />
   <template #fallback>无导入权限</template>
-</BizPermission>
+</HsPermission>
 ```
 
 ```ts
@@ -66,7 +66,7 @@ if (can({ roles: 'admin' })) { ... }
 
 - 裸值表示权限标识；对象形式可以同时要求角色，`match: 'all'` 要求全部满足；
 - 默认 `*:*:*` 拥有全部权限、`admin` 角色通过全部角色检查（可通过 `superPermissions`、`superRoles` 修改）；
-- `BizPermission` 与 `can` 是响应式的；`v-permission` 在所在组件更新时重新计算；
+- `HsPermission` 与 `can` 是响应式的；`v-permission` 在所在组件更新时重新计算；
 - **前端权限只影响界面展示，后端必须对每个受保护的接口独立鉴权。**
 
 ## 下载与导出

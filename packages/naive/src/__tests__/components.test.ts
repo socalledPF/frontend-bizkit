@@ -2,19 +2,19 @@ import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NConfigProvider, zhCN } from 'naive-ui'
-import { defineSchema } from '@bizkit/core'
-import type { ValueType } from '@bizkit/shared'
+import { defineSchema } from '@hotshoe/core'
+import type { ValueType } from '@hotshoe/shared'
 import {
-  BizField,
-  BizProForm,
-  BizProTable,
-  BizProvider,
-  BizQueryForm,
-  createBizKit,
+  HsField,
+  HsProForm,
+  HsProTable,
+  HsProvider,
+  HsQueryForm,
+  createHotshoe,
   useForm,
   useTable,
   type FormController
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { naiveAdapter } from '../index'
 
 const createDiscreteApi = vi.hoisted(() => vi.fn())
@@ -29,7 +29,7 @@ vi.mock('naive-ui', async (importOriginal) => ({
 const schema = defineSchema<{ id: number; name: string }>([{ prop: 'name', label: 'Name' }])
 const flush = () => new Promise((resolve) => setTimeout(resolve))
 
-function mountTable(options: Parameters<typeof createBizKit>[0], onSelectionChange = vi.fn()) {
+function mountTable(options: Parameters<typeof createHotshoe>[0], onSelectionChange = vi.fn()) {
   return mount(
     defineComponent({
       setup() {
@@ -37,12 +37,12 @@ function mountTable(options: Parameters<typeof createBizKit>[0], onSelectionChan
           request: async () => ({ rows: [{ id: 1, name: 'Ada' }], total: 42 })
         })
         return () =>
-          h(BizProvider, null, {
-            default: () => h(BizProTable, { table, schema, selection: true, onSelectionChange })
+          h(HsProvider, null, {
+            default: () => h(HsProTable, { table, schema, selection: true, onSelectionChange })
           })
       }
     }),
-    { attachTo: document.body, global: { plugins: [createBizKit(options)] } }
+    { attachTo: document.body, global: { plugins: [createHotshoe(options)] } }
   )
 }
 
@@ -65,7 +65,7 @@ describe('Naive Provider', () => {
     expect(zh.find('.n-pagination').text()).toContain('页')
     expect(en.find('.n-pagination').text()).toContain('42 in total')
     expect(en.findComponent(NConfigProvider).props('themeOverrides')).toBeUndefined()
-    expect(document.documentElement.style.getPropertyValue('--bk-color-primary')).toBe('#409eff')
+    expect(document.documentElement.style.getPropertyValue('--hs-color-primary')).toBe('#409eff')
   })
 })
 
@@ -132,10 +132,10 @@ describe('Naive form labels', () => {
       defineComponent({
         setup() {
           form = useForm({ schema: people, view })
-          return () => h(BizProvider, null, { default: () => render(form) })
+          return () => h(HsProvider, null, { default: () => render(form) })
         }
       }),
-      { attachTo: document.body, global: { plugins: [createBizKit({ adapter: naiveAdapter() })] } }
+      { attachTo: document.body, global: { plugins: [createHotshoe({ adapter: naiveAdapter() })] } }
     )
     return { wrapper, form }
   }
@@ -145,11 +145,11 @@ describe('Naive form labels', () => {
     wrapper.findAll<HTMLElement>('.n-form-item-label').map((label) => label.element.style.width)
 
   it('keeps the shared width on query fields revealed by expanding', async () => {
-    const { wrapper } = mountForm((form) => h(BizQueryForm, { form, columns: 2 }), 'query')
+    const { wrapper } = mountForm((form) => h(HsQueryForm, { form, columns: 2 }), 'query')
     await flush()
     expect(widths(wrapper)).toHaveLength(1)
 
-    await wrapper.find('.bk-query-actions button:last-child').trigger('click')
+    await wrapper.find('.hs-query-actions button:last-child').trigger('click')
     await flush()
     const [first, ...rest] = widths(wrapper)
     expect(first).not.toBe('')
@@ -158,7 +158,7 @@ describe('Naive form labels', () => {
   })
 
   it('keeps the shared width on form fields that become visible', async () => {
-    const { wrapper, form } = mountForm((form) => h(BizProForm, { form }))
+    const { wrapper, form } = mountForm((form) => h(HsProForm, { form }))
     await flush()
     form.setValue('extra', true)
     await flush()
@@ -172,7 +172,7 @@ describe('Naive form labels', () => {
 
 describe('Naive discrete feedback', () => {
   it('follows the kit locale and theme unless the host configured it', () => {
-    const themed = createBizKit({
+    const themed = createHotshoe({
       adapter: naiveAdapter(),
       locale: { locale: 'en-US' },
       theme: { colorPrimary: '#409eff' }
@@ -181,7 +181,7 @@ describe('Naive discrete feedback', () => {
     themed.feedback.message({ content: 'hi' })
 
     const custom = { configProviderProps: {} }
-    const hosted = createBizKit({ adapter: naiveAdapter({ feedback: custom }) })
+    const hosted = createHotshoe({ adapter: naiveAdapter({ feedback: custom }) })
     mount({ render: () => null }, { global: { plugins: [hosted] } })
     hosted.feedback.message({ content: 'hi' })
 
@@ -196,9 +196,9 @@ describe('Naive discrete feedback', () => {
 describe('Naive text inputs', () => {
   it('put fieldProps.autocomplete on the native input', () => {
     const mountField = (valueType: ValueType, fieldProps: Record<string, unknown> = {}) =>
-      mount(BizField, {
+      mount(HsField, {
         props: { valueType, fieldProps },
-        global: { plugins: [createBizKit({ adapter: naiveAdapter() })] }
+        global: { plugins: [createHotshoe({ adapter: naiveAdapter() })] }
       })
     const autocomplete = (wrapper: ReturnType<typeof mountField>) =>
       wrapper.find('input').attributes('autocomplete')

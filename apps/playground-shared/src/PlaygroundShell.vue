@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
-import { BizProvider, CONTRACT_VERSION, useBizKit } from '@bizkit/vue'
+import { HsProvider, CONTRACT_VERSION, useHotshoe } from '@hotshoe/vue'
 import DemoPage from './DemoPage.vue'
 import DeptPage from './DeptPage.vue'
 import PgIcon from './PgIcon.vue'
@@ -19,7 +19,7 @@ interface NavItem {
   icon: IconName
 }
 
-const kit = useBizKit()
+const kit = useHotshoe()
 // PC adapters render users in a table, mobile adapters in an infinite list.
 const mobile = kit.adapter.platform === 'mobile'
 const crudAvailable = Boolean(kit.resolveComponent(mobile ? 'ProList' : 'ProTable'))
@@ -71,15 +71,15 @@ const primary = kit.theme?.colorPrimary
 </script>
 
 <template>
-  <component :is="hasProvider ? BizProvider : 'div'">
+  <component :is="hasProvider ? HsProvider : 'div'">
     <div class="pg" :class="mobile ? 'pg--mobile' : 'pg--pc'">
       <header class="pg-topbar">
         <a class="pg-brand" :href="pageHash">
           <svg class="pg-brand__mark" viewBox="0 0 28 28" aria-hidden="true">
             <rect width="28" height="28" rx="7" />
-            <path d="M9 6.5v15h6a4.2 4.2 0 0 0 0-8.4H9" />
+            <path d="M9.75 6.5v15m0-6.5a4.25 4.25 0 0 1 8.5 0v6.5" />
           </svg>
-          <span class="pg-brand__name">bizkit</span>
+          <span class="pg-brand__name">hotshoe</span>
           <span class="pg-brand__product">Playground</span>
         </a>
 
@@ -195,7 +195,7 @@ body {
 }
 
 .pg {
-  --pg-primary: var(--bk-color-primary, #2563eb);
+  --pg-primary: var(--hs-color-primary, #2563eb);
   --pg-primary-weak: color-mix(in srgb, var(--pg-primary) 8%, #ffffff);
   --pg-text: #1f2937;
   --pg-text-2: #4b5563;

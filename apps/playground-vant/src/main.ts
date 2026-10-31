@@ -1,12 +1,12 @@
 import { createApp } from 'vue'
 import 'vant/lib/index.css'
-import { createBizKit } from '@bizkit/vue'
-import { vantAdapter } from '@bizkit/vant'
-import { PlaygroundShell, playgroundKit } from '@bizkit-internal/playground-shared'
+import { createHotshoe } from '@hotshoe/vue'
+import { vantAdapter } from '@hotshoe/vant'
+import { PlaygroundShell, playgroundKit } from '@hotshoe-internal/playground-shared'
 
 createApp(PlaygroundShell)
   .use(
-    createBizKit({
+    createHotshoe({
       adapter: vantAdapter(),
       ...playgroundKit,
       theme: { colorPrimary: '#1d4ed8' }

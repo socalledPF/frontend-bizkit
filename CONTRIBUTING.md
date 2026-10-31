@@ -10,13 +10,13 @@
 
 ## 分层规则
 
-- `@bizkit/shared` 不依赖 Vue 和其他包；`@bizkit/core` 不依赖 Vue；`@bizkit/vue` 不依赖任何 UI 库。
+- `@hotshoe/shared` 不依赖 Vue 和其他包；`@hotshoe/core` 不依赖 Vue；`@hotshoe/vue` 不依赖任何 UI 库。
 - 适配器包只依赖自己的 UI 库，不引用其他适配器。
 - 新的业务逻辑优先放进 `core` 或 `vue` 层；适配器只做 UI 库差异的映射。
 
 ## 新增内置字段类型
 
-1. 在 `@bizkit/shared` 的 `ValueTypeMap` 与 `BUILTIN_VALUE_TYPES` 中声明。
+1. 在 `@hotshoe/shared` 的 `ValueTypeMap` 与 `BUILTIN_VALUE_TYPES` 中声明。
 2. 在 `tests/conformance` 中补充该类型的契约用例。
 3. 分别在三个适配器中实现，直到各自的一致性测试通过。
 
@@ -25,7 +25,7 @@
 契约当前为 v2（`apps/docs/guide/contract.md`），每次升级都有对应的 ADR。任何要求适配器跟着修改的变化——新增必须实现的字段类型或组件、改变一致性测试断言的行为、修改已有 props/事件/插槽的含义——都必须：
 
 1. 写一份 ADR 说明原因与迁移方式；
-2. 升级 `@bizkit/vue` 的 `CONTRACT_VERSION`，并同步更新三个适配器声明的 `contract`；
+2. 升级 `@hotshoe/vue` 的 `CONTRACT_VERSION`，并同步更新三个适配器声明的 `contract`；
 3. 先改一致性测试，再让三个适配器全部通过；
 4. 提交破坏性 changeset：1.0 之前用 minor，之后用 major。
 

@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { bizkitSourceAlias } from '../../vite.alias.ts'
+import { hotshoeSourceAlias } from '../../vite.alias.ts'
 
 export default defineConfig({
   plugins: [vue()],
-  resolve: { alias: bizkitSourceAlias, dedupe: ['vue'] },
+  resolve: { alias: hotshoeSourceAlias, dedupe: ['vue'] },
   server: { port: 4182, strictPort: true },
   preview: { port: 4182, strictPort: true }
 })

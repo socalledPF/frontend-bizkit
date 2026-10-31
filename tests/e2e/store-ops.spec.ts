@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-// The example project: a RuoYi-style admin built from create-bizkit and codegen, talking HTTP to
+// The example project: a RuoYi-style admin built from @hotshoe/create and codegen, talking HTTP to
 // the mock backend in its dev server. It is a PC admin, so the phone viewport is skipped.
 const url = 'http://127.0.0.1:4185'
 
@@ -37,7 +37,7 @@ test('an administrator lands on the dashboard with every page in the menu', asyn
   await signIn(page)
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(menu(page)).toHaveText(['经营看板', '订单管理', '门店管理', '用户管理'])
-  await expect(page.locator('.bk-metric')).toHaveCount(4)
+  await expect(page.locator('.hs-metric')).toHaveCount(4)
   await expect(page.getByRole('progressbar', { name: '销售额 完成率' })).toBeVisible()
   await expect(page.getByRole('img', { name: '每日订单趋势' })).toBeVisible()
   await expectAccessible(page)
@@ -57,14 +57,14 @@ test('a store manager sees their own store and only what they may do', async ({ 
   await expect(page.getByText('数据范围：旗舰店')).toBeVisible()
 
   await page.getByRole('link', { name: '订单管理' }).click()
-  const shops = page.locator('.bk-pro-table tbody tr td:nth-child(3)')
+  const shops = page.locator('.hs-pro-table tbody tr td:nth-child(3)')
   await expect(shops.first()).toHaveText('旗舰店')
   expect(new Set(await shops.allTextContents())).toEqual(new Set(['旗舰店']))
   await expect(page.getByRole('button', { name: /批量发货/ })).toBeVisible()
 
   // The store page offers no editing, so the editor's user list is never requested.
   await page.getByRole('link', { name: '门店管理' }).click()
-  await expect(page.locator('.bk-pro-table tbody tr')).toHaveCount(1)
+  await expect(page.locator('.hs-pro-table tbody tr')).toHaveCount(1)
   await expect(page.getByRole('button', { name: '新增' })).toHaveCount(0)
   // Stores open on pages of their own, which a reload or a shared link brings back.
   await page.getByRole('button', { name: '查看' }).click()
@@ -99,7 +99,7 @@ test('users are switched off in place and imported from a file', async ({ page }
   await expect(page.getByRole('switch', { name: 'admin 账号启用' })).toBeDisabled()
   // The saved status is in the row, so editing the account does not switch it back on.
   await page
-    .locator('.bk-pro-table tbody tr', { hasText: 'user003' })
+    .locator('.hs-pro-table tbody tr', { hasText: 'user003' })
     .getByRole('button', { name: '编辑' })
     .click()
   const editor = page.getByRole('dialog', { name: '编辑用户' })
@@ -141,7 +141,7 @@ test('a new user needs a password, which is never shown back', async ({ page }) 
 test('a store photo is kept as a URL and shown again when editing', async ({ page }) => {
   await signIn(page)
   await page.getByRole('link', { name: '门店管理' }).click()
-  const edit = () => page.locator('.bk-pro-table').getByRole('button', { name: '编辑' }).first()
+  const edit = () => page.locator('.hs-pro-table').getByRole('button', { name: '编辑' }).first()
   await edit().click()
   await expect(page).toHaveURL(/\/store\/shop\/\d+\/edit$/)
   const form = page.getByRole('region', { name: '编辑门店' })
@@ -171,7 +171,7 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
 test('orders ship in a batch of the pending ones and show their items', async ({ page }) => {
   await signIn(page)
   await page.getByRole('link', { name: '订单管理' }).click()
-  const rows = page.locator('.bk-pro-table tbody tr')
+  const rows = page.locator('.hs-pro-table tbody tr')
   await expect(rows).toHaveCount(10)
   const statuses = await rows.locator('td:nth-child(5)').allTextContents()
   const pending = statuses.filter((status) => status.includes('待发货')).length
@@ -187,7 +187,7 @@ test('orders ship in a batch of the pending ones and show their items', async ({
 
   await rows.first().getByRole('button', { name: '详情' }).click()
   const drawer = page.getByRole('dialog', { name: /订单详情/ })
-  // The items are a sub table of the order schema, shown read-only by BizDescriptions.
+  // The items are a sub table of the order schema, shown read-only by HsDescriptions.
   await expect(drawer.getByRole('group', { name: '商品明细' })).toBeVisible()
   await expect(drawer.locator('.el-table__row').first()).toBeVisible()
   await expect(drawer.getByText(/合计 \d/)).toBeVisible()
@@ -205,7 +205,7 @@ test('orders sort by amount on the backend', async ({ page }) => {
   await amount.click()
   await expect(amount).toHaveAttribute('aria-sort', 'descending')
   await expect(time).toHaveAttribute('aria-sort', 'none')
-  const amounts = await page.locator('.bk-pro-table tbody tr td:nth-child(6)').allTextContents()
+  const amounts = await page.locator('.hs-pro-table tbody tr td:nth-child(6)').allTextContents()
   const values = amounts.map((text) => Number(text.replace(/[^\d.]/g, '')))
   expect(values).toEqual([...values].sort((a, b) => b - a))
   await expectAccessible(page)
@@ -213,7 +213,7 @@ test('orders sort by amount on the backend', async ({ page }) => {
 
 test('an expired session asks once to sign in again, without error toasts', async ({ page }) => {
   await signIn(page)
-  await expect(page.locator('.bk-metric')).toHaveCount(4)
+  await expect(page.locator('.hs-metric')).toHaveCount(4)
   await page.request.post(`${url}/dev-api/__mock/expire`)
   // Four report requests fail together.
   await page.getByText('近 30 天').click()

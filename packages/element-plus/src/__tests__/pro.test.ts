@@ -1,6 +1,6 @@
 import { ElPagination } from 'element-plus'
 import type { VueWrapper } from '@vue/test-utils'
-import { runProConformance } from '@bizkit-internal/conformance'
+import { runProConformance } from '@hotshoe-internal/conformance'
 import { elementPlusAdapter } from '../index'
 
 runProConformance(elementPlusAdapter, {
@@ -13,7 +13,7 @@ runProConformance(elementPlusAdapter, {
     wrapper.find(`[data-prop="${prop}"]`).classes().includes('is-required'),
   // Header carets set their order, and clear it when clicked again.
   async sortBy(wrapper, prop, order) {
-    const header = wrapper.find(`th.bk-col-${prop}`)
+    const header = wrapper.find(`th.hs-col-${prop}`)
     const current = header.classes().includes('ascending')
       ? 'ascending'
       : header.classes().includes('descending')

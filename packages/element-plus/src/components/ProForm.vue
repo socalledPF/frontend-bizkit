@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElForm, ElFormItem } from 'element-plus'
-import { BizField, fieldBindings, proFormProps, type FormField } from '@bizkit/vue'
+import { HsField, fieldBindings, proFormProps, type FormField } from '@hotshoe/vue'
 
 const props = defineProps(proFormProps)
 const labelWidth = computed(() =>
@@ -12,12 +12,12 @@ const span = (field: FormField) => Math.min(field.span, props.columns)
 
 <template>
   <ElForm
-    class="bk-pro-form"
+    class="hs-pro-form"
     :label-width="labelWidth"
     :label-position="props.labelPosition"
     @submit.prevent
   >
-    <div class="bk-form-grid" :style="{ '--bk-form-columns': props.columns }">
+    <div class="hs-form-grid" :style="{ '--hs-form-columns': props.columns }">
       <ElFormItem
         v-for="field in props.form.fields"
         :key="field.prop"
@@ -36,9 +36,9 @@ const span = (field: FormField) => Math.min(field.span, props.columns)
             setValue: (value: unknown) => props.form.setValue(field.prop, value)
           }"
         >
-          <BizField v-bind="fieldBindings(props.form, field, { readonly: props.readonly })" />
+          <HsField v-bind="fieldBindings(props.form, field, { readonly: props.readonly })" />
         </slot>
-        <div v-if="field.tooltip && !props.readonly" class="bk-form-tip">{{ field.tooltip }}</div>
+        <div v-if="field.tooltip && !props.readonly" class="hs-form-tip">{{ field.tooltip }}</div>
       </ElFormItem>
     </div>
     <slot name="actions" />

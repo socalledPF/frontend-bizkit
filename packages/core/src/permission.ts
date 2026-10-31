@@ -1,4 +1,4 @@
-import type { PermissionOptions, PermissionQuery, PermissionRequirement } from '@bizkit/shared'
+import type { PermissionOptions, PermissionQuery, PermissionRequirement } from '@hotshoe/shared'
 
 const toList = (value: PermissionRequirement | undefined | null) =>
   (typeof value === 'string' ? [value] : [...(value ?? [])])

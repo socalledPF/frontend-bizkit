@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue'
 import { Tag } from 'vant'
-import type { DisplayItem } from '@bizkit/core'
+import type { DisplayItem } from '@hotshoe/core'
 
 const props = defineProps({
   items: { type: Array as PropType<DisplayItem[]>, required: true }
@@ -19,7 +19,7 @@ const tagged = computed(() => props.items.some((item) => item.tone))
 
 <template>
   <span v-if="!props.items.length">-</span>
-  <span v-else-if="tagged" class="bk-value-tags">
+  <span v-else-if="tagged" class="hs-value-tags">
     <Tag
       v-for="(item, index) in props.items"
       :key="index"

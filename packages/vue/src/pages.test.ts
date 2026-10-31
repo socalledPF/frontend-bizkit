@@ -1,13 +1,13 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Recordable } from '@bizkit/shared'
-import { defineSchema } from '@bizkit/core'
+import type { Recordable } from '@hotshoe/shared'
+import { defineSchema } from '@hotshoe/core'
 import {
-  BizCrudForm,
-  BizStatusSwitch,
+  HsCrudForm,
+  HsStatusSwitch,
   buttonProps,
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   fieldComponentProps,
   proFormProps,
@@ -61,7 +61,7 @@ const ProForm = defineComponent({
 })
 
 function kit(feedback: Recordable = {}) {
-  return createBizKit({
+  return createHotshoe({
     adapter: defineAdapter({
       name: 'stub',
       contract: 7,
@@ -80,12 +80,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('BizStatusSwitch', () => {
+describe('HsStatusSwitch', () => {
   function mountSwitch(props: Recordable, feedback: Recordable = {}) {
     const plugin = kit(feedback)
     const message = vi.spyOn(plugin.feedback, 'message')
     const confirm = vi.spyOn(plugin.feedback, 'confirm')
-    const wrapper = mount(BizStatusSwitch, {
+    const wrapper = mount(HsStatusSwitch, {
       props: { modelValue: true, request: vi.fn(async () => undefined), ...props },
       global: { plugins: [plugin] }
     })
@@ -162,9 +162,9 @@ const schema = defineSchema<User>([
   { prop: 'name', label: 'Name', rules: [{ required: true }] }
 ])
 
-describe('BizCrudForm', () => {
+describe('HsCrudForm', () => {
   function mountForm(props: Recordable, api: Partial<CrudApi<User>>) {
-    return mount(BizCrudForm, {
+    return mount(HsCrudForm, {
       props: { schema, api: { list: vi.fn(), ...api }, entity: 'user', ...props },
       global: { plugins: [kit()] }
     })
@@ -216,7 +216,7 @@ describe('BizCrudForm', () => {
       { prop: 'id', label: 'ID', form: false },
       { prop: 'name', label: 'Name' }
     ])
-    const wrapper = mount(BizCrudForm, {
+    const wrapper = mount(HsCrudForm, {
       props: {
         schema: detailed,
         api: { list: vi.fn() },
@@ -235,7 +235,7 @@ describe('BizCrudForm', () => {
   })
 
   it('adds the actions slot after the built-in buttons', async () => {
-    const wrapper = mount(BizCrudForm, {
+    const wrapper = mount(HsCrudForm, {
       props: { schema, api: { list: vi.fn() }, readonly: true, record: { name: 'Ada' } },
       slots: { actions: () => h('button', 'Print') },
       global: { plugins: [kit()] }
@@ -247,13 +247,13 @@ describe('BizCrudForm', () => {
   })
 })
 
-describe('BizCrudPage modes', () => {
+describe('HsCrudPage modes', () => {
   it('passes the drawer placement to its dialogs and drops them when switched to pages', async () => {
     const ModalForm = defineComponent({
       props: { placement: String, open: Boolean },
       setup: (props) => () => h('div', { class: 'modal', 'data-placement': props.placement })
     })
-    const plugin = createBizKit({
+    const plugin = createHotshoe({
       adapter: defineAdapter({
         name: 'stub',
         contract: 7,
@@ -263,12 +263,12 @@ describe('BizCrudPage modes', () => {
         components: { Button, ModalForm }
       })
     })
-    const { BizCrudPage } = await import('./index')
+    const { HsCrudPage } = await import('./index')
     const api = { list: vi.fn(async () => []), update: vi.fn() }
     const mode = ref<'drawer' | 'page'>('drawer')
     const wrapper = mount(
       defineComponent({
-        setup: () => () => h(BizCrudPage, { schema, api, mode: mode.value })
+        setup: () => () => h(HsCrudPage, { schema, api, mode: mode.value })
       }),
       { global: { plugins: [plugin] } }
     )

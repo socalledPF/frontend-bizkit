@@ -1,17 +1,17 @@
 import { computed, defineComponent, h, reactive, type PropType } from 'vue'
-import type { FieldOption, FieldSchema } from '@bizkit/shared'
-import { isFieldVisible, viewSchema } from '@bizkit/core'
-import { BizField } from './BizField'
-import { BizButton, BizPopover } from './components'
-import { useBizKit } from './context'
+import type { FieldOption, FieldSchema } from '@hotshoe/shared'
+import { isFieldVisible, viewSchema } from '@hotshoe/core'
+import { HsField } from './HsField'
+import { HsButton, HsPopover } from './components'
+import { useHotshoe } from './context'
 import type { TableSize } from './contracts'
 import type { TableController } from './useTable'
 
-/** Which columns a table shows and how dense it is; bind to `BizProTable` and the toolbar. */
+/** Which columns a table shows and how dense it is; bind to `HsProTable` and the toolbar. */
 export interface TableSettings {
   /** Every column the table can show, as options (`value` is the prop), in order. */
   readonly options: FieldOption[]
-  /** Props of the shown columns, in order: `BizProTable`'s `columns`. */
+  /** Props of the shown columns, in order: `HsProTable`'s `columns`. */
   readonly columns: string[]
   readonly size: TableSize
   setColumns(columns: string[]): void
@@ -21,7 +21,7 @@ export interface TableSettings {
 }
 
 export interface UseTableSettingsOptions {
-  /** Remembers the choice in `localStorage` under `bizkit:table:<storageKey>`. */
+  /** Remembers the choice in `localStorage` under `hotshoe:table:<storageKey>`. */
   storageKey?: string
   size?: TableSize
 }
@@ -38,7 +38,7 @@ const sizes: TableSize[] = ['large', 'default', 'small']
 function read(key: string | undefined): Stored {
   if (!key) return {}
   try {
-    const stored = JSON.parse(localStorage.getItem(`bizkit:table:${key}`) ?? '{}') as Stored
+    const stored = JSON.parse(localStorage.getItem(`hotshoe:table:${key}`) ?? '{}') as Stored
     return stored && typeof stored === 'object' ? stored : {}
   } catch {
     return {}
@@ -48,7 +48,7 @@ function read(key: string | undefined): Stored {
 function write(key: string | undefined, value: Stored) {
   if (!key) return
   try {
-    localStorage.setItem(`bizkit:table:${key}`, JSON.stringify(value))
+    localStorage.setItem(`hotshoe:table:${key}`, JSON.stringify(value))
   } catch {
     // Not persisted; the choice still applies to this page.
   }
@@ -107,14 +107,14 @@ export const tableToolbarProps = {
 
 /**
  * A table's toolbar: the default slot on the left (business actions), refresh, density and
- * column settings on the right. Built from `BizButton`, `BizPopover` and fields, so it runs
+ * column settings on the right. Built from `HsButton`, `HsPopover` and fields, so it runs
  * on every PC adapter.
  */
-export const BizTableToolbar = defineComponent({
-  name: 'BizTableToolbar',
+export const HsTableToolbar = defineComponent({
+  name: 'HsTableToolbar',
   props: tableToolbarProps,
   setup(props, { slots }) {
-    const { t } = useBizKit()
+    const { t } = useHotshoe()
     const open = reactive({ density: false, columns: false })
     const densityOptions = computed<FieldOption[]>(() => [
       { label: t('table.densityLarge'), value: 'large' },
@@ -132,7 +132,7 @@ export const BizTableToolbar = defineComponent({
 
     const density = (settings: TableSettings) =>
       h(
-        BizPopover,
+        HsPopover,
         {
           label: t('table.density'),
           open: open.density,
@@ -140,8 +140,8 @@ export const BizTableToolbar = defineComponent({
           'onUpdate:open': (value: boolean) => (open.density = value)
         },
         () =>
-          h('div', { class: 'bk-table-settings' }, [
-            h(BizField, {
+          h('div', { class: 'hs-table-settings' }, [
+            h(HsField, {
               valueType: 'radio',
               label: t('table.density'),
               modelValue: settings.size,
@@ -153,15 +153,15 @@ export const BizTableToolbar = defineComponent({
 
     const columns = (settings: TableSettings) =>
       h(
-        BizPopover,
+        HsPopover,
         {
           label: t('table.columns'),
           open: open.columns,
           'onUpdate:open': (value: boolean) => (open.columns = value)
         },
         () =>
-          h('div', { class: 'bk-table-settings' }, [
-            h(BizField, {
+          h('div', { class: 'hs-table-settings' }, [
+            h(HsField, {
               valueType: 'checkbox',
               label: t('table.visibleColumns'),
               modelValue: settings.columns,
@@ -169,7 +169,7 @@ export const BizTableToolbar = defineComponent({
               'onUpdate:modelValue': (value: unknown) => settings.setColumns(value as string[])
             }),
             h(
-              BizButton,
+              HsButton,
               { variant: 'text', type: 'primary', size: 'small', onClick: () => settings.reset() },
               () => t('table.resetColumns')
             )
@@ -183,14 +183,14 @@ export const BizTableToolbar = defineComponent({
         'div',
         // Grows to the width of a flex parent such as the table's toolbar row.
         {
-          class: 'bk-table-toolbar',
+          class: 'hs-table-toolbar',
           style: { ...row, flex: '1 1 auto', justifyContent: 'space-between' }
         },
         [
-          h('div', { class: 'bk-table-toolbar__main', style: row }, slots.default?.()),
-          h('div', { class: 'bk-table-toolbar__tools', style: row }, [
+          h('div', { class: 'hs-table-toolbar__main', style: row }, slots.default?.()),
+          h('div', { class: 'hs-table-toolbar__tools', style: row }, [
             table &&
-              h(BizButton, { loading: table.loading, onClick: () => void table.refresh() }, () =>
+              h(HsButton, { loading: table.loading, onClick: () => void table.refresh() }, () =>
                 t('table.refresh')
               ),
             settings && density(settings),

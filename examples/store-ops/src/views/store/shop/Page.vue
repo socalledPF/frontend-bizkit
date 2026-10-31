@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { BizCrudPage, type CrudPermissions } from '@bizkit/vue'
+import { HsCrudPage, type CrudPermissions } from '@hotshoe/vue'
 import { shopApi } from './api'
 import { shopSchema, type Shop } from './schema'
 
@@ -18,7 +18,7 @@ const open = (name: 'shop-edit' | 'shop-view', row: object) =>
 </script>
 
 <template>
-  <BizCrudPage
+  <HsCrudPage
     :schema="shopSchema"
     :api="shopApi"
     entity="门店"

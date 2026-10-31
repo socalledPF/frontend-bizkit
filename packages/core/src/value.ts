@@ -1,5 +1,5 @@
-import type { Recordable } from '@bizkit/shared'
-import { isPlainObject } from '@bizkit/utils'
+import type { Recordable } from '@hotshoe/shared'
+import { isPlainObject } from '@hotshoe/utils'
 
 /** Deep-clones plain data (objects, arrays, dates) and keeps everything else by reference. */
 export function cloneValue<T>(value: T): T {

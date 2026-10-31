@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
-import { BizField, fieldBindings, useBizKit, useForm } from '@bizkit/vue'
+import { HsField, fieldBindings, useHotshoe, useForm } from '@hotshoe/vue'
 import PageHeader from './PageHeader.vue'
 import PgIcon from './PgIcon.vue'
 import { demoSchema } from './schema'
 
-const kit = useBizKit()
+const kit = useHotshoe()
 const mobile = kit.adapter.platform === 'mobile'
 const form = useForm({ schema: demoSchema })
 const readonly = ref(false)
@@ -96,8 +96,8 @@ const linkage = computed(() => [
       group="组件"
       title="字段"
       title-id="fields-title"
-      description="每种内置字段类型各一个，校验与联动由 useForm 处理，页面只依赖 @bizkit/vue。"
-      :apis="['useForm', 'BizField', 'fieldBindings', 'defineSchema']"
+      description="每种内置字段类型各一个，校验与联动由 useForm 处理，页面只依赖 @hotshoe/vue。"
+      :apis="['useForm', 'HsField', 'fieldBindings', 'defineSchema']"
     >
       <template #actions>
         <label class="pg-switch">
@@ -140,7 +140,7 @@ const linkage = computed(() => [
               {{ field.label }}
             </span>
             <div class="demo__control">
-              <BizField v-bind="fieldBindings(form, field, { readonly })" />
+              <HsField v-bind="fieldBindings(form, field, { readonly })" />
               <p v-if="field.error" class="demo__error" role="alert">
                 <PgIcon name="failed" :size="12" />{{ field.error }}
               </p>

@@ -6,8 +6,8 @@ import {
   deltaTone,
   formatDelta,
   growthRate
-} from '@bizkit/charts-core'
-import { BizCountUp, BizScreenPanel } from '@bizkit/screen'
+} from '@hotshoe/charts-core'
+import { HsCountUp, HsScreenPanel } from '@hotshoe/screen'
 import { live } from '../live'
 import { screenMetrics } from '../metrics'
 
@@ -32,18 +32,18 @@ const completion = computed(
 </script>
 
 <template>
-  <BizScreenPanel class="kpi" aria-label="核心指标">
+  <HsScreenPanel class="kpi" aria-label="核心指标">
     <dl class="kpi__grid">
       <div class="kpi__cell kpi__cell--orders">
         <dt>{{ screenMetrics.orders.label }}</dt>
         <dd class="kpi__figure">
-          <BizCountUp :value="kpi.data?.orders" :metric="screenMetrics.orders" tiles />
+          <HsCountUp :value="kpi.data?.orders" :metric="screenMetrics.orders" tiles />
         </dd>
       </div>
       <div class="kpi__cell">
         <dt>{{ screenMetrics.revenue.label }}</dt>
         <dd class="kpi__figure">
-          <BizCountUp :value="kpi.data?.revenue" :metric="screenMetrics.revenue" />
+          <HsCountUp :value="kpi.data?.revenue" :metric="screenMetrics.revenue" />
         </dd>
         <dd v-if="change !== null" class="kpi__note">
           <span class="kpi__change" :class="tone && `is-${tone}`">
@@ -56,7 +56,7 @@ const completion = computed(
       <div class="kpi__cell">
         <dt>{{ screenMetrics.conversion.label }}</dt>
         <dd class="kpi__figure">
-          <BizCountUp :value="kpi.data?.conversion" :metric="screenMetrics.conversion" />
+          <HsCountUp :value="kpi.data?.conversion" :metric="screenMetrics.conversion" />
         </dd>
         <dd class="kpi__note">
           <span
@@ -75,14 +75,14 @@ const completion = computed(
       <div class="kpi__cell">
         <dt>{{ screenMetrics.devices.label }}</dt>
         <dd class="kpi__figure">
-          <BizCountUp :value="kpi.data?.devices" :metric="screenMetrics.devices" />
+          <HsCountUp :value="kpi.data?.devices" :metric="screenMetrics.devices" />
         </dd>
         <dd v-if="kpi.data" class="kpi__note">
           <span class="kpi__dot" aria-hidden="true" />离线 {{ kpi.data.offline }} 台
         </dd>
       </div>
     </dl>
-  </BizScreenPanel>
+  </HsScreenPanel>
 </template>
 
 <style scoped>
@@ -107,11 +107,11 @@ const completion = computed(
 }
 
 .kpi__cell + .kpi__cell {
-  border-left: 1px solid color-mix(in srgb, var(--bk-color-primary) 16%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--hs-color-primary) 16%, transparent);
 }
 
 .kpi dt {
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 15px;
 }
 
@@ -124,7 +124,7 @@ const completion = computed(
   line-height: 1.1;
 }
 
-.kpi__figure :deep(.bk-count-up) {
+.kpi__figure :deep(.hs-count-up) {
   font-weight: 600;
 }
 
@@ -136,7 +136,7 @@ const completion = computed(
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
 }
 
@@ -154,32 +154,32 @@ const completion = computed(
 
 /* Lifted toward the text color so the small figures stay legible on navy. */
 .kpi__change.is-success {
-  color: color-mix(in srgb, var(--bk-color-success) 70%, var(--bk-color-text));
+  color: color-mix(in srgb, var(--hs-color-success) 70%, var(--hs-color-text));
 }
 
 .kpi__change.is-danger {
-  color: color-mix(in srgb, var(--bk-color-danger) 70%, var(--bk-color-text));
+  color: color-mix(in srgb, var(--hs-color-danger) 70%, var(--hs-color-text));
 }
 
 .kpi__progress {
   width: 140px;
   height: 6px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--bk-color-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--hs-color-primary) 16%, transparent);
   border-radius: 3px;
 }
 
 .kpi__progress > span {
   display: block;
   height: 100%;
-  background: var(--bk-color-primary);
+  background: var(--hs-color-primary);
   border-radius: 3px;
 }
 
 .kpi__dot {
   width: 6px;
   height: 6px;
-  background: var(--bk-color-warning);
+  background: var(--hs-color-warning);
   border-radius: 50%;
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Radio, RadioGroup } from 'vant'
-import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -8,7 +8,7 @@ const text = useDisplayText(props, 'radio')
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <RadioGroup
     v-else
     direction="horizontal"

@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: bizkit
+  name: hotshoe
   text: 一份 schema，三端渲染
   tagline: 面向企业后台与移动端的 Vue 3 业务组件库，业务逻辑只写一次，Element Plus、Naive UI、Vant 4 按需切换。
   actions:

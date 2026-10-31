@@ -1,4 +1,4 @@
-import type { FieldOption } from '@bizkit/shared'
+import type { FieldOption } from '@hotshoe/shared'
 
 /** One option of a tree, with where it sits. */
 export interface FlatOption {

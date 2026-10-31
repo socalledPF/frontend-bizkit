@@ -5,7 +5,7 @@ import type {
   FieldSchema,
   MaybePromise,
   Recordable
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 import type { FormController } from './useForm'
 import type { ListController } from './useList'
 import type { TableController } from './useTable'

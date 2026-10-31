@@ -1,6 +1,6 @@
 import type { App, Component } from 'vue'
-import type { ValueType } from '@bizkit/shared'
-import type { BizKitContext } from './context'
+import type { ValueType } from '@hotshoe/shared'
+import type { HotshoeContext } from './context'
 
 export type FeedbackType = 'info' | 'success' | 'warning' | 'error'
 
@@ -33,7 +33,7 @@ export interface AdapterFeedback {
 
 export type FieldRegistry = Partial<Record<ValueType, Component>>
 
-/** Composite components an adapter implements natively; pages use them through `Biz*`. */
+/** Composite components an adapter implements natively; pages use them through `Hs*`. */
 export type ProComponentName =
   | 'Button'
   | 'Popover'
@@ -53,7 +53,7 @@ export type ComponentRegistry = Partial<Record<ProComponentName, Component>>
  */
 export const CONTRACT_VERSION = 7
 
-/** What a UI library has to provide for bizkit components to render on it. */
+/** What a UI library has to provide for hotshoe components to render on it. */
 export interface UIAdapter {
   readonly name: string
   /** The contract version this adapter implements, written as a literal (e.g. `7`). */
@@ -62,7 +62,7 @@ export interface UIAdapter {
   readonly fields: FieldRegistry
   readonly feedback: AdapterFeedback
   readonly components?: ComponentRegistry
-  install?(app: App, kit: BizKitContext): void
+  install?(app: App, kit: HotshoeContext): void
 }
 
 export function defineAdapter<T extends UIAdapter>(adapter: T): T {

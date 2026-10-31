@@ -1,4 +1,4 @@
-import type { Recordable } from '@bizkit/shared'
+import type { Recordable } from '@hotshoe/shared'
 import type { FormController, FormField } from './useForm'
 
 export interface FieldBindingOptions {
@@ -8,7 +8,7 @@ export interface FieldBindingOptions {
 }
 
 /**
- * Every `BizField` prop for one form field, wired to the form. Adapters render fields with
+ * Every `HsField` prop for one form field, wired to the form. Adapters render fields with
  * `v-bind="fieldBindings(form, field)"`, so contract props added later reach every control.
  */
 export function fieldBindings(

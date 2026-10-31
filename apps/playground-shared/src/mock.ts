@@ -4,7 +4,7 @@ import type {
   PermissionOptions,
   Recordable,
   UploadRequest
-} from '@bizkit/shared'
+} from '@hotshoe/shared'
 import type { Department, User } from './schema'
 import { buildStats, type StatsPeriod } from './stats'
 

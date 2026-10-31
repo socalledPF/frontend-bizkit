@@ -1,26 +1,26 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import type { Recordable } from '@bizkit/shared'
-import { BizTrendChart } from '@bizkit/charts'
+import type { Recordable } from '@hotshoe/shared'
+import { HsTrendChart } from '@hotshoe/charts'
 import {
   deltaTone,
   formatDelta,
   growthRate,
   type ChartRow,
   type RankItem
-} from '@bizkit/charts-core'
+} from '@hotshoe/charts-core'
 import {
-  BizClock,
-  BizCountUp,
-  BizGeoMap,
-  BizRealtimeBadge,
-  BizScreen,
-  BizScreenHeader,
-  BizScreenLayout,
-  BizScreenPanel,
-  BizScrollBoard,
+  HsClock,
+  HsCountUp,
+  HsGeoMap,
+  HsRealtimeBadge,
+  HsScreen,
+  HsScreenHeader,
+  HsScreenLayout,
+  HsScreenPanel,
+  HsScrollBoard,
   type ScrollColumn
-} from '@bizkit/screen'
+} from '@hotshoe/screen'
 import { CITY, live, screenMetrics, type ScreenKpi, type ScreenShop } from './live'
 
 const kpi = live.useTopic<ScreenKpi>('kpi', { staleAfter: 10_000 })
@@ -58,33 +58,33 @@ const orderColumns: ScrollColumn[] = [
 </script>
 
 <template>
-  <BizScreen v-slot="{ fullscreen, toggleFullscreen }">
-    <BizScreenLayout columns="440px minmax(0, 1fr) 460px" header="84px" top="120px">
+  <HsScreen v-slot="{ fullscreen, toggleFullscreen }">
+    <HsScreenLayout columns="440px minmax(0, 1fr) 460px" header="84px" top="120px">
       <template #header>
-        <BizScreenHeader title="滨海市门店运营中心">
+        <HsScreenHeader title="滨海市门店运营中心">
           <template #left>
             <span class="ops__note">数据每 3 秒推送一次</span>
           </template>
           <template #right>
-            <BizRealtimeBadge :status="kpi.status" :stale="kpi.stale" :updated-at="kpi.updatedAt" />
-            <BizClock />
-            <button type="button" class="bk-screen-button" @click="toggleFullscreen">
+            <HsRealtimeBadge :status="kpi.status" :stale="kpi.stale" :updated-at="kpi.updatedAt" />
+            <HsClock />
+            <button type="button" class="hs-screen-button" @click="toggleFullscreen">
               {{ fullscreen ? '退出全屏' : '全屏' }}
             </button>
           </template>
-        </BizScreenHeader>
+        </HsScreenHeader>
       </template>
 
       <template #top>
-        <BizScreenPanel aria-label="今日概况">
+        <HsScreenPanel aria-label="今日概况">
           <dl class="ops__kpi">
             <div>
               <dt>今日订单</dt>
-              <dd><BizCountUp :value="kpi.data?.orders" :metric="screenMetrics.orders" tiles /></dd>
+              <dd><HsCountUp :value="kpi.data?.orders" :metric="screenMetrics.orders" tiles /></dd>
             </div>
             <div>
               <dt>今日销售额</dt>
-              <dd><BizCountUp :value="kpi.data?.revenue" :metric="screenMetrics.revenue" /></dd>
+              <dd><HsCountUp :value="kpi.data?.revenue" :metric="screenMetrics.revenue" /></dd>
               <dd v-if="change !== null" class="ops__change" :class="tone && `is-${tone}`">
                 {{ formatDelta(change) }} 较昨日同时段
               </dd>
@@ -92,23 +92,23 @@ const orderColumns: ScrollColumn[] = [
             <div>
               <dt>营业门店</dt>
               <dd>
-                <BizCountUp :value="kpi.data?.openShops" />
+                <HsCountUp :value="kpi.data?.openShops" />
                 <span class="ops__of"> / {{ kpi.data?.shops ?? '-' }} 家</span>
               </dd>
             </div>
             <div>
               <dt>待发货</dt>
               <dd>
-                <BizCountUp :value="kpi.data?.pending" :metric="{ label: '待发货', unit: '单' }" />
+                <HsCountUp :value="kpi.data?.pending" :metric="{ label: '待发货', unit: '单' }" />
               </dd>
             </div>
           </dl>
-        </BizScreenPanel>
+        </HsScreenPanel>
       </template>
 
       <template #left>
-        <BizScreenPanel title="门店排行" variant="glow">
-          <BizScrollBoard
+        <HsScreenPanel title="门店排行" variant="glow">
+          <HsScrollBoard
             :columns="rankColumns"
             :rows="rankRows"
             row-key="name"
@@ -117,12 +117,12 @@ const orderColumns: ScrollColumn[] = [
             :row-height="44"
             aria-label="门店今日销售额排行"
           />
-        </BizScreenPanel>
+        </HsScreenPanel>
       </template>
 
       <template #center>
-        <BizScreenPanel title="区域销售分布" variant="tab">
-          <BizGeoMap
+        <HsScreenPanel title="区域销售分布" variant="tab">
+          <HsGeoMap
             v-model:map="map"
             :data="mapData"
             :metric="screenMetrics.shopRevenue"
@@ -131,12 +131,12 @@ const orderColumns: ScrollColumn[] = [
             drill-down
             aria-label="滨海市各区销售额地图"
           />
-        </BizScreenPanel>
+        </HsScreenPanel>
       </template>
 
       <template #right>
-        <BizScreenPanel title="近 24 小时订单" variant="bar" :grow="0" class="ops__trend">
-          <BizTrendChart
+        <HsScreenPanel title="近 24 小时订单" variant="bar" :grow="0" class="ops__trend">
+          <HsTrendChart
             :data="trend.data ?? []"
             dimension="hour"
             :series="[{ key: 'placed', area: true }, { key: 'paid' }]"
@@ -144,9 +144,9 @@ const orderColumns: ScrollColumn[] = [
             :loading="!trend.data"
             aria-label="近 24 小时每小时下单与支付"
           />
-        </BizScreenPanel>
-        <BizScreenPanel title="实时订单" variant="double">
-          <BizScrollBoard
+        </HsScreenPanel>
+        <HsScreenPanel title="实时订单" variant="double">
+          <HsScrollBoard
             :columns="orderColumns"
             :rows="orders.data ?? []"
             row-key="id"
@@ -154,15 +154,15 @@ const orderColumns: ScrollColumn[] = [
             :row-height="40"
             aria-label="实时订单"
           />
-        </BizScreenPanel>
+        </HsScreenPanel>
       </template>
-    </BizScreenLayout>
-  </BizScreen>
+    </HsScreenLayout>
+  </HsScreen>
 </template>
 
 <style scoped>
 .ops__note {
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
 }
 
@@ -179,12 +179,12 @@ const orderColumns: ScrollColumn[] = [
 }
 
 .ops__kpi > div + div {
-  border-left: 1px solid color-mix(in srgb, var(--bk-color-primary) 16%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--hs-color-primary) 16%, transparent);
 }
 
 .ops__kpi dt {
   margin-bottom: 6px;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 15px;
 }
 
@@ -195,20 +195,20 @@ const orderColumns: ScrollColumn[] = [
 
 .ops__kpi .ops__change {
   margin-top: 4px;
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 14px;
 }
 
 .ops__change.is-success {
-  color: var(--bk-color-success);
+  color: var(--hs-color-success);
 }
 
 .ops__change.is-danger {
-  color: var(--bk-color-danger);
+  color: var(--hs-color-danger);
 }
 
 .ops__of {
-  color: var(--bk-color-text-secondary);
+  color: var(--hs-color-text-secondary);
   font-size: 18px;
 }
 

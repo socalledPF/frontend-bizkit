@@ -1,10 +1,10 @@
 import { computed, defineComponent, type Directive, type PropType } from 'vue'
-import type { PermissionQuery, PermissionRequirement } from '@bizkit/shared'
-import { useBizKit } from './context'
+import type { PermissionQuery, PermissionRequirement } from '@hotshoe/shared'
+import { useHotshoe } from './context'
 
 /** `can(query)` for the current app; reactive when the host's grants come from a store. */
 export function usePermission() {
-  return { can: useBizKit().can }
+  return { can: useHotshoe().can }
 }
 
 const requirement = {
@@ -16,15 +16,15 @@ const requirement = {
  * Renders its default slot only for users satisfying the query, otherwise the `fallback`
  * slot. Front-end checks only shape the UI; the backend must authorize every operation.
  */
-export const BizPermission = defineComponent({
-  name: 'BizPermission',
+export const HsPermission = defineComponent({
+  name: 'HsPermission',
   props: {
     permission: requirement,
     roles: requirement,
     match: { type: String as PropType<'any' | 'all'>, default: 'any' }
   },
   setup(props, { slots }) {
-    const kit = useBizKit()
+    const kit = useHotshoe()
     const allowed = computed(() =>
       kit.can({ permission: props.permission, roles: props.roles, match: props.match })
     )

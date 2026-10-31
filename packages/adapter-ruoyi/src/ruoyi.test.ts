@@ -1,6 +1,6 @@
 import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
-import { createRequest } from '@bizkit/request'
+import { createRequest } from '@hotshoe/request'
 import {
   ruoyiDateRange,
   ruoyiImport,

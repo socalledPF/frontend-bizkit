@@ -1,16 +1,22 @@
 {
-  "name": "@bizkit/vue",
+  "name": "@hotshoe/vue",
   "version": "0.0.0",
-  "description": "Vue 3 binding for bizkit: adapter protocol, field registry, contracts and the createBizKit plugin.",
-  "license": "UNLICENSED",
+  "description": "Vue 3 binding for hotshoe: adapter protocol, field registry, contracts and the createHotshoe plugin.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/vue"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "vue",
     "adapter",
     "registry"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -34,10 +40,10 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/core": "workspace:*",
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/theme": "workspace:*",
-    "@bizkit/utils": "workspace:*"
+    "@hotshoe/core": "workspace:*",
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/theme": "workspace:*",
+    "@hotshoe/utils": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

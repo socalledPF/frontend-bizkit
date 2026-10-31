@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 export const rootDir = resolve(import.meta.dirname, '..')
 
@@ -37,4 +39,37 @@ export function packPackage(directory, destination) {
     { cwd: directory, encoding: 'utf8' }
   )
   return JSON.parse(output).filename
+}
+
+export const registry = 'https://registry.npmjs.org/'
+
+/**
+ * Runs npm registry writes. Releases authenticate through OIDC trusted publishing, which npm
+ * tries first; a `NODE_AUTH_TOKEN`, set only until the packages have trusted publishers, is
+ * offered through a temporary user config that npm expands itself, so the token never reaches
+ * the disk.
+ */
+export function withNpmAuth(run) {
+  if (!process.env.NODE_AUTH_TOKEN) return run([])
+  const directory = mkdtempSync(join(tmpdir(), 'hotshoe-npm-'))
+  const userconfig = join(directory, '.npmrc')
+  writeFileSync(userconfig, '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n')
+  try {
+    return run(['--userconfig', userconfig])
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+}
+
+/** Whether `name@version` is on the registry; a package it has never seen is not. */
+export function isPublished(target) {
+  try {
+    const output = execFileSync('npm', ['view', target, 'version', '--registry', registry], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+    return output.trim() !== ''
+  } catch {
+    return false
+  }
 }

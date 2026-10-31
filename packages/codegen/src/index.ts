@@ -6,7 +6,7 @@ import type { OpenApiDocument } from './openapi'
 export { generateCrud, type GenerateOptions }
 export { objectSchema, resolveRef, type JsonSchema, type OpenApiDocument } from './openapi'
 
-const usage = `Usage: bizkit-codegen <openapi.json|url> --schema <Name> [options]
+const usage = `Usage: hotshoe-codegen <openapi.json|url> --schema <Name> [options]
   --name <Interface>      TypeScript interface name (default: schema name)
   --entity <noun>         Record noun for titles, e.g. 用户
   --base <path>           API base path, e.g. /system/user
@@ -16,7 +16,7 @@ const usage = `Usage: bizkit-codegen <openapi.json|url> --schema <Name> [options
   --omit a,b              Properties to leave out
   --import                Add spreadsheet import (ruoyi preset)
   --permission <prefix>   RuoYi permission prefix, e.g. system:user
-  --request <path>        Module exporting \`request\` (default: ../../bizkit)
+  --request <path>        Module exporting \`request\` (default: ../../hotshoe)
   --out <dir>             Output directory (default: current directory)`
 
 export interface CliOptions extends Omit<GenerateOptions, 'document'> {

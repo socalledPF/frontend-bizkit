@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Cascader, type CascaderOption } from 'vant'
-import type { FieldOption } from '@bizkit/shared'
-import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@bizkit/vue'
+import type { FieldOption } from '@hotshoe/shared'
+import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 import PopupField from './PopupField.vue'
 import { usePickerProps } from './picker'
 
@@ -27,7 +27,7 @@ function finish({ selectedOptions }: { selectedOptions: CascaderOption[] }) {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <PopupField
     v-else
     v-model:open="open"

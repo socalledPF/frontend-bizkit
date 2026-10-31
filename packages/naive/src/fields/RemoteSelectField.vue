@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NSelect } from 'naive-ui'
-import { fieldComponentEmits, fieldComponentProps, useRemoteSelect } from '@bizkit/vue'
+import { fieldComponentEmits, fieldComponentProps, useRemoteSelect } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
@@ -20,7 +20,7 @@ const selectOptions = computed(() =>
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ remote.text.value }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ remote.text.value }}</span>
   <NSelect
     v-else
     filterable

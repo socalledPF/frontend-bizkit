@@ -1,6 +1,6 @@
 import { dateEnUS, dateZhCN, enUS, zhCN } from 'naive-ui'
-import { toNaiveOverrides } from '@bizkit/theme'
-import { defineAdapter, type UIAdapter } from '@bizkit/vue'
+import { toNaiveOverrides } from '@hotshoe/theme'
+import { defineAdapter, type UIAdapter } from '@hotshoe/vue'
 import { components } from './components'
 import { createNaiveFeedback, type NaiveFeedbackOptions } from './feedback'
 import { fields } from './fields'
@@ -8,7 +8,7 @@ import { fields } from './fields'
 export interface NaiveAdapterOptions {
   /**
    * Forwarded to `createDiscreteApi`. When omitted, messages and dialogs follow the kit's
-   * locale and theme, matching what `BizProvider` applies to the page.
+   * locale and theme, matching what `HsProvider` applies to the page.
    */
   feedback?: NaiveFeedbackOptions
 }

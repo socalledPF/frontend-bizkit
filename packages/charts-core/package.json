@@ -1,16 +1,22 @@
 {
-  "name": "@bizkit/charts-core",
+  "name": "@hotshoe/charts-core",
   "version": "0.0.0",
-  "description": "Framework-free chart helpers for bizkit: metric definitions, rates and ECharts option builders.",
-  "license": "UNLICENSED",
+  "description": "Framework-free chart helpers for hotshoe: metric definitions, rates and ECharts option builders.",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/charts-core"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "charts",
     "echarts",
     "metrics"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"
@@ -34,7 +40,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@bizkit/shared": "workspace:*",
-    "@bizkit/utils": "workspace:*"
+    "@hotshoe/shared": "workspace:*",
+    "@hotshoe/utils": "workspace:*"
   }
 }

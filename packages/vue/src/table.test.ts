@@ -1,9 +1,9 @@
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineSchema } from '@bizkit/core'
+import { defineSchema } from '@hotshoe/core'
 import {
-  createBizKit,
+  createHotshoe,
   defineAdapter,
   resolvePageResult,
   useQueryLayout,
@@ -228,7 +228,7 @@ describe('useTableSettings', () => {
     useTableSettings(columns, { storageKey: 'users' }).setColumns(['id'])
     useTableSettings(columns, { storageKey: 'users' }).setSize('large')
 
-    expect(JSON.parse(localStorage.getItem('bizkit:table:users')!)).toEqual({
+    expect(JSON.parse(localStorage.getItem('hotshoe:table:users')!)).toEqual({
       hidden: ['name'],
       size: 'large'
     })
@@ -281,7 +281,7 @@ describe('useSchemaView', () => {
       {
         global: {
           plugins: [
-            createBizKit({
+            createHotshoe({
               adapter: defineAdapter({
                 name: 'stub',
                 contract: 7,

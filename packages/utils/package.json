@@ -1,14 +1,20 @@
 {
-  "name": "@bizkit/utils",
+  "name": "@hotshoe/utils",
   "version": "0.0.0",
   "description": "Framework-free utilities: formatting, trees, files and timing.",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/utils"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "utilities"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"

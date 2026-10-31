@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue'
 import { CellGroup, Field } from 'vant'
-import type { Recordable } from '@bizkit/shared'
-import { BizField, fieldBindings, type FormController, type FormField } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { HsField, fieldBindings, type FormController, type FormField } from '@hotshoe/vue'
 
 // Mobile form rows: the outer Field is the cell (label, required mark, error); the control
 // sits in its input slot, with the nested cell's padding and border removed by style.
@@ -25,11 +25,11 @@ const align = computed(() => props.labelAlign)
 </script>
 
 <template>
-  <CellGroup inset class="bk-mobile-items">
+  <CellGroup inset class="hs-mobile-items">
     <Field
       v-for="field in props.fields"
       :key="field.prop"
-      class="bk-mobile-item"
+      class="hs-mobile-item"
       :label="field.label"
       :label-width="props.labelWidth"
       :label-align="field.valueType === 'subTable' ? 'top' : align"
@@ -38,9 +38,9 @@ const align = computed(() => props.labelAlign)
       :data-prop="field.prop"
     >
       <template #input>
-        <div class="bk-mobile-item__control">
+        <div class="hs-mobile-item__control">
           <slot :name="`field-${field.prop}`" v-bind="slotProps(field)">
-            <BizField
+            <HsField
               v-bind="
                 fieldBindings(props.form, field, {
                   readonly: props.readonly,
@@ -49,7 +49,7 @@ const align = computed(() => props.labelAlign)
               "
             />
           </slot>
-          <div v-if="field.tooltip && !props.readonly" class="bk-form-tip">
+          <div v-if="field.tooltip && !props.readonly" class="hs-form-tip">
             {{ field.tooltip }}
           </div>
         </div>

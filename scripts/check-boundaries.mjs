@@ -6,42 +6,42 @@ import { getPublishablePackages, listFiles, rootDir } from './package-utils.mjs'
 
 const uiLibraries = ['element-plus', 'naive-ui', 'vant']
 const adapters = {
-  '@bizkit/element-plus': 'element-plus',
-  '@bizkit/naive': 'naive-ui',
-  '@bizkit/vant': 'vant'
+  '@hotshoe/element-plus': 'element-plus',
+  '@hotshoe/naive': 'naive-ui',
+  '@hotshoe/vant': 'vant'
 }
 const layers = {
-  '@bizkit/shared': [],
-  '@bizkit/utils': [],
-  '@bizkit/theme': [],
-  '@bizkit/request': ['@bizkit/shared', '@bizkit/utils'],
-  '@bizkit/adapter-ruoyi': ['@bizkit/shared', '@bizkit/request'],
-  '@bizkit/core': ['@bizkit/shared', '@bizkit/utils'],
-  '@bizkit/vue': ['@bizkit/shared', '@bizkit/core', '@bizkit/theme', '@bizkit/utils', 'vue'],
-  '@bizkit/charts-core': ['@bizkit/shared', '@bizkit/utils'],
+  '@hotshoe/shared': [],
+  '@hotshoe/utils': [],
+  '@hotshoe/theme': [],
+  '@hotshoe/request': ['@hotshoe/shared', '@hotshoe/utils'],
+  '@hotshoe/adapter-ruoyi': ['@hotshoe/shared', '@hotshoe/request'],
+  '@hotshoe/core': ['@hotshoe/shared', '@hotshoe/utils'],
+  '@hotshoe/vue': ['@hotshoe/shared', '@hotshoe/core', '@hotshoe/theme', '@hotshoe/utils', 'vue'],
+  '@hotshoe/charts-core': ['@hotshoe/shared', '@hotshoe/utils'],
   // echarts is not a kit or UI package, so it needs no entry here.
-  '@bizkit/charts': [
-    '@bizkit/shared',
-    '@bizkit/utils',
-    '@bizkit/core',
-    '@bizkit/theme',
-    '@bizkit/vue',
-    '@bizkit/charts-core',
+  '@hotshoe/charts': [
+    '@hotshoe/shared',
+    '@hotshoe/utils',
+    '@hotshoe/core',
+    '@hotshoe/theme',
+    '@hotshoe/vue',
+    '@hotshoe/charts-core',
     'vue'
   ],
-  // Screens never reach a UI adapter, not even through @bizkit/vue directly.
-  '@bizkit/screen': [
-    '@bizkit/shared',
-    '@bizkit/utils',
-    '@bizkit/theme',
-    '@bizkit/charts',
-    '@bizkit/charts-core',
+  // Screens never reach a UI adapter, not even through @hotshoe/vue directly.
+  '@hotshoe/screen': [
+    '@hotshoe/shared',
+    '@hotshoe/utils',
+    '@hotshoe/theme',
+    '@hotshoe/charts',
+    '@hotshoe/charts-core',
     'vue'
   ]
 }
 // Node CLIs that emit code as strings; check:scaffold compiles what they emit, so only their
 // manifests are checked here: they must not depend on any runtime package.
-const tools = ['create-bizkit', '@bizkit/codegen']
+const tools = ['@hotshoe/create', '@hotshoe/codegen']
 
 const importPattern = /(?:from\s*|import\s*\(?\s*)['"]([^'"]+)['"]/g
 const packageName = (specifier) =>
@@ -49,7 +49,7 @@ const packageName = (specifier) =>
 
 const failures = []
 const runtime = (name) =>
-  uiLibraries.includes(name) || name.startsWith('@bizkit/') || name === 'vue'
+  uiLibraries.includes(name) || name.startsWith('@hotshoe/') || name === 'vue'
 
 for (const { directory, manifest } of await getPublishablePackages()) {
   const tool = tools.includes(manifest.name)

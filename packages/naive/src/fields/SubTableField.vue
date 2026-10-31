@@ -2,19 +2,19 @@
 import { computed, h } from 'vue'
 import { NButton, NDataTable, type DataTableColumns } from 'naive-ui'
 import {
-  BizField,
+  HsField,
   fieldComponentEmits,
   fieldComponentProps,
-  useBizKit,
+  useHotshoe,
   useSubTable,
   type SubTableCell
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { toPixels } from '../components/labels'
 import ValueDisplay from '../components/ValueDisplay.vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const table = useSubTable(props, (rows) => emit('update:modelValue', rows))
 
 interface Row {
@@ -35,12 +35,12 @@ function cell(row: Row, at: number, prop: string) {
   if (resolved.hidden) return null
   if (props.readonly) return h(ValueDisplay, { items: resolved.display })
   return [
-    h(BizField, {
+    h(HsField, {
       ...resolved.bindings,
       'onUpdate:modelValue': (value: unknown) => table.update(row.index, prop, value)
     }),
     resolved.error
-      ? h('div', { class: 'bk-sub-table__error', role: 'alert' }, resolved.error)
+      ? h('div', { class: 'hs-sub-table__error', role: 'alert' }, resolved.error)
       : null
   ]
 }
@@ -68,7 +68,7 @@ const columns = computed<DataTableColumns<Row>>(() => [
     minWidth: 140,
     title: () => [
       column.required
-        ? h('span', { class: 'bk-sub-table__required', 'aria-hidden': 'true' }, '*')
+        ? h('span', { class: 'hs-sub-table__required', 'aria-hidden': 'true' }, '*')
         : null,
       column.label
     ],
@@ -99,7 +99,7 @@ const columns = computed<DataTableColumns<Row>>(() => [
 </script>
 
 <template>
-  <div class="bk-sub-table bk-field-block" role="group" :aria-label="props.label">
+  <div class="hs-sub-table hs-field-block" role="group" :aria-label="props.label">
     <NDataTable
       v-bind="table.passthrough.value"
       :columns="columns"
@@ -113,7 +113,7 @@ const columns = computed<DataTableColumns<Row>>(() => [
     </NDataTable>
     <NButton
       v-if="table.editable.value"
-      class="bk-sub-table__add"
+      class="hs-sub-table__add"
       dashed
       :disabled="!table.canAdd.value"
       @click="table.add()"

@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import type { Recordable } from '@bizkit/shared'
+import type { Recordable } from '@hotshoe/shared'
 
 /** Picker-backed fields read `fieldProps.picker` for the picker; the rest goes to the Field. */
 export function usePickerProps(props: { fieldProps: Recordable }) {

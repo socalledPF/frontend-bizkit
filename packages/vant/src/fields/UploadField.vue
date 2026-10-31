@@ -4,15 +4,15 @@ import { Uploader, type UploaderFileListItem } from 'vant'
 import {
   fieldComponentEmits,
   fieldComponentProps,
-  useBizKit,
+  useHotshoe,
   useDisplayText,
   useUpload
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 import { labelMissing } from '../aria'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const text = useDisplayText(props, 'upload')
 const { options, passthrough, entries, choose, remove, retry } = useUpload(props, (value) =>
   emit('update:modelValue', value)
@@ -57,8 +57,8 @@ onUpdated(labelInput)
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
-  <div v-else ref="root" class="bk-upload" role="group" :aria-label="props.label">
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
+  <div v-else ref="root" class="hs-upload" role="group" :aria-label="props.label">
     <Uploader
       v-bind="passthrough"
       :model-value="items"
@@ -72,12 +72,12 @@ onUpdated(labelInput)
       :after-read="onRead"
     >
       <template #preview-cover="item">
-        <div class="bk-upload__cover">
-          <span class="bk-upload__cover-name">{{ item.name }}</span>
+        <div class="hs-upload__cover">
+          <span class="hs-upload__cover-name">{{ item.name }}</span>
           <button
             v-if="item.status === 'failed'"
             type="button"
-            class="bk-upload__retry"
+            class="hs-upload__retry"
             :disabled="props.disabled"
             @click.stop="retry(item.uid)"
           >
@@ -85,7 +85,7 @@ onUpdated(labelInput)
           </button>
           <button
             type="button"
-            class="bk-upload__remove"
+            class="hs-upload__remove"
             :disabled="props.disabled"
             :aria-label="t('upload.remove', { name: item.name })"
             @click.stop="remove(item.uid)"

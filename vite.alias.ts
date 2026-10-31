@@ -8,9 +8,9 @@ const { compilerOptions } = JSON.parse(readFileSync(`${root}tsconfig.base.json`,
 
 /**
  * Apps resolve kit packages to source for instant HMR. Only exact package names are aliased,
- * so subpaths such as `@bizkit/element-plus/style.css` still resolve to the built package.
+ * so subpaths such as `@hotshoe/element-plus/style.css` still resolve to the built package.
  */
-export const bizkitSourceAlias = Object.entries(compilerOptions.paths).map(([name, [target]]) => ({
+export const hotshoeSourceAlias = Object.entries(compilerOptions.paths).map(([name, [target]]) => ({
   find: new RegExp(`^${name.replace('/', '\\/')}$`),
   replacement: `${root}${target}`
 }))

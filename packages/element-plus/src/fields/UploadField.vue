@@ -4,14 +4,14 @@ import { ElButton, ElLink, ElProgress } from 'element-plus'
 import {
   fieldComponentEmits,
   fieldComponentProps,
-  useBizKit,
+  useHotshoe,
   useDisplayText,
   useUpload
-} from '@bizkit/vue'
+} from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
-const { t } = useBizKit()
+const { t } = useHotshoe()
 const text = useDisplayText(props, 'upload')
 const { options, passthrough, entries, choose, remove, retry } = useUpload(props, (value) =>
   emit('update:modelValue', value)
@@ -28,17 +28,17 @@ function onChange(event: Event) {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="bk-field-readonly">{{ text }}</span>
+  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
   <div
     v-else
-    class="bk-upload"
-    :class="`bk-upload--${options.listType}`"
+    class="hs-upload"
+    :class="`hs-upload--${options.listType}`"
     role="group"
     :aria-label="props.label"
   >
     <input
       ref="input"
-      class="bk-upload__input"
+      class="hs-upload__input"
       type="file"
       tabindex="-1"
       aria-hidden="true"
@@ -50,22 +50,22 @@ function onChange(event: Event) {
     <ElButton v-bind="passthrough" :disabled="props.disabled" @click="input?.click()">
       {{ t('upload.select') }}
     </ElButton>
-    <ul v-if="entries.length" class="bk-upload__list">
+    <ul v-if="entries.length" class="hs-upload__list">
       <li
         v-for="entry in entries"
         :key="entry.uid"
-        class="bk-upload__item"
+        class="hs-upload__item"
         :class="`is-${entry.status}`"
       >
         <img
           v-if="options.listType === 'picture' && entry.url"
-          class="bk-upload__thumb"
+          class="hs-upload__thumb"
           :src="entry.url"
           :alt="entry.name"
         />
         <ElLink
           v-else-if="entry.url"
-          class="bk-upload__name"
+          class="hs-upload__name"
           type="primary"
           :href="entry.url"
           target="_blank"
@@ -73,15 +73,15 @@ function onChange(event: Event) {
         >
           {{ entry.name }}
         </ElLink>
-        <span v-else class="bk-upload__name">{{ entry.name }}</span>
+        <span v-else class="hs-upload__name">{{ entry.name }}</span>
         <ElProgress
           v-if="entry.status === 'uploading'"
-          class="bk-upload__progress"
+          class="hs-upload__progress"
           :percentage="entry.percent"
           :stroke-width="4"
           :aria-label="`${entry.name} ${t('upload.uploading')}`"
         />
-        <span v-if="entry.status === 'error'" class="bk-upload__error">{{ entry.error }}</span>
+        <span v-if="entry.status === 'error'" class="hs-upload__error">{{ entry.error }}</span>
         <ElButton
           v-if="entry.status === 'error'"
           link

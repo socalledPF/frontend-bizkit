@@ -1,15 +1,21 @@
 {
-  "name": "@bizkit/theme",
+  "name": "@hotshoe/theme",
   "version": "0.0.0",
   "description": "Design tokens and their bridges to Element Plus, Naive UI and Vant theming.",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "socalledPF",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/socalledPF/frontend-bizkit.git",
+    "directory": "packages/theme"
+  },
   "keywords": [
-    "bizkit",
+    "hotshoe",
     "theme",
     "design-tokens"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.12"

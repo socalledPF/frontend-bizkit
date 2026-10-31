@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, ref, watch, type PropType } from 'vue'
-import type { MaybePromise } from '@bizkit/shared'
-import { BizField } from './BizField'
-import { useBizKit } from './context'
+import type { MaybePromise } from '@hotshoe/shared'
+import { HsField } from './HsField'
+import { useHotshoe } from './context'
 
 export const statusSwitchProps = {
   /** The record's current value, e.g. RuoYi's `'0'` (normal) or `'1'` (disabled). */
@@ -41,16 +41,16 @@ export const statusSwitchEmits = {
 /**
  * A status toggled in place, e.g. in a table cell: confirms, shows the new state at once, saves
  * it and goes back when saving fails. Write the saved value back into the row on `change` —
- * with the `update` of `BizCrudPage`'s cell slots, or `table.updateRow` — so edit dialogs and
+ * with the `update` of `HsCrudPage`'s cell slots, or `table.updateRow` — so edit dialogs and
  * later reloads agree with the backend; the switch follows `modelValue` whenever it changes.
  * Built on the `switch` field, so it runs on every adapter.
  */
-export const BizStatusSwitch = defineComponent({
-  name: 'BizStatusSwitch',
+export const HsStatusSwitch = defineComponent({
+  name: 'HsStatusSwitch',
   props: statusSwitchProps,
   emits: statusSwitchEmits,
   setup(props, { emit }) {
-    const kit = useBizKit()
+    const kit = useHotshoe()
     const { t } = kit
     const shown = ref<unknown>(props.modelValue)
     const saving = ref(false)
@@ -95,7 +95,7 @@ export const BizStatusSwitch = defineComponent({
 
     // Every adapter's switch takes `loading` through fieldProps.
     return () =>
-      h(BizField, {
+      h(HsField, {
         valueType: 'switch',
         modelValue: on.value,
         label: props.label,

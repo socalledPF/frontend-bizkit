@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Cell, CellGroup } from 'vant'
-import type { Recordable } from '@bizkit/shared'
-import { BizField, descriptionsProps, useSchemaView } from '@bizkit/vue'
+import type { Recordable } from '@hotshoe/shared'
+import { HsField, descriptionsProps, useSchemaView } from '@hotshoe/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 // Mobile details are single-column; `columns` and field spans do not apply.
@@ -20,17 +20,17 @@ const titleStyle = computed(() =>
 </script>
 
 <template>
-  <CellGroup class="bk-descriptions" :title="props.title" inset>
+  <CellGroup class="hs-descriptions" :title="props.title" inset>
     <template v-for="field in fields" :key="field.prop">
       <!-- A sub table is too wide for the value column: its rows follow the title as cards. -->
       <div
         v-if="field.valueType === 'subTable'"
-        class="bk-descriptions__block"
+        class="hs-descriptions__block"
         :data-prop="field.prop"
       >
-        <div class="bk-descriptions__block-title">{{ field.label }}</div>
+        <div class="hs-descriptions__block-title">{{ field.label }}</div>
         <slot :name="`item-${field.prop}`" v-bind="{ value: data[field.prop], field, data }">
-          <BizField
+          <HsField
             value-type="subTable"
             readonly
             :model-value="data[field.prop]"

@@ -1,5 +1,5 @@
 ---
-'@bizkit/codegen': minor
+'@hotshoe/codegen': minor
 ---
 
 Codegen output fits real RuoYi documents better: a schema's own properties come before inherited

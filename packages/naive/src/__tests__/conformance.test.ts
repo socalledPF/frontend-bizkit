@@ -1,6 +1,6 @@
 import { NCascader, NDatePicker, NSelect, NTimePicker, NTreeSelect } from 'naive-ui'
 import type { VueWrapper } from '@vue/test-utils'
-import { runAdapterConformance } from '@bizkit-internal/conformance'
+import { runAdapterConformance } from '@hotshoe-internal/conformance'
 import { naiveAdapter } from '../index'
 
 // Naive reports changes through `onUpdate:*` props, which `$emit` reaches as well.

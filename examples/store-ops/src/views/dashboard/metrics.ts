@@ -1,4 +1,4 @@
-import { defineMetrics } from '@bizkit/charts-core'
+import { defineMetrics } from '@hotshoe/charts-core'
 
 export const metrics = defineMetrics({
   revenue: { label: '销售额', format: 'money', prefix: '¥' },

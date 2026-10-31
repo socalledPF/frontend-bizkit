@@ -43,8 +43,8 @@ describe('bridges', () => {
   const tokens = defineTheme({ colorPrimary: '#409eff', borderRadius: 4 })
 
   it('maps tokens onto each library', () => {
-    expect(toCssVars(tokens)['--bk-color-primary']).toBe('#409eff')
-    expect(toCssVars(tokens)['--bk-border-radius']).toBe('4px')
+    expect(toCssVars(tokens)['--hs-color-primary']).toBe('#409eff')
+    expect(toCssVars(tokens)['--hs-border-radius']).toBe('4px')
 
     const element = toElementPlusVars(tokens)
     expect(element['--el-color-primary-light-3']).toBe('#79bbff')

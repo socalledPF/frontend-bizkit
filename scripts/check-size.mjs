@@ -40,10 +40,10 @@ for (const [name, budget] of Object.entries(budgets)) {
   const dist = resolve(rootDir, 'packages', name, 'dist')
   const files = await listFiles(dist, (file) => file.endsWith('.js'))
   const js = await Promise.all(files.sort().map((file) => readFile(file, 'utf8')))
-  report(`@bizkit/${name} js`, gzipSync(js.join('\n')).byteLength, budget.js)
+  report(`@hotshoe/${name} js`, gzipSync(js.join('\n')).byteLength, budget.js)
   if (budget.css) {
     const css = await readFile(resolve(dist, 'style.css'))
-    report(`@bizkit/${name} css`, gzipSync(css).byteLength, budget.css)
+    report(`@hotshoe/${name} css`, gzipSync(css).byteLength, budget.css)
   }
 }
 

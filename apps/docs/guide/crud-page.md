@@ -1,12 +1,12 @@
 # 一键页面
 
-`BizCrudPage` 用一份 schema 和一个 API 对象生成完整的增删改查页面：查询表单、表格（PC）或无限列表（移动端）、新增 / 编辑弹窗、只读详情、单条与批量删除（带确认）、导出和导入。它由注册表里的组件组合而成，Element Plus、Naive UI、Vant 上用法完全相同。
+`HsCrudPage` 用一份 schema 和一个 API 对象生成完整的增删改查页面：查询表单、表格（PC）或无限列表（移动端）、新增 / 编辑弹窗、只读详情、单条与批量删除（带确认）、导出和导入。它由注册表里的组件组合而成，Element Plus、Naive UI、Vant 上用法完全相同。
 
 ```vue
 <script setup lang="ts">
-import { BizCrudPage, type CrudApi } from '@bizkit/vue'
-import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@bizkit/adapter-ruoyi'
-import { request } from '@/bizkit'
+import { HsCrudPage, type CrudApi } from '@hotshoe/vue'
+import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@hotshoe/adapter-ruoyi'
+import { request } from '@/hotshoe'
 import { userSchema, type User } from './schema'
 
 const api: CrudApi<User> = {
@@ -21,7 +21,7 @@ const api: CrudApi<User> = {
 </script>
 
 <template>
-  <BizCrudPage
+  <HsCrudPage
     :schema="userSchema"
     :api="api"
     entity="用户"
@@ -72,7 +72,7 @@ interface CrudApi<T> {
 }
 ```
 
-一个操作显示与否同时取决于两点：`api` 里有对应方法，且当前用户满足 `permissions` 里的要求（通过 `createBizKit({ permission })`，见[宿主能力](./host-capabilities#权限)）。权限值与 `v-permission` 相同：字符串、数组或 `{ permission, roles, match }`。
+一个操作显示与否同时取决于两点：`api` 里有对应方法，且当前用户满足 `permissions` 里的要求（通过 `createHotshoe({ permission })`，见[宿主能力](./host-capabilities#权限)）。权限值与 `v-permission` 相同：字符串、数组或 `{ permission, roles, match }`。
 
 ## 插槽
 
@@ -83,16 +83,16 @@ interface CrudApi<T> {
 | `cell-<prop>`  | `{ row, value, field, index, update }` | 自定义表格单元格或卡片字段；`update(patch)` 把保存后的值写回这一行 |
 | `field-<prop>` | `{ field, model, value, setValue }`    | 自定义编辑弹窗里的字段控件                                         |
 
-追加的按钮建议用 `BizButton`，它会渲染成当前 UI 库的按钮：
+追加的按钮建议用 `HsButton`，它会渲染成当前 UI 库的按钮：
 
 ```vue
-<BizCrudPage :schema="userSchema" :api="api" entity="用户">
+<HsCrudPage :schema="userSchema" :api="api" entity="用户">
   <template #actions="{ row }">
-    <BizButton variant="text" type="primary" size="small" @click="resetPassword(row)">
+    <HsButton variant="text" type="primary" size="small" @click="resetPassword(row)">
       重置密码
-    </BizButton>
+    </HsButton>
   </template>
-</BizCrudPage>
+</HsCrudPage>
 ```
 
 ## 实例方法
@@ -100,24 +100,24 @@ interface CrudApi<T> {
 通过 `ref` 拿到 `{ query, table, list, settings, reload, selected }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器、`settings` 是列设置（`useTableSettings`，关闭 `tableTools` 时为空），移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
 
 ```vue
-<BizCrudPage :schema="orderSchema" :api="orderApi" entity="订单" selectable>
+<HsCrudPage :schema="orderSchema" :api="orderApi" entity="订单" selectable>
   <template #toolbar="{ selected }">
-    <BizButton :disabled="!selected.length" @click="ship(selected)">批量发货</BizButton>
+    <HsButton :disabled="!selected.length" @click="ship(selected)">批量发货</HsButton>
   </template>
-</BizCrudPage>
+</HsCrudPage>
 ```
 
-查看弹窗显示 schema 的 `detail` 分面（与 `BizDescriptions` 一致），编辑弹窗显示 `form` 分面。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
+查看弹窗显示 schema 的 `detail` 分面（与 `HsDescriptions` 一致），编辑弹窗显示 `form` 分面。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
 
 ## 抽屉与独立页面
 
 字段多的记录不适合挤在弹窗里。`mode="drawer"` 让编辑与详情从右侧滑出（移动端仍是底部弹层）。
 
-`mode="page"` 则把它们交给项目自己的路由：`BizCrudPage` 不再打开弹窗，而是发出事件，由项目跳转到一个放着 `BizCrudForm` 的页面。页面有自己的 URL，可以刷新、收藏和分享：
+`mode="page"` 则把它们交给项目自己的路由：`HsCrudPage` 不再打开弹窗，而是发出事件，由项目跳转到一个放着 `HsCrudForm` 的页面。页面有自己的 URL，可以刷新、收藏和分享：
 
 ```vue
 <!-- views/store/shop/Page.vue：列表 -->
-<BizCrudPage
+<HsCrudPage
   :schema="shopSchema"
   :api="shopApi"
   entity="门店"
@@ -138,7 +138,7 @@ const back = () => router.push({ name: 'shop' })
 </script>
 
 <template>
-  <BizCrudForm
+  <HsCrudForm
     :schema="shopSchema"
     :api="shopApi"
     entity="门店"
@@ -150,7 +150,7 @@ const back = () => router.push({ name: 'shop' })
 </template>
 ```
 
-| `BizCrudForm` 的 Prop   | 说明                                                                        |
+| `HsCrudForm` 的 Prop    | 说明                                                                        |
 | ----------------------- | --------------------------------------------------------------------------- |
 | `schema` / `api`        | 与列表页相同；用 `api.detail` 加载记录，`create` / `update` 保存            |
 | `record`                | 要编辑或查看的记录，可以只有主键（来自路由参数），省略时为新增              |
@@ -162,12 +162,12 @@ const back = () => router.push({ name: 'shop' })
 
 ## 行内状态开关
 
-`BizStatusSwitch` 用于在列表里直接启用、停用记录：先确认，确认后立即显示新状态并调用接口，失败时回到原状态（错误由请求层提示）：
+`HsStatusSwitch` 用于在列表里直接启用、停用记录：先确认，确认后立即显示新状态并调用接口，失败时回到原状态（错误由请求层提示）：
 
 ```vue
-<BizCrudPage :schema="userSchema" :api="userApi" entity="用户">
+<HsCrudPage :schema="userSchema" :api="userApi" entity="用户">
   <template #cell-status="{ row, update }">
-    <BizStatusSwitch
+    <HsStatusSwitch
       :model-value="row.status"
       active-value="0"
       inactive-value="1"
@@ -179,10 +179,10 @@ const back = () => router.push({ name: 'shop' })
       @change="update({ status: $event })"
     />
   </template>
-</BizCrudPage>
+</HsCrudPage>
 ```
 
-确认文案默认为“确认要停用用户“user003”吗？”，成功提示为“停用成功”。`active-text` / `inactive-text` 可以换掉“启用 / 停用”（例如“上架 / 下架”），`:confirm="false"` 不再确认，`:confirm="(value) => '...'"` 使用自己的文案，`:success-message="false"` 不显示成功提示。保存成功后触发 `update:modelValue` 与 `change`。列表的行不是响应式的，要在 `change` 里用单元格插槽提供的 `update(patch)` 把新值写回这一行（直接使用 `BizProTable` 时调用 `table.updateRow(row, patch)`），之后打开的编辑弹窗、详情和重新加载才会与后端一致。
+确认文案默认为“确认要停用用户“user003”吗？”，成功提示为“停用成功”。`active-text` / `inactive-text` 可以换掉“启用 / 停用”（例如“上架 / 下架”），`:confirm="false"` 不再确认，`:confirm="(value) => '...'"` 使用自己的文案，`:success-message="false"` 不显示成功提示。保存成功后触发 `update:modelValue` 与 `change`。列表的行不是响应式的，要在 `change` 里用单元格插槽提供的 `update(patch)` 把新值写回这一行（直接使用 `HsProTable` 时调用 `table.updateRow(row, patch)`），之后打开的编辑弹窗、详情和重新加载才会与后端一致。
 
 ## 移动端
 
@@ -190,10 +190,10 @@ const back = () => router.push({ name: 'shop' })
 
 ## 导入弹窗
 
-`BizImportDialog` 也可以单独使用：选择一个文件、选择是否更新已有数据、提交。
+`HsImportDialog` 也可以单独使用：选择一个文件、选择是否更新已有数据、提交。
 
 ```vue
-<BizImportDialog
+<HsImportDialog
   v-model:open="importing"
   :request="ruoyiImport(request, '/system/user/importData')"
   :template="ruoyiImportTemplate(request, '/system/user/importTemplate')"
@@ -215,4 +215,4 @@ const back = () => router.push({ name: 'shop' })
 
 ## 什么时候不用它
 
-`BizCrudPage` 面向标准的增删改查页面。多步表单、主从表、需要完全不同布局的页面，继续用 `useForm`、`useTable` 和 `BizQueryForm`、`BizProTable`、`BizModalForm` 自己组合（见[快速开始](./quick-start#手写页面)），两种写法可以在同一个项目里并存。
+`HsCrudPage` 面向标准的增删改查页面。多步表单、主从表、需要完全不同布局的页面，继续用 `useForm`、`useTable` 和 `HsQueryForm`、`HsProTable`、`HsModalForm` 自己组合（见[快速开始](./quick-start#手写页面)），两种写法可以在同一个项目里并存。

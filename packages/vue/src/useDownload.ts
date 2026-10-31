@@ -1,7 +1,7 @@
 import { inject, reactive, ref } from 'vue'
-import type { MaybePromise } from '@bizkit/shared'
-import { downloadBlob } from '@bizkit/utils'
-import { BIZKIT_KEY } from './context'
+import type { MaybePromise } from '@hotshoe/shared'
+import { downloadBlob } from '@hotshoe/utils'
+import { HOTSHOE_KEY } from './context'
 
 /** What a download request resolves to; `RequestClient.download()` results fit as they are. */
 export interface DownloadFile {
@@ -26,7 +26,7 @@ export function useDownload<Args extends unknown[]>(
   request: (...args: Args) => MaybePromise<DownloadFile | Blob>,
   options: UseDownloadOptions<Args> = {}
 ) {
-  const kit = inject(BIZKIT_KEY, null)
+  const kit = inject(HOTSHOE_KEY, null)
   const loading = ref(false)
 
   async function run(...args: Args) {
