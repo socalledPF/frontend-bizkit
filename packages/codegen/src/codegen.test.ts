@@ -199,6 +199,39 @@ describe('generateCrud (rest)', () => {
     expect(files['Page.vue']).toContain('entity="Item"')
   })
 
+  it('keys records by a read-only id that has no description', () => {
+    const files = generateCrud({
+      document: {
+        components: {
+          schemas: {
+            Shop: {
+              type: 'object',
+              properties: {
+                id: { type: 'integer', readOnly: true },
+                deptId: { type: 'integer', description: '所属部门' },
+                shopName: { type: 'string', description: '门店名称' }
+              }
+            }
+          }
+        }
+      },
+      schema: 'Shop',
+      preset: 'rest'
+    })
+
+    // Not the first `*Id`: deleting a shop must not delete the one whose id is its deptId.
+    expect(files['api.ts']).toContain('request.put(`/shop/${payload.id}`, payload)')
+    expect(files['api.ts']).toContain('request.delete(`/shop/${row.id}`)')
+    expect(files['Page.vue']).toContain('row-key="id"')
+    expect(files['schema.ts']).toContain('  id?: number\n')
+    expect(files['schema.ts']).toContain(
+      "{ prop: 'id', label: 'id', valueType: 'number', form: false, list: false, detail: false }"
+    )
+    expect(files['schema.ts']).toContain(
+      "{ prop: 'deptId', label: '所属部门', valueType: 'number' }"
+    )
+  })
+
   it('rejects schemas without scalar properties', () => {
     expect(() =>
       generateCrud({ document: { definitions: { Empty: { type: 'object' } } }, schema: 'Empty' })

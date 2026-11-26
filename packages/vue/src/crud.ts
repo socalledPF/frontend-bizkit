@@ -149,11 +149,16 @@ export const HsCrudPage = defineComponent({
       }
     }
 
+    // Only the latest create, edit or view opens: a detail that returns after the user has
+    // asked for another record must not replace the dialog they are looking at.
+    let opening = 0
+
     // Without `detail` the dialogs open from the row at once.
     async function open(row?: Recordable) {
       if (props.mode === 'page') return row ? emit('edit', row) : emit('create')
+      const request = ++opening
       const record = row && props.api.detail ? await load(row) : row
-      if (row && !record) return
+      if (request !== opening || (row && !record)) return
       state.creating = !row
       editor.reset(record ?? {})
       state.editing = true
@@ -161,8 +166,9 @@ export const HsCrudPage = defineComponent({
 
     async function view(row: Recordable) {
       if (props.mode === 'page') return emit('view', row)
+      const request = ++opening
       const record = props.api.detail ? await load(row) : row
-      if (!record) return
+      if (request !== opening || !record) return
       viewer.reset(record)
       state.viewing = true
     }

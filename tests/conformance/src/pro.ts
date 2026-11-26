@@ -935,6 +935,28 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(onSelectionChange).toHaveBeenLastCalledWith([rows[1]])
       })
 
+      it('clears the selection when the rows change', async () => {
+        const onSelectionChange = vi.fn()
+        const { wrapper } = mountTable({}, { selection: true, onSelectionChange })
+        await flush()
+        await wrapper
+          .findAll('tbody input[type="checkbox"], tbody [role="checkbox"]')[1]
+          .trigger('click')
+        expect(onSelectionChange).toHaveBeenLastCalledWith([rows[1]])
+
+        // Batch actions must not act on rows the user no longer sees, nor on return to them.
+        await driver.changePage!(wrapper, 2)
+        await flush()
+        expect(onSelectionChange).toHaveBeenLastCalledWith([])
+        await driver.changePage!(wrapper, 1)
+        await flush()
+        expect(
+          wrapper.findAll(
+            'tbody input[type="checkbox"]:checked, tbody [role="checkbox"][aria-checked="true"]'
+          )
+        ).toHaveLength(0)
+      })
+
       it('sorts sortable columns through the controller and marks the sorted header', async () => {
         const { wrapper, request, state: table } = mountTable()
         await flush()

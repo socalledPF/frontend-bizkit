@@ -111,7 +111,21 @@ watch(
   { immediate: true }
 )
 
-function onChecked(_keys: unknown[], rows: Array<Recordable | undefined>) {
+// Selection is controlled so that it clears when the rows change (another page, a search, a
+// reload), as Element Plus does: NDataTable would keep the keys of rows no longer shown, and
+// batch actions would then act on rows the user cannot see.
+const checked = ref<Array<string | number>>([])
+watch(
+  () => props.table.list,
+  () => {
+    if (!checked.value.length) return
+    checked.value = []
+    emit('selection-change', [])
+  }
+)
+
+function onChecked(keys: Array<string | number>, rows: Array<Recordable | undefined>) {
+  checked.value = keys
   emit(
     'selection-change',
     rows.filter((row): row is Recordable => Boolean(row))
@@ -167,6 +181,7 @@ onUpdated(update)
       :summary="props.summary ? summary : undefined"
       :children-key="props.childrenKey"
       :expanded-row-keys="expanded"
+      :checked-row-keys="checked"
       @update:expanded-row-keys="expanded = $event"
       @update:checked-row-keys="onChecked"
       @update:sorter="onSorter"

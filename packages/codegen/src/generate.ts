@@ -159,21 +159,22 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
   const name = options.name ?? options.schema
   const variable = camel(name)
   const omit = new Set([...(options.omit ?? []), ...(preset === 'ruoyi' ? ruoyiAuditFields : [])])
-  const properties = Object.entries(source.properties ?? {})
+  const scalars = Object.entries(source.properties ?? {})
     .map(([prop, schema]) => [prop, resolveRef(options.document, schema)] as const)
-    // Read-only helpers without a description (RuoYi's `admin`) are not meant for people.
-    .filter(
-      ([prop, schema]) =>
-        !omit.has(prop) &&
-        isScalar(schema) &&
-        !(schema.readOnly && !schema.description && !schema.title)
-    )
-  if (!properties.length) throw new Error(`Schema "${options.schema}" has no scalar properties`)
+    .filter(([prop, schema]) => !omit.has(prop) && isScalar(schema))
+  // The key comes from every property: a server-generated `id` is read-only and often has no
+  // description, and missing it would make the first `*Id` (e.g. `deptId`) the key.
   const primaryKey =
     options.primaryKey ??
-    (properties.some(([prop]) => prop === 'id')
+    (scalars.some(([prop]) => prop === 'id')
       ? 'id'
-      : properties.find(([prop]) => /Id$/.test(prop))?.[0])
+      : scalars.find(([prop]) => /Id$/.test(prop))?.[0])
+  // Read-only helpers without a description (RuoYi's `admin`) are not meant for people.
+  const properties = scalars.filter(
+    ([prop, schema]) =>
+      prop === primaryKey || !(schema.readOnly && !schema.description && !schema.title)
+  )
+  if (!properties.length) throw new Error(`Schema "${options.schema}" has no scalar properties`)
   const required = new Set(source.required ?? [])
   const fields = properties.map(([prop, schema]) =>
     describeField(prop, schema, {

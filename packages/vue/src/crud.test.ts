@@ -302,6 +302,44 @@ describe('HsCrudPage actions', () => {
     expect(dialogs(wrapper)).toHaveLength(0)
   })
 
+  it('opens only what the user asked for last when an earlier detail returns late', async () => {
+    let finish: (record: User) => void = () => undefined
+    const calls = {
+      ...api(),
+      // Ada's detail is slow; Grace's returns at once.
+      detail: vi.fn((row: User) =>
+        row.id === 1 ? new Promise<User>((resolve) => (finish = resolve)) : Promise.resolve(row)
+      )
+    }
+    const { wrapper } = mountPage({ api: calls })
+    await flush()
+    const edit = (index: number) =>
+      wrapper.findAll('.row button').filter((candidate) => candidate.text() === 'Edit')[index]
+    const model = () => (dialogs(wrapper)[0].props('form') as FormController<User>).model
+
+    // Edit Ada, then Create before her detail returns: the dialog stays a new record.
+    await edit(0).trigger('click')
+    await button(wrapper, 'Create')!.trigger('click')
+    finish(rows[0])
+    await flush()
+    expect(dialogs(wrapper)[0].props('title')).toBe('New user')
+    expect(model().id).toBeUndefined()
+    ;(dialogs(wrapper)[0].props('form') as FormController<User>).setValue('name', 'Lin')
+    await dialogs(wrapper)[0].find('.submit').trigger('click')
+    await flush()
+    expect(calls.create).toHaveBeenCalledWith({ name: 'Lin' })
+    expect(calls.update).not.toHaveBeenCalled()
+
+    // Edit Ada, then Grace: Grace stays when Ada's detail arrives.
+    await edit(0).trigger('click')
+    await edit(1).trigger('click')
+    await flush()
+    finish(rows[0])
+    await flush()
+    expect(dialogs(wrapper)[0].props('title')).toBe('Edit user')
+    expect(model()).toMatchObject(rows[1])
+  })
+
   it('views the detail facet and loads editor options only when the editor opens', async () => {
     const roles = vi.fn(async () => [{ label: 'Admin', value: 'admin' }])
     const { wrapper } = mountPage({
