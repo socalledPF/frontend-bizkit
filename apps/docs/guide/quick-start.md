@@ -1,7 +1,7 @@
 # 快速开始
 
 ::: info 当前进度
-Phase 4 进行中：19 种内置字段与全部复合组件在 Element Plus、Naive UI 与 Vant 上可用；页面级组件 [`HsCrudPage`](./crud-page)、[脚手架与代码生成](./tooling)、权限、导出导入与 [RuoYi 适配](./ruoyi)均已提供。适配器契约为 v7。从 frontend-kit 迁移见[迁移指南](./migration)。
+19 种内置字段与全部复合组件在 Element Plus、Naive UI 与 Vant 上可用；页面级组件 [`HsCrudPage`](./crud-page)、[脚手架与代码生成](./tooling)、权限、导出导入与 [RuoYi 适配](./ruoyi)均已提供。适配器契约为 v7。接下来的计划见[路线图](./roadmap)，从 frontend-kit 迁移见[迁移指南](./migration)。
 :::
 
 ## 新建项目
@@ -30,6 +30,10 @@ pnpm add @hotshoe/vue @hotshoe/naive naive-ui
 pnpm add @hotshoe/vue @hotshoe/vant vant
 ```
 
+:::
+
+::: warning Naive UI 将停在契约 v7
+Naive UI 适配器在 0.2 及之前继续修复缺陷，之后不再随契约 v8 更新，新项目建议使用 Element Plus。原因与恢复条件见[路线图](./roadmap)的 M2。
 :::
 
 按需追加：`@hotshoe/request`（axios 请求客户端，peer 依赖 `axios`）、`@hotshoe/utils`（格式化、树、文件等工具）、`@hotshoe/theme`（主题 token 与各 UI 库的桥接）。

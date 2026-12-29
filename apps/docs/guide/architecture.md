@@ -31,7 +31,7 @@
 4. **依赖单向**：由 ESLint 规则（源码）和 `check:boundaries`（构建产物）双重保证。
 5. **每层封装都留逃生舱**：字段级插槽、`fieldProps` 透传、宿主注册自定义字段。
 6. **宿主能力注入**：字典、请求、反馈、主题都由宿主提供，不绑定路由、Store 或后端协议。
-7. **两个实现跑通再冻结契约**：Element Plus 与 Naive 都实现 Pro 组件后才冻结 v1（[ADR-0001](./adr-0001-adapter-architecture)）；此后凡是需要适配器改动的变化都升级版本并写 ADR，当前为 v4（见[契约](./contract)）。
+7. **两个实现跑通再冻结契约**：Element Plus 与 Naive 都实现 Pro 组件后才冻结 v1（[ADR-0001](./adr-0001-adapter-architecture)）；此后凡是需要适配器改动的变化都升级版本并写 ADR，当前为 v7（见[契约](./contract)）。
 
 ## 分层
 
