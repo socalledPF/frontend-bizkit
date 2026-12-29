@@ -61,15 +61,21 @@ export function withNpmAuth(run) {
   }
 }
 
-/** Whether `name@version` is on the registry; a package it has never seen is not. */
+/**
+ * Whether `name@version` is on the registry. Only a 404 means it is not; any other failure
+ * (network, rate limit, 5xx), which npm has already retried, is thrown: taking it for "not
+ * published" would publish an existing version again and stop the release halfway.
+ */
 export function isPublished(target) {
   try {
     const output = execFileSync('npm', ['view', target, 'version', '--registry', registry], {
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore']
+      stdio: ['ignore', 'pipe', 'pipe']
     })
     return output.trim() !== ''
-  } catch {
-    return false
+  } catch (error) {
+    const detail = String(error.stderr ?? '')
+    if (/\bE404\b/.test(detail)) return false
+    throw new Error(`Could not check ${target} on the registry:\n${detail.trim() || error}`)
   }
 }

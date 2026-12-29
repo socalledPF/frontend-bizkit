@@ -158,6 +158,25 @@ describe('useTable rows', () => {
   })
 })
 
+describe('useTable tree data', () => {
+  it('patches child rows, copying the rows above them', async () => {
+    const tree = (key: string) => [
+      { id: 1, status: '0', [key]: [{ id: 2, status: '0', [key]: [{ id: 3, status: '0' }] }] },
+      { id: 4, status: '0' }
+    ]
+    for (const key of ['children', 'items']) {
+      const table = useTable<any>({ request: async () => tree(key), childrenKey: key })
+      await flush()
+
+      const [root, other] = table.list
+      table.updateRow(root[key][0][key][0], { status: '1' })
+      expect(table.list[0][key][0]).toEqual({ id: 2, status: '0', [key]: [{ id: 3, status: '1' }] })
+      expect(table.list[0]).not.toBe(root)
+      expect(table.list[1]).toBe(other)
+    }
+  })
+})
+
 describe('useTable sorting', () => {
   it('sends the sort as RuoYi parameters and starts over on the first page', async () => {
     const request = vi.fn(async () => ({ rows: [], total: 0 }))

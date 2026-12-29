@@ -36,9 +36,14 @@ const itemsTotal = computed(() =>
   (detail.value?.items ?? []).reduce((sum, item) => sum + item.price * item.quantity, 0)
 )
 
+// Only the order asked for last opens: a slow answer must not replace a newer one.
+let opening = 0
 async function openDetail(row: Order) {
+  const current = ++opening
   try {
-    detail.value = await request.get<Order>(`/store/order/${row.orderId}`)
+    const order = await request.get<Order>(`/store/order/${row.orderId}`)
+    if (current !== opening) return
+    detail.value = order
     detailOpen.value = true
   } catch {
     // Reported by the request layer.

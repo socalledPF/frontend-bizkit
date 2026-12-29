@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Button, Popup } from 'vant'
-import type { Recordable } from '@hotshoe/shared'
-import { modalFormEmits, modalFormProps, useHotshoe } from '@hotshoe/vue'
+import { modalFormEmits, modalFormProps, useHotshoe, useModalForm } from '@hotshoe/vue'
 import { namedOverlay } from '../overlay'
 import ProForm from './ProForm.vue'
 
@@ -12,20 +11,7 @@ import ProForm from './ProForm.vue'
 const props = defineProps(modalFormProps)
 const emit = defineEmits(modalFormEmits)
 const { t } = useHotshoe()
-
-async function submit() {
-  let payload: Recordable = {}
-  // A rejected submit keeps the sheet open; the request layer reports the failure.
-  const saved = await props.form
-    .submit(async (values) => {
-      payload = values
-      await props.submit?.(values)
-    })
-    .catch(() => false)
-  if (!saved) return
-  emit('success', payload)
-  emit('update:open', false)
-}
+const { submit } = useModalForm(props, emit)
 </script>
 
 <template>

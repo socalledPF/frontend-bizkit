@@ -340,6 +340,30 @@ describe('HsCrudPage actions', () => {
     expect(model()).toMatchObject(rows[1])
   })
 
+  it('reports a slow save for what it saved, whatever is open by then', async () => {
+    let finish: () => void = () => undefined
+    const calls = {
+      ...api(),
+      update: vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    }
+    const { wrapper, message } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Edit')!.trigger('click')
+    await flush()
+    await dialogs(wrapper)[0].find('.submit').trigger('click')
+    await flush()
+    dialogs(wrapper)[0].vm.$emit('update:open', false)
+    await nextTick()
+    await button(wrapper, 'Create')!.trigger('click')
+    finish()
+    await flush()
+
+    expect(calls.create).not.toHaveBeenCalled()
+    expect(message).toHaveBeenLastCalledWith(expect.objectContaining({ content: 'Updated' }))
+    expect(calls.list).toHaveBeenCalledTimes(2)
+  })
+
   it('views the detail facet and loads editor options only when the editor opens', async () => {
     const roles = vi.fn(async () => [{ label: 'Admin', value: 'admin' }])
     const { wrapper } = mountPage({

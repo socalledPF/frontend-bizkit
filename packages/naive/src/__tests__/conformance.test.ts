@@ -12,6 +12,11 @@ const emitFrom = async (wrapper: VueWrapper, component: object, event: string, v
 runAdapterConformance(naiveAdapter, {
   selectOption: (wrapper, value) => emitFrom(wrapper, NSelect, 'update:value', value),
   selectOptions: (wrapper, values) => emitFrom(wrapper, NSelect, 'update:value', values),
+  async clearSelect(wrapper) {
+    // The icon only shows while hovering.
+    await wrapper.find('.n-base-selection').trigger('mouseenter')
+    await wrapper.find('.n-base-clear__clear').trigger('click')
+  },
   pickDate: (wrapper, value) => emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),
   pickDateRange: (wrapper, value) =>
     emitFrom(wrapper, NDatePicker, 'update:formatted-value', value),

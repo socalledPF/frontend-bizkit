@@ -195,6 +195,27 @@ describe('HsCrudForm', () => {
     expect(wrapper.find('[data-prop="name"]').text()).toBe('Name:Grace')
   })
 
+  it('keeps what the user typed when the parent re-renders an equal record', async () => {
+    const detail = vi.fn(async (row: User) => ({ ...row, name: 'Ada' }))
+    const tick = ref(0)
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h('div', { 'data-tick': tick.value }, [
+            h(HsCrudForm, { schema, api: { list: vi.fn(), detail }, record: { id: 1 } })
+          ])
+      }),
+      { global: { plugins: [kit()] } }
+    )
+    await flush()
+    wrapper.findComponent(ProForm).props('form').setValue('name', 'Typed')
+
+    tick.value++
+    await flush()
+    expect(detail).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[data-prop="name"]').text()).toBe('Name:Typed')
+  })
+
   it('keeps the page when saving fails', async () => {
     const update = vi.fn(async () => {
       throw new Error('409')

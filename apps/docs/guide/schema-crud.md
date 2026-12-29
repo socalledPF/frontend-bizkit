@@ -196,7 +196,7 @@ table.setSort({ prop: 'userName', order: 'asc' }) // undefined 取消排序
 
 ### 修改已加载的行
 
-表格与列表的行不是深度响应式的，直接改 `row.status` 不会刷新单元格。保存了某一行的值（例如行内状态开关）之后，用 `table.updateRow(row, { status: '1' })`（列表为 `list.updateRow`）以修改后的副本替换这一行，单元格、编辑弹窗与详情都会看到新值。
+表格与列表的行不是深度响应式的，直接改 `row.status` 不会刷新单元格。保存了某一行的值（例如行内状态开关）之后，用 `table.updateRow(row, { status: '1' })`（列表为 `list.updateRow`）以修改后的副本替换这一行，单元格、编辑弹窗与详情都会看到新值。树形数据的子行同样适用；子行不在 `children` 里时，给 `useTable` 传与 `HsProTable` 相同的 `childrenKey`。
 
 ## useList（移动端）
 

@@ -186,12 +186,18 @@ function connect<T>(source: RealtimeSource<T>, handlers: Handlers<T>, backoff: B
   function start() {
     if (closed) return
     if (!attempt) handlers.status('connecting')
-    teardown =
-      source.type === 'poll'
-        ? poll(source)
-        : source.type === 'websocket'
-          ? socket(source)
-          : events(source)
+    try {
+      teardown =
+        source.type === 'poll'
+          ? poll(source)
+          : source.type === 'websocket'
+            ? socket(source)
+            : events(source)
+    } catch (caught) {
+      // `url()` or the constructor failed, e.g. without a token while the session is renewed.
+      handlers.error(caught)
+      retry()
+    }
   }
 
   start()
@@ -258,6 +264,8 @@ export function createRealtimeHub<M = unknown>(
   const latest = new Map<string, { data: unknown; at: number }>()
   let connection: { close(): void } | undefined
   let subscribers = 0
+  // After close(), nothing reconnects on its own until a subscriber arrives or reconnect().
+  let stopped = false
 
   const hidden = () =>
     pauseWhenHidden && typeof document !== 'undefined' && document.visibilityState === 'hidden'
@@ -294,6 +302,7 @@ export function createRealtimeHub<M = unknown>(
   }
 
   function onVisibilityChange() {
+    if (stopped) return
     if (hidden()) shut('paused')
     else open()
   }
@@ -301,10 +310,11 @@ export function createRealtimeHub<M = unknown>(
   function subscribe(topic: string, listener: (data: unknown) => void) {
     const set = listeners.get(topic) ?? new Set()
     listeners.set(topic, set.add(listener))
-    if (++subscribers === 1) {
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', onVisibilityChange)
-      }
+    if (++subscribers === 1 && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange)
+    }
+    if (subscribers === 1 || stopped) {
+      stopped = false
       open()
     }
     return () => {
@@ -313,12 +323,19 @@ export function createRealtimeHub<M = unknown>(
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange)
       }
+      stopped = false
       shut('closed')
     }
   }
 
+  function close() {
+    stopped = true
+    shut('closed')
+  }
+
   function reconnect() {
     if (!subscribers) return
+    stopped = false
     shut('connecting')
     open()
   }
@@ -360,7 +377,7 @@ export function createRealtimeHub<M = unknown>(
     error,
     useTopic,
     reconnect,
-    close: () => shut('closed')
+    close
   }) as RealtimeHub
 }
 

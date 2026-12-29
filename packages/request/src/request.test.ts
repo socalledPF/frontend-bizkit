@@ -6,7 +6,7 @@ import {
   type InternalAxiosRequestConfig
 } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
-import { createRequest, isRequestCanceled, RequestError } from './index'
+import { createRequest, isRequestCanceled, RequestError, type RequestClient } from './index'
 
 function readHeader(config: InternalAxiosRequestConfig, name: string): string {
   const headers = config.headers as Record<string, string> & {
@@ -270,6 +270,88 @@ describe('@hotshoe/request', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
     expect(onError).not.toHaveBeenCalled()
   })
+
+  it('settles a request that was retried after an HTTP 401', async () => {
+    let pending = 0
+    const onRequest = vi.fn(() => void pending++)
+    const onSettled = vi.fn(() => void pending--)
+    const transport = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      if (readHeader(config, 'Authorization') === 'Bearer fresh') {
+        return {
+          data: { code: 200, data: 'ok' },
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          request: {}
+        }
+      }
+      const response = {
+        data: {},
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: {},
+        config,
+        request: {}
+      }
+      throw new AxiosError('unauthorized', 'ERR_BAD_REQUEST', config, {}, response)
+    })
+    const client = createRequest({
+      adapter: { getToken: () => 'old', refreshToken: async () => 'fresh', onRequest, onSettled },
+      axiosAdapter: transport as AxiosAdapter
+    })
+
+    await expect(client.get('/profile')).resolves.toBe('ok')
+    expect(onRequest).toHaveBeenCalledTimes(2)
+    expect(pending).toBe(0)
+
+    transport.mockImplementation(async (config: InternalAxiosRequestConfig) => {
+      const response = {
+        data: {},
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: {},
+        config,
+        request: {}
+      }
+      throw new AxiosError('unauthorized', 'ERR_BAD_REQUEST', config, {}, response)
+    })
+    await expect(client.get('/profile')).rejects.toMatchObject({ status: 401 })
+    expect(onRequest).toHaveBeenCalledTimes(4)
+    expect(pending).toBe(0)
+  })
+
+  it.each(['HTTP status', 'business code'])(
+    'ends the session when the refresh request itself is unauthorized by %s',
+    async (kind) => {
+      const onUnauthorized = vi.fn()
+      const transport = vi.fn(async (config: InternalAxiosRequestConfig) => {
+        const response = {
+          data: { code: 401, msg: 'expired' },
+          status: kind === 'HTTP status' ? 401 : 200,
+          statusText: '',
+          headers: {},
+          config,
+          request: {}
+        }
+        if (response.status === 200) return response
+        throw new AxiosError('unauthorized', 'ERR_BAD_REQUEST', config, {}, response)
+      })
+      const client: RequestClient = createRequest({
+        adapter: {
+          getToken: () => 'old',
+          refreshToken: async () => client.post<string>('/auth/refresh'),
+          onUnauthorized
+        },
+        axiosAdapter: transport as AxiosAdapter
+      })
+
+      const results = await Promise.allSettled([client.get('/a'), client.get('/b')])
+      expect(results.map(({ status }) => status)).toEqual(['rejected', 'rejected'])
+      expect(onUnauthorized).toHaveBeenCalled()
+      expect(transport.mock.calls.filter(([{ url }]) => url === '/auth/refresh')).toHaveLength(1)
+    }
+  )
 
   it('parses business errors embedded in Blob downloads', async () => {
     const payload = new Blob([JSON.stringify({ code: 500, msg: '导出失败' })], {

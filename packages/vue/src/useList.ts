@@ -1,7 +1,9 @@
 import { reactive, ref, shallowRef } from 'vue'
 import type { MaybePromise, PageResult, Recordable } from '@hotshoe/shared'
+import { isEqualValue } from '@hotshoe/core'
 import {
   patchRow,
+  readPageTotal,
   resolvePageResult,
   ruoyiSortParams,
   type TableFieldMap,
@@ -65,6 +67,7 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
   const error = shallowRef<unknown>()
   const sort = shallowRef<TableSort | undefined>(options.defaultSort)
   let page = 0
+  let lastPage: T[] = []
   let controller: AbortController | undefined
   let sequence = 0
 
@@ -93,10 +96,19 @@ export function useList<T = Recordable>(options: UseListOptions<T>): ListControl
       const response = await options.request(params, { signal: controller?.signal })
       if (id !== sequence) return
       const result = options.responseAdapter?.(response) ?? resolvePageResult<T>(response, fieldMap)
-      list.value = append ? [...list.value, ...result.list] : result.list
+      const counted =
+        Boolean(options.responseAdapter) || readPageTotal(response, fieldMap) !== undefined
+      // Without a total only the pages themselves tell where the list ends: at one that is not
+      // full, or where the backend ignores paging and answers with every row each time (more than
+      // a page, or the same page again).
+      const repeated = !counted && append && isEqualValue(result.list, lastPage)
+      lastPage = result.list
+      if (!repeated) list.value = append ? [...list.value, ...result.list] : result.list
       total.value = result.total
       page = pageNum
-      finished.value = result.list.length < pageSize || list.value.length >= result.total
+      finished.value = counted
+        ? result.list.length < pageSize || list.value.length >= result.total
+        : repeated || result.list.length !== pageSize
     } catch (caught) {
       if (id !== sequence) return
       error.value = caught

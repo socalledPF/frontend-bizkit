@@ -64,7 +64,11 @@ let settle: ReturnType<typeof setTimeout> | undefined
 
 function step() {
   if (paused.value || sliding.value || !scrolling.value) return
-  const advance = () => (offset.value = (offset.value + 1) % props.rows.length)
+  const advance = () => {
+    // The rows may have gone while the board was sliding.
+    const count = props.rows.length
+    offset.value = count ? (offset.value + 1) % count : 0
+  }
   if (reducedMotion()) {
     advance()
     return

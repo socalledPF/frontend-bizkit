@@ -20,8 +20,10 @@ concurrency:
 
 jobs:
   publish:
-    # Trusted publishing checks the workflow file but not the branch, so only main may publish.
-    # The repository is private, where GitHub Free has no environments to guard this instead.
+    # Stops a run started from another branch by mistake. It cannot stop someone with write
+    # access, who can drop this line on a branch: trusted publishing checks only the workflow
+    # filename, so that takes an environment limited to main, which GitHub Free lacks for private
+    # repositories (see apps/docs/guide/publishing.md).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

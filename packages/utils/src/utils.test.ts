@@ -62,12 +62,52 @@ describe('@hotshoe/utils', () => {
     expect(formatCompact(-250_000_000, { precision: 2 })).toBe('-2.5亿')
     expect(formatCompact(12_900, { locale: 'en-US' })).toBe('12.9K')
     expect(formatCompact(3_200_000_000, { locale: 'en-US' })).toBe('3.2B')
-    expect(formatCompact(999.5, { locale: 'en-US', precision: 0 })).toBe('1,000')
+    expect(formatCompact(999.5, { locale: 'en-US', precision: 0 })).toBe('1K')
     expect(formatCompact(null, { nullText: '--' })).toBe('--')
     expect(formatCompact('x', { nullText: '--' })).toBe('--')
     // Shares the unit picked for another magnitude.
     expect(formatCompact(9_139, { scaleBy: 12_000 })).toBe('0.9万')
     expect(formatCompact(9_139, { scaleBy: 9_999 })).toBe('9,139')
+  })
+
+  it('moves to the next unit when rounding reaches it', () => {
+    expect(formatCompact(99_999_999)).toBe('1亿')
+    expect(formatCompact(9_999.99)).toBe('1万')
+    expect(formatCompact(9_940)).toBe('9,940')
+    expect(formatCompact(999_999, { locale: 'en-US' })).toBe('1M')
+    expect(formatCompact(-99_999_999)).toBe('-1亿')
+  })
+
+  it('drops the sign of values that round to zero', () => {
+    expect(formatMoney(-0.001)).toBe('0.00')
+    expect(formatMoney(-0.004, { prefix: '¥' })).toBe('¥0.00')
+    expect(formatMoney(-0.005)).toBe('-0.01')
+    expect(formatPercent(-0.00001)).toBe('0.00%')
+    expect(formatPercent(-0.001, { precision: 1 })).toBe('-0.1%')
+    expect(formatCompact(-0.01)).toBe('0')
+    // Half a step rounds away from zero on both sides.
+    expect(formatCompact(-0.05)).toBe('-0.1')
+    expect(formatCompact(-500, { scaleBy: 12_000 })).toBe('-0.1万')
+  })
+
+  it("keeps the year of a placeholder date, e.g. .NET's 0001-01-01", () => {
+    expect(formatDate('0001-01-01', 'YYYY-MM-DD')).toBe('0001-01-01')
+    expect(formatDate('0099-12-31')).toBe('0099-12-31 00:00:00')
+  })
+
+  it('reads a date without a time as that day in the local timezone', () => {
+    const timezone = process.env.TZ
+    process.env.TZ = 'America/New_York'
+    try {
+      expect(formatDate('2024-01-01', 'YYYY-MM-DD')).toBe('2024-01-01')
+      expect(formatDate('2024-01-01')).toBe('2024-01-01 00:00:00')
+      expect(formatDate('2024-03', 'YYYY-MM-DD')).toBe('2024-03-01')
+      expect(formatDate('2024-01-01 08:30:00')).toBe('2024-01-01 08:30:00')
+      expect(formatDate('2024-01-01T08:30:00Z')).toBe('2024-01-01 03:30:00')
+      expect(formatDate('2024-13-45')).toBe('')
+    } finally {
+      process.env.TZ = timezone
+    }
   })
 
   it('converts list and tree structures', () => {

@@ -73,6 +73,24 @@ describe('useList', () => {
     expect(list).toMatchObject({ list: [1, 2, 3], total: 3, finished: true })
   })
 
+  it('keeps loading full pages when the backend sends no total', async () => {
+    const rows = Array.from({ length: 25 }, (_, index) => index + 1)
+    const request = vi.fn(async ({ pageNum }: Record<string, unknown>) => {
+      const page = rows.slice((Number(pageNum) - 1) * 10, Number(pageNum) * 10)
+      return Number(pageNum) % 2 ? page : { data: page }
+    })
+    const list = useList<number>({ request, pageSize: 10 })
+    await flush()
+    expect(list.finished).toBe(false)
+
+    await list.loadMore()
+    expect(list.finished).toBe(false)
+    await list.loadMore()
+    expect(list.list).toEqual(rows)
+    expect(list.finished).toBe(true)
+    expect(request).toHaveBeenCalledTimes(3)
+  })
+
   it('captures failures, lets the next loadMore retry and drops superseded responses', async () => {
     const onError = vi.fn()
     let fail = true
@@ -153,5 +171,25 @@ describe('useList sorting and rows', () => {
       expect.objectContaining({ sort: 'name,desc' }),
       expect.anything()
     )
+  })
+
+  it('ends when a backend without a total answers with every row each time', async () => {
+    const departments = (count: number) => Array.from({ length: count }, (_, id) => ({ id }))
+
+    // More than a page: the first answer already holds everything.
+    const longer = vi.fn(async () => departments(25))
+    const list = useList({ request: longer, pageSize: 10 })
+    await flush()
+    await list.loadMore()
+    expect(list).toMatchObject({ finished: true, list: departments(25) })
+    expect(longer).toHaveBeenCalledTimes(1)
+
+    // Exactly a page looks like a full one until it comes back again.
+    const exact = vi.fn(async () => ({ data: departments(10) }))
+    const page = useList({ request: exact, pageSize: 10 })
+    await flush()
+    expect(page.finished).toBe(false)
+    await page.loadMore()
+    expect(page).toMatchObject({ finished: true, list: departments(10) })
   })
 })

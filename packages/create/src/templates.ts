@@ -138,7 +138,9 @@ export const request = createRequest({
   timeout: 10_000,
   adapter: ruoyiRequestAdapter({
     getToken,
-    onUnauthorized: () => location.assign('/login'),
+    // The template has no login page: send the user to yours here. Until then, sign in to RuoYi
+    // and copy its token into localStorage.
+    onUnauthorized: () => console.warn('RuoYi answered 401: set Admin-Token in localStorage.'),
     onError: (message) => console.error(message)
   })
 })

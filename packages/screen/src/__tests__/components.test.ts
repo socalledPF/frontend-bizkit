@@ -476,6 +476,26 @@ describe('HsGauge', () => {
   })
 })
 
+describe('HsScrollBoard without rows', () => {
+  it('carries on after its rows disappear during a slide', async () => {
+    vi.useFakeTimers()
+    const rows = Array.from({ length: 8 }, (_, index) => ({ name: `站点${index}` }))
+    const wrapper = mount(HsScrollBoard, {
+      props: { columns: [{ key: 'name', label: '站点' }], rows, visibleRows: 3, interval: 1000 }
+    })
+    const names = () => wrapper.findAll('[data-index]').map((row) => row.text())
+
+    await vi.advanceTimersByTimeAsync(1000)
+    await wrapper.setProps({ rows: [] })
+    await vi.advanceTimersByTimeAsync(480)
+    expect(names()).toEqual([])
+
+    await wrapper.setProps({ rows })
+    expect(names()).toEqual(['站点0', '站点1', '站点2', '站点3'])
+    wrapper.unmount()
+  })
+})
+
 describe('HsGeoMap', () => {
   const feature = (name: string) => ({
     type: 'FeatureCollection',

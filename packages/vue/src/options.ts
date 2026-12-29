@@ -72,6 +72,11 @@ export function useFieldOptions<M>(fields: OptionField<M>[], model: M, kit: Hots
       const field = fields.find((candidate) => candidate.prop === prop)
       if (!field) return
       requested.add(prop)
+      // The current options belong to the previous value of a dependency: never offer them while
+      // the new ones load, or after loading them failed. Dictionaries do not depend on the model.
+      if (!field.dict && typeof field.options === 'function') {
+        state[prop] = { options: [], loading: true }
+      }
       void load(field)
     }
   }

@@ -1,6 +1,9 @@
 import { reactive, ref, shallowRef, toRaw } from 'vue'
 import type { MaybePromise, PageResult, Recordable } from '@hotshoe/shared'
 
+const isRecord = (value: unknown): value is Recordable =>
+  Boolean(value) && typeof value === 'object'
+
 export interface TableFieldMap {
   /** Request parameter names; default `pageNum` / `pageSize`. */
   pageNum?: string
@@ -27,12 +30,21 @@ export const ruoyiSortParams = ({ prop, order }: TableSort): Recordable => ({
 })
 
 /**
- * `list` with `row` replaced by a copy carrying `patch`, so views of the rows re-render. UI
+ * `list` with `row` replaced by a copy carrying `patch`, so views of the rows re-render. A child
+ * row of tree data is found under `childrenKey`, and the rows above it are copied too. UI
  * libraries may hand slots a reactive proxy of the row, so rows are compared unwrapped.
  */
-export function patchRow<T>(list: T[], row: T, patch: Partial<T>): T[] {
+export function patchRow<T>(list: T[], row: T, patch: Partial<T>, childrenKey = 'children'): T[] {
   const target = toRaw(row)
-  return list.map((item) => (toRaw(item) === target ? { ...item, ...patch } : item))
+  return list.map((item) => {
+    if (toRaw(item) === target) return { ...item, ...patch }
+    const children = isRecord(item) ? item[childrenKey] : undefined
+    if (!Array.isArray(children)) return item
+    const patched = patchRow<unknown>(children, row, patch as object, childrenKey)
+    return patched.some((child, index) => child !== children[index])
+      ? { ...item, [childrenKey]: patched }
+      : item
+  })
 }
 
 export interface UseTableOptions<T> {
@@ -46,6 +58,8 @@ export interface UseTableOptions<T> {
   defaultSort?: TableSort
   /** Request parameters for a sort; default RuoYi's `{ orderByColumn: prop, isAsc: order }`. */
   sortParams?: (sort: TableSort) => Recordable
+  /** Where rows of tree data keep their children, as on `HsProTable`; default `children`. */
+  childrenKey?: string
   /** Keep the current rows when a load fails; defaults to true. */
   keepDataOnError?: boolean
   onError?: (error: unknown) => void
@@ -77,9 +91,6 @@ export interface TableController<T = Recordable> {
   cancel(): void
 }
 
-const isRecord = (value: unknown): value is Recordable =>
-  Boolean(value) && typeof value === 'object'
-
 export function resolvePageResult<T>(
   response: unknown,
   fieldMap: TableFieldMap = {}
@@ -88,15 +99,22 @@ export function resolvePageResult<T>(
   const source = isRecord(response) ? response : {}
   const data = isRecord(source.data) ? source.data : {}
   const listKey = fieldMap.list ?? 'rows'
-  const totalKey = fieldMap.total ?? 'total'
   const listValue = source[listKey] ?? data[listKey] ?? source.list ?? data.list
   const list = Array.isArray(listValue)
     ? (listValue as T[])
     : Array.isArray(source.data)
       ? (source.data as T[])
       : []
-  const total = Number(source[totalKey] ?? data[totalKey])
-  return { list, total: Number.isFinite(total) ? total : list.length, raw: response }
+  return { list, total: readPageTotal(response, fieldMap) ?? list.length, raw: response }
+}
+
+/** The total the backend reported, or `undefined` when the response has none. */
+export function readPageTotal(response: unknown, fieldMap: TableFieldMap = {}) {
+  if (!isRecord(response)) return undefined
+  const data = isRecord(response.data) ? response.data : {}
+  const totalKey = fieldMap.total ?? 'total'
+  const total = Number(response[totalKey] ?? data[totalKey])
+  return Number.isFinite(total) ? total : undefined
 }
 
 export function useTable<T = Recordable>(options: UseTableOptions<T>): TableController<T> {
@@ -180,7 +198,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
       return load()
     },
     updateRow(row: T, patch: Partial<T>) {
-      list.value = patchRow(list.value, row, patch)
+      list.value = patchRow(list.value, row, patch, options.childrenKey)
     },
     cancel
   })

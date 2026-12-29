@@ -9,6 +9,7 @@ import type {
   Recordable,
   SchemaView
 } from '@hotshoe/shared'
+import { isPlainObject } from '@hotshoe/utils'
 import { asRow, cloneValue, isEmptyValue } from './value'
 
 /** Identity helper that pins the model type so `prop` is checked against it. */
@@ -111,6 +112,16 @@ export function createModel<M extends object = Recordable>(
   return model as M
 }
 
+const mergeValues = (current: unknown, next: unknown): unknown =>
+  isPlainObject(current) && isPlainObject(next)
+    ? {
+        ...current,
+        ...Object.fromEntries(
+          Object.entries(next).map(([key, value]) => [key, mergeValues(current[key], value)])
+        )
+      }
+    : next
+
 export interface PayloadOptions {
   /** Drop empty values, e.g. for query parameters. */
   omitEmpty?: boolean
@@ -126,6 +137,10 @@ export function buildPayload<M extends object>(
   options: PayloadOptions = {}
 ): Recordable {
   const payload = cloneValue(model) as Recordable
+  // Transforms that write into the same object (RuoYi's date ranges all go into `params`) add
+  // their keys to what an earlier one wrote. The model's own value they replace: keys a transform
+  // leaves out of it are left out on purpose.
+  const written = new Set<string>()
   for (const field of fields) {
     // Each row of a sub table drops its hidden cells and transforms the others.
     if (field.columns && Array.isArray(payload[field.prop])) {
@@ -139,7 +154,11 @@ export function buildPayload<M extends object>(
       delete payload[field.prop]
     } else if (field.transform) {
       delete payload[field.prop]
-      Object.assign(payload, field.transform(value, model))
+      // A transform without a return value (JavaScript hosts) adds nothing.
+      for (const [key, next] of Object.entries(field.transform(value, model) ?? {})) {
+        payload[key] = written.has(key) ? mergeValues(payload[key], next) : next
+        written.add(key)
+      }
     }
   }
   if (options.omitEmpty) {

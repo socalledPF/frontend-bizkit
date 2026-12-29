@@ -1,17 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 import { Field } from 'vant'
 import { fieldComponentEmits, fieldComponentProps, useDisplayText } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
 const text = useDisplayText(props, 'number')
-const value = computed(() => (props.modelValue == null ? '' : String(props.modelValue)))
 
 // Field type="number" yields strings; the contract carries numbers, or null when cleared.
-function update(input: string) {
+const format = (value: unknown) => (value == null ? '' : String(value))
+const parse = (input: string) => {
   const number = Number(input)
-  emit('update:modelValue', input === '' || Number.isNaN(number) ? null : number)
+  return input === '' || Number.isNaN(number) ? null : number
+}
+// What the user has typed so far: `1.` and `1.0` are the number 1 on the way to 1.7, so the
+// model only replaces the text when it holds another number.
+const draft = ref(format(props.modelValue))
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (parse(draft.value) !== parse(format(value))) draft.value = format(value)
+  }
+)
+
+function update(input: string) {
+  draft.value = input
+  emit('update:modelValue', parse(input))
 }
 </script>
 
@@ -21,11 +35,12 @@ function update(input: string) {
     v-else
     type="number"
     v-bind="props.fieldProps"
-    :model-value="value"
+    :model-value="draft"
     :placeholder="props.placeholder"
     :label="props.label"
     label-class="hs-sr-only"
     :disabled="props.disabled"
     @update:model-value="update"
+    @blur="draft = format(parse(draft))"
   />
 </template>

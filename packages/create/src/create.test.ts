@@ -41,6 +41,9 @@ describe('renderProject', () => {
     expect(files['src/main.ts']).toContain('naiveAdapter()')
     expect(files['src/main.ts']).not.toContain('index.css')
     expect(files['src/hotshoe.ts']).toContain('ruoyiDictLoader(request)')
+    // The template has no login page: navigating to one would load the same page, and its 401, again.
+    expect(files['src/hotshoe.ts']).toContain('onUnauthorized')
+    expect(files['src/hotshoe.ts']).not.toContain('location')
     expect(files['src/views/user/schema.ts']).toContain('ruoyiDateRange()')
     expect(files['src/views/user/api.ts']).toContain('ruoyiExport')
   })

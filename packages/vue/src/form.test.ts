@@ -144,6 +144,36 @@ describe('useForm state', () => {
     ])
   })
 
+  it('never offers the options of the previous choice', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const options = vi.fn(async ({ model }: { model: { province: string } }) => {
+      if (model.province === 'hn') throw new Error('timeout')
+      return [{ label: `${model.province} city`, value: 1 }]
+    })
+    const form = setup({
+      schema: defineSchema<{ province: string; city?: number }>([
+        { prop: 'province', label: '省' },
+        {
+          prop: 'city',
+          label: '市',
+          valueType: 'select',
+          dependencies: ['province'],
+          options: options as never
+        }
+      ]),
+      initialValues: { province: 'gd' }
+    })
+    const city = () => form.fields[1]
+    city()
+    await flush()
+    expect(city().options).toEqual([{ label: 'gd city', value: 1 }])
+
+    form.setValue('province', 'hn')
+    expect(city()).toMatchObject({ options: [], optionsLoading: true })
+    await flush()
+    expect(city()).toMatchObject({ options: [], optionsLoading: false })
+  })
+
   it('keeps dependent values written together by reset and setValues', async () => {
     const form = setup({ schema: userSchema() })
 
@@ -268,7 +298,8 @@ describe('useForm submit and reset', () => {
     let release!: () => void
     handler.mockImplementation(() => new Promise<void>((resolve) => (release = resolve)))
     const running = form.submit(handler)
-    await vi.waitFor(() => expect(form.submitting).toBe(true))
+    await vi.waitFor(() => expect(handler).toHaveBeenCalled())
+    expect(form.submitting).toBe(true)
     expect(await form.submit(handler)).toBe(false)
     release()
 
@@ -283,6 +314,62 @@ describe('useForm submit and reset', () => {
       start: '2026-01-01',
       end: '2026-01-31'
     })
+  })
+
+  it('ignores a second submit while an async rule is still checking', async () => {
+    let release!: (valid: boolean) => void
+    const form = setup({
+      schema: defineSchema<{ name: string }>([
+        {
+          prop: 'name',
+          label: 'Name',
+          rules: [{ validator: () => new Promise<boolean>((resolve) => (release = resolve)) }]
+        }
+      ]),
+      initialValues: { name: 'Ada' }
+    })
+    const handler = vi.fn()
+
+    const first = form.submit(handler)
+    expect(form.submitting).toBe(true)
+    expect(await form.submit(handler)).toBe(false)
+    release(true)
+
+    expect(await first).toBe(true)
+    expect(handler).toHaveBeenCalledTimes(1)
+    expect(form.submitting).toBe(false)
+  })
+
+  it('submits what the user submitted, not what the form holds after an async rule', async () => {
+    let release!: (valid: boolean) => void
+    const form = setup({
+      schema: defineSchema<{ id?: number; name: string }>([
+        {
+          prop: 'name',
+          label: 'Name',
+          rules: [{ validator: () => new Promise<boolean>((resolve) => (release = resolve)) }]
+        }
+      ]),
+      initialValues: { name: 'Ada' }
+    })
+    const handler = vi.fn()
+
+    // Typing on while the rule runs: nothing validated the new text.
+    const typed = form.submit(handler)
+    const releaseTyped = release
+    form.setValue('name', 'Ada!')
+    releaseTyped(true)
+    expect(await typed).toBe(true)
+    expect(handler).toHaveBeenLastCalledWith({ name: 'Ada' })
+
+    // Opening another record meanwhile drops the submit.
+    const dropped = form.submit(handler)
+    const releaseDropped = release
+    form.reset({ id: 7, name: 'Bob' })
+    releaseDropped(true)
+    expect(await dropped).toBe(false)
+    expect(handler).toHaveBeenCalledTimes(1)
+    expect(form.submitting).toBe(false)
   })
 
   it('propagates handler errors and resets the submitting flag', async () => {

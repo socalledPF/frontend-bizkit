@@ -289,6 +289,58 @@ describe('createRealtimeHub', () => {
     expect(FakeSocket.all).toHaveLength(3)
   })
 
+  it('stays closed through visibility changes until a widget subscribes again', () => {
+    const hub = createRealtimeHub(socket())
+    const scope = effectScope()
+    scope.run(() => hub.useTopic('orders'))
+    FakeSocket.all[0].open()
+
+    hub.close()
+    setVisibility('hidden')
+    setVisibility('visible')
+    expect(FakeSocket.all).toHaveLength(1)
+    expect(hub.status).toBe('closed')
+
+    // Another widget is still subscribed: the newcomer connects the hub again.
+    const later = effectScope()
+    later.run(() => hub.useTopic('visitors'))
+    expect(FakeSocket.all).toHaveLength(2)
+    expect(hub.status).toBe('connecting')
+    scope.stop()
+    later.stop()
+    expect(FakeSocket.all[1].closed).toBe(true)
+  })
+
+  it('keeps retrying when the url cannot be built', async () => {
+    let token: string | undefined
+    const url = vi.fn(() => {
+      if (!token) throw new Error('no token')
+      return `wss://screen/live?token=${token}`
+    })
+    const hub = createRealtimeHub(socket({ url }), { backoff: { initial: 100, factor: 1 } })
+    const scope = effectScope()
+    // Not thrown into the setup of the component that subscribes.
+    scope.run(() => hub.useTopic('orders'))
+    expect(hub.status).toBe('reconnecting')
+    expect(hub.error).toEqual(new Error('no token'))
+
+    await vi.advanceTimersByTimeAsync(100)
+    expect(url).toHaveBeenCalledTimes(2)
+    token = 'a'
+    await vi.advanceTimersByTimeAsync(100)
+    expect(FakeSocket.all.map((ws) => ws.url)).toEqual(['wss://screen/live?token=a'])
+    FakeSocket.all[0].open()
+
+    // The same after a drop, from the retry timer.
+    token = undefined
+    FakeSocket.all[0].drop()
+    await vi.advanceTimersByTimeAsync(100)
+    token = 'b'
+    await vi.advanceTimersByTimeAsync(100)
+    expect(FakeSocket.all.at(-1)!.url).toBe('wss://screen/live?token=b')
+    scope.stop()
+  })
+
   it('starts paused on a hidden page unless told to keep running', () => {
     setVisibility('hidden')
     const scope = effectScope()

@@ -23,7 +23,7 @@ const value = computed(
     :aria-label="props.label"
     :disabled="props.disabled"
     :loading="props.loading"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="emit('update:modelValue', $event ?? null)"
   >
     <ElOption
       v-for="option in props.options"

@@ -47,7 +47,11 @@ app.use(
 )
 ```
 
-会话过期（`code` 401 或 HTTP 401）时只调用 `onUnauthorized`，不再调用 `onError`，避免每个失败的请求各弹一条提示。会话过期时往往有多个请求同时失败；若要像 RuoYi 一样弹出“重新登录”确认框，用一个标记只弹一次，并且不要在 `onUnauthorized` 里等待用户的选择（请求会在它结束后才失败）：
+会话过期（`code` 401 或 HTTP 401）时只调用 `onUnauthorized`，不再调用 `onError`，避免每个失败的请求各弹一条提示。会话过期时往往有多个请求同时失败；若要像 RuoYi 一样弹出“重新登录”确认框，用一个标记只弹一次，并且不要在 `onUnauthorized` 里等待用户的选择（请求会在它结束后才失败）。
+
+配置了 `refreshToken` 时，可以在里面用同一个 `request` 请求刷新接口（`refreshToken: () => request.post('/auth/refresh')`）：这个请求自己返回 401 时不会再次刷新，而是按会话过期处理。要在第一个 `await` 之前发出它；如果必须先等待别的操作，请改用另一个请求实例，否则它会一直等待自己。
+
+弹出“重新登录”确认框的写法：
 
 ```ts
 let relogin = false
@@ -68,14 +72,14 @@ function onUnauthorized() {
 }
 ```
 
-| 函数                  | 作用                                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------- |
-| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；其余选项原样合并                                                       |
-| `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                        |
-| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应 |
-| `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                           |
-| `ruoyiDateRange`      | 日期范围 → `params[beginTime]` / `params[endTime]`                                                       |
-| `ruoyiExport`         | 以表单编码 POST 查询条件并下载，配合 `useDownload`                                                       |
+| 函数                  | 作用                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；其余选项原样合并                                                                                                      |
+| `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                                                                       |
+| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应                                                |
+| `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                                                                          |
+| `ruoyiDateRange`      | 日期范围 → `params[beginTime]` / `params[endTime]`；键名可传入，如 `ruoyiDateRange('beginLoginTime', 'endLoginTime')`，几个字段都写入 `params` 时会合并 |
+| `ruoyiExport`         | 以表单编码 POST 查询条件并下载，配合 `useDownload`                                                                                                      |
 
 ## 列表页
 

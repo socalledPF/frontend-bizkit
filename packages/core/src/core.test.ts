@@ -226,6 +226,59 @@ describe('buildPayload', () => {
     })
   })
 
+  it('merges the objects that several transforms write into', () => {
+    const range = (begin: string, end: string) => (value: unknown) => {
+      const [start, finish] = value as [string, string]
+      return { params: { [begin]: start, [end]: finish } }
+    }
+    const fields = defineSchema<{ createTime: string[]; loginDate: string[] }>([
+      {
+        prop: 'createTime',
+        label: '创建时间',
+        transform: range('beginCreateTime', 'endCreateTime')
+      },
+      { prop: 'loginDate', label: '登录时间', transform: range('beginLoginDate', 'endLoginDate') }
+    ])
+
+    expect(
+      buildPayload(fields, {
+        createTime: ['2026-01-01', '2026-01-31'],
+        loginDate: ['2026-02-01', '2026-02-28']
+      })
+    ).toEqual({
+      params: {
+        beginCreateTime: '2026-01-01',
+        endCreateTime: '2026-01-31',
+        beginLoginDate: '2026-02-01',
+        endLoginDate: '2026-02-28'
+      }
+    })
+  })
+
+  it('replaces an object of the model by what a transform writes in its place', () => {
+    const fields = defineSchema<{ region: string; address?: Record<string, string> }>([
+      {
+        prop: 'region',
+        label: '地区',
+        transform: (value) => ({ address: { province: String(value) } })
+      }
+    ])
+
+    // The old city belongs to the old province.
+    expect(buildPayload(fields, { region: 'C', address: { province: 'A', city: 'B' } })).toEqual({
+      address: { province: 'C' }
+    })
+  })
+
+  it('accepts a transform that returns nothing', () => {
+    const fields = defineSchema<{ name: string; period: string[] | null }>([
+      { prop: 'name', label: '名称' },
+      { prop: 'period', label: '周期', transform: () => undefined as never }
+    ])
+
+    expect(buildPayload(fields, { name: 'Ada', period: null })).toEqual({ name: 'Ada' })
+  })
+
   it('omits empty values on request', () => {
     const model = createModel(schema, { name: '', tags: [] })
 

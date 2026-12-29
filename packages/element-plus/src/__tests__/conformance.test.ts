@@ -18,6 +18,11 @@ const emitFrom = async (wrapper: VueWrapper, component: object, value: unknown) 
 runAdapterConformance(elementPlusAdapter, {
   selectOption: (wrapper, value) => emitFrom(wrapper, ElSelect, value),
   selectOptions: (wrapper, values) => emitFrom(wrapper, ElSelect, values),
+  async clearSelect(wrapper) {
+    // The icon only shows while hovering.
+    await wrapper.findComponent(ElSelect).trigger('mouseenter')
+    await wrapper.find('.el-select__clear').trigger('click')
+  },
   pickDate: (wrapper, value) => emitFrom(wrapper, ElDatePicker, value),
   pickDateRange: (wrapper, value) => emitFrom(wrapper, ElDatePicker, value),
   pickDatetime: (wrapper, value) => emitFrom(wrapper, ElDatePicker, value),

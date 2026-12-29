@@ -23,6 +23,12 @@ export interface RequestAdapter {
    * show a re-login prompt without awaiting the user's answer.
    */
   onUnauthorized?: (payload: unknown) => MaybePromise<void>
+  /**
+   * Renews an expired session; the failed requests are then sent again with the new token. It may
+   * post through this client: a 401 on a request it makes before its first `await` ends the
+   * session. One made later is treated like any other and would wait for the refresh it is part
+   * of, so send that through another client.
+   */
   refreshToken?: (payload: unknown) => MaybePromise<string | null | undefined>
   shouldRefreshToken?: (payload: unknown) => boolean
   requestIdHeader?: string | false
@@ -201,6 +207,10 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
   const settled = new WeakSet<object>()
   const notifiedErrors = new WeakSet<object>()
   let refreshTask: Promise<string | null | undefined> | undefined
+  // The requests `refreshToken` makes through this client: refreshing again for one of them would
+  // wait for itself forever.
+  let callingRefresh = false
+  const refreshRequests = new WeakSet<object>()
 
   const getContext = (config: AxiosRequestConfig): RequestLifecycleContext => {
     const existing = contexts.get(config as object)
@@ -246,12 +256,27 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
     })
   }
 
+  const startRefresh = async (
+    refresh: NonNullable<typeof adapter.refreshToken>,
+    payload: unknown
+  ) => {
+    let task: ReturnType<typeof refresh>
+    callingRefresh = true
+    try {
+      task = refresh(payload)
+    } finally {
+      callingRefresh = false
+    }
+    return task
+  }
+
   const refreshAndRetry = async (
     response: AxiosResponse,
     payload: unknown
   ): Promise<{ retried: boolean; value?: unknown }> => {
     const config = response.config as RefreshableRequestConfig
-    if (!adapter.refreshToken || config[TOKEN_REFRESH_RETRIED]) return { retried: false }
+    if (!adapter.refreshToken || config[TOKEN_REFRESH_RETRIED] || refreshRequests.has(config))
+      return { retried: false }
     if (adapter.shouldRefreshToken && !adapter.shouldRefreshToken(payload))
       return { retried: false }
     config[TOKEN_REFRESH_RETRIED] = true
@@ -259,7 +284,7 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
     let token: string | null | undefined
     let formattedToken: string
     try {
-      refreshTask ??= Promise.resolve(adapter.refreshToken(payload)).finally(() => {
+      refreshTask ??= startRefresh(adapter.refreshToken, payload).finally(() => {
         refreshTask = undefined
       })
       refreshed = await refreshTask
@@ -292,6 +317,14 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
     })
   }
 
+  // Axios asks `runWhen` while the request is being made, before anything asynchronous, so here
+  // `callingRefresh` tells whether `refreshToken` is making it. The interceptor itself never runs.
+  instance.interceptors.request.use((config) => config, undefined, {
+    runWhen: (config) => {
+      if (callingRefresh) refreshRequests.add(config)
+      return false
+    }
+  })
   instance.interceptors.request.use(async (config) => {
     const context = getContext(config)
     const token = await adapter.getToken?.()
@@ -362,8 +395,19 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
     async (error) => {
       const response = axios.isAxiosError(error) ? error.response : undefined
       if (response && isUnauthorizedCode(adapter, response.status)) {
-        const retry = await refreshAndRetry(response, response.data)
-        if (retry.retried) return retry.value
+        // The retry is a request of its own; this one still settles, so counts of onRequest and
+        // onSettled (a loading bar) stay balanced.
+        let retry: Awaited<ReturnType<typeof refreshAndRetry>>
+        try {
+          retry = await refreshAndRetry(response, response.data)
+        } catch (retryError) {
+          await settle(response.config, retryError)
+          throw retryError
+        }
+        if (retry.retried) {
+          await settle(response.config)
+          return retry.value
+        }
         await adapter.onUnauthorized?.(response.data)
       }
       const requestError = toRequestError(error, response?.config ?? error?.config)

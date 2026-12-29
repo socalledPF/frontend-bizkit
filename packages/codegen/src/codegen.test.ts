@@ -232,6 +232,66 @@ describe('generateCrud (rest)', () => {
     )
   })
 
+  it('gives each queried date range its own params keys', () => {
+    const files = generateCrud({
+      document: {
+        components: {
+          schemas: {
+            SysLogininfor: {
+              type: 'object',
+              properties: {
+                infoId: { type: 'integer' },
+                userName: { type: 'string', description: '用户账号' },
+                createTime: { type: 'string', format: 'date-time', description: '创建时间' },
+                loginTime: { type: 'string', format: 'date-time', description: '访问时间' }
+              }
+            }
+          }
+        }
+      },
+      schema: 'SysLogininfor',
+      query: ['userName', 'createTime', 'loginTime']
+    })
+
+    // Both in `params[beginTime]` would keep only the last range.
+    expect(files['schema.ts']).toContain(
+      "transform: ruoyiDateRange('beginCreateTime', 'endCreateTime')"
+    )
+    expect(files['schema.ts']).toContain(
+      "transform: ruoyiDateRange('beginLoginTime', 'endLoginTime')"
+    )
+    expect(files['schema.ts']).toContain("import { ruoyiDateRange } from '@hotshoe/adapter-ruoyi'")
+  })
+
+  it('picks lists of plain values from options instead of typing them', () => {
+    const files = generateCrud({
+      document: {
+        components: {
+          schemas: {
+            Shop: {
+              type: 'object',
+              properties: {
+                shopId: { type: 'integer' },
+                tagIds: { type: 'array', items: { type: 'integer' }, description: '标签' },
+                services: { type: 'array', items: { type: 'string' }, description: '服务' },
+                days: { type: 'array', items: { type: 'string', enum: ['sat', 'sun'] } }
+              }
+            }
+          }
+        }
+      },
+      schema: 'Shop',
+      dicts: { services: 'store_service' }
+    })
+    const schema = files['schema.ts']
+
+    expect(schema).toMatch(/prop: 'tagIds'.*valueType: 'multiSelect', options: \[\] \/\* TODO/)
+    expect(schema).toMatch(/prop: 'services'.*valueType: 'multiSelect', dict: 'store_service'/)
+    expect(schema).toMatch(/prop: 'days'.*valueType: 'multiSelect', options: \[\{ label: 'sat'/)
+    expect(schema).toContain('tagIds?: number[]')
+    expect(schema).toContain("days?: ('sat' | 'sun')[]")
+  })
+
   it('rejects schemas without scalar properties', () => {
     expect(() =>
       generateCrud({ document: { definitions: { Empty: { type: 'object' } } }, schema: 'Empty' })

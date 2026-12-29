@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, useId, watch, type PropType } from 'vue'
 import type { FieldSchema, Recordable } from '@hotshoe/shared'
-import { viewSchema } from '@hotshoe/core'
+import { isEqualValue, viewSchema } from '@hotshoe/core'
 import { HsButton, HsProForm } from './components'
 import { useHotshoe } from './context'
 import type { CrudApi } from './crud'
@@ -69,7 +69,15 @@ const CrudFormBody = defineComponent({
         if (id === version) state.value = 'failed'
       }
     }
-    watch(() => props.record, load, { immediate: true })
+    // By value: `:record="{ userId: id }"` is a new object on every render of the parent, and
+    // reloading would reset what the user has typed.
+    watch(
+      () => props.record,
+      (record, previous) => {
+        if (record === undefined || !isEqualValue(record, previous)) void load()
+      },
+      { immediate: true }
+    )
 
     async function save() {
       const creating = !props.record

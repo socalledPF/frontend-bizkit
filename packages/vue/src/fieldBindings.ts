@@ -17,6 +17,11 @@ export function fieldBindings(
   options: FieldBindingOptions = {}
 ) {
   return {
+    // An upload still running when the form moves on to another record must not end up in it, so
+    // the controls that hold work of their own start over with the record.
+    key: ['upload', 'subTable'].includes(field.valueType)
+      ? `${field.prop}:${form.generation}`
+      : undefined,
     valueType: field.valueType,
     modelValue: (form.model as Recordable)[field.prop],
     options: field.options,

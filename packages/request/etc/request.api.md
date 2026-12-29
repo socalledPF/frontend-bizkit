@@ -56,7 +56,6 @@ export interface RequestAdapter {
         error?: unknown;
     }) => MaybePromise<void>;
     onUnauthorized?: (payload: unknown) => MaybePromise<void>;
-    // (undocumented)
     refreshToken?: (payload: unknown) => MaybePromise<string | null | undefined>;
     // (undocumented)
     requestIdHeader?: string | false;

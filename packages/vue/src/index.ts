@@ -69,6 +69,7 @@ export {
 } from './useForm'
 export { useDownload, type DownloadFile, type UseDownloadOptions } from './useDownload'
 export { useList, type ListController, type UseListOptions } from './useList'
+export { useModalForm } from './useModalForm'
 export { useQueryLayout, type QueryLayoutOptions } from './useQueryLayout'
 export { useRemoteSelect } from './useRemoteSelect'
 export { useSchemaView } from './useSchemaView'

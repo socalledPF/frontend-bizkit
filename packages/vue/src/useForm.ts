@@ -58,6 +58,8 @@ export interface FormController<M extends object = Recordable> {
   readonly fields: FormField<M>[]
   readonly submitting: boolean
   readonly dirty: boolean
+  /** Counts the calls of `reset`, i.e. tells apart the records the form has held. */
+  readonly generation: number
   setValue(prop: string, value: unknown): void
   setValues(values: Partial<M>): void
   validate(): Promise<boolean>
@@ -66,7 +68,11 @@ export interface FormController<M extends object = Recordable> {
   /** Back to the initial values, or to `values` as the new initial values. */
   reset(values?: Partial<M>): void
   getPayload(options?: PayloadOptions): Recordable
-  /** Validates, then calls `handler` with the payload; resolves whether it ran successfully. */
+  /**
+   * Validates, then calls `handler` with the payload; resolves whether it ran successfully. The
+   * payload holds the values at the time of the call, and nothing is submitted when the form was
+   * reset before the validation finished.
+   */
   submit(handler?: (payload: Recordable) => MaybePromise<unknown>): Promise<boolean>
 }
 
@@ -109,6 +115,7 @@ export function useForm<M extends object = Recordable>(
   const values = model as Recordable
   const errors = reactive<Record<string, string>>({})
   const submitting = ref(false)
+  const generation = ref(0)
   const touched = new Set<string>()
   const versions = new Map<string, number>()
   const fieldOptions = useFieldOptions(schema, model, kit)
@@ -273,6 +280,7 @@ export function useForm<M extends object = Recordable>(
     errors,
     fields,
     submitting,
+    generation,
     dirty: computed(() => !isEqualValue(model, initial.value)),
     setValue(prop: string, value: unknown) {
       values[prop] = value
@@ -288,6 +296,7 @@ export function useForm<M extends object = Recordable>(
     clearErrors,
     reset(next?: Partial<M>) {
       if (next) source = next
+      generation.value++
       initial.value = createModel<M>(schema, source)
       silently(() => {
         for (const key of Object.keys(values)) {
@@ -300,10 +309,15 @@ export function useForm<M extends object = Recordable>(
     getPayload,
     async submit(handler?: (payload: Recordable) => MaybePromise<unknown>) {
       if (submitting.value) return false
-      if (!(await controller.validate())) return false
+      // Set before validating: a second click while an async rule runs must not pass the guard.
       submitting.value = true
+      // What the user submits: while an async rule runs they may go on typing, which nothing
+      // validates, or open another record in the same form.
+      const submitted = cloneValue(model)
+      const current = generation.value
       try {
-        await handler?.(getPayload())
+        if (!(await controller.validate()) || current !== generation.value) return false
+        await handler?.(buildPayload(schema, submitted))
         return true
       } finally {
         submitting.value = false

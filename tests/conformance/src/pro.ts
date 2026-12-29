@@ -358,6 +358,48 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(wrapper.text()).not.toContain('In years')
       })
 
+      it('keeps an upload out of the record the form moves on to', async () => {
+        const finish: Array<(item: { name: string }) => void> = []
+        const upload = () => new Promise<{ name: string }>((resolve) => finish.push(resolve))
+        const { wrapper, state: form } = mountWith(
+          () => {
+            const form = useForm({
+              schema: defineSchema<{ id?: number; photos?: unknown[] }>([
+                { prop: 'photos', label: 'Photos', valueType: 'upload' }
+              ])
+            })
+            return { state: form, render: () => h(HsProForm, { form }) }
+          },
+          { upload }
+        )
+        const pick = async (name: string) => {
+          const picker = wrapper.find('input[type="file"]')
+          Object.defineProperty(picker.element, 'files', {
+            value: [new File(['x'], name)],
+            configurable: true
+          })
+          await picker.trigger('change')
+          await vi.waitFor(() => expect(wrapper.text()).toContain(name))
+        }
+
+        form.reset({ id: 1 })
+        await flush()
+        await pick('a.pdf')
+        form.reset({ id: 2 })
+        await flush()
+        expect(wrapper.text()).not.toContain('a.pdf')
+        finish[0]({ name: 'a.pdf' })
+        await flush()
+        expect(form.getPayload()).toEqual({ id: 2 })
+
+        // The control of the new record works as usual.
+        await pick('b.pdf')
+        finish[1]({ name: 'b.pdf' })
+        await vi.waitFor(() =>
+          expect(form.model.photos).toEqual([expect.objectContaining({ name: 'b.pdf' })])
+        )
+      })
+
       it('lets a field slot replace the control', async () => {
         const { wrapper, state: form } = mountForm(
           {},
@@ -588,6 +630,25 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         submit.mockRejectedValueOnce(new Error('409'))
         await button('Submit').trigger('click')
         await flush()
+        expect(open.value).toBe(true)
+      })
+
+      it('leaves a dialog opened during a slow save open', async () => {
+        const { open, submit, onSuccess } = mountModal()
+        let finish: () => void = () => undefined
+        submit.mockReturnValueOnce(new Promise<void>((resolve) => (finish = resolve)))
+        await flush()
+
+        await button('Submit').trigger('click')
+        await flush()
+        open.value = false
+        await flush()
+        open.value = true
+        await flush()
+        finish()
+        await flush()
+
+        expect(onSuccess).toHaveBeenCalledTimes(1)
         expect(open.value).toBe(true)
       })
 

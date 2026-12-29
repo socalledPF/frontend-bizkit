@@ -1,33 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElButton, ElDialog, ElDrawer } from 'element-plus'
-import type { Recordable } from '@hotshoe/shared'
-import { modalFormEmits, modalFormProps, useHotshoe } from '@hotshoe/vue'
+import { modalFormEmits, modalFormProps, useHotshoe, useModalForm } from '@hotshoe/vue'
 import ProForm from './ProForm.vue'
 
 const props = defineProps(modalFormProps)
 const emit = defineEmits(modalFormEmits)
 const { t } = useHotshoe()
+const { submit } = useModalForm(props, emit)
 // A drawer slides in from the right, as wide as a dialog would be.
 const frame = computed(() =>
   props.placement === 'drawer'
     ? { is: ElDrawer, attrs: { size: props.width, direction: 'rtl' } }
     : { is: ElDialog, attrs: { width: props.width } }
 )
-
-async function submit() {
-  let payload: Recordable = {}
-  // A rejected submit keeps the dialog open; the request layer reports the failure.
-  const saved = await props.form
-    .submit(async (values) => {
-      payload = values
-      await props.submit?.(values)
-    })
-    .catch(() => false)
-  if (!saved) return
-  emit('success', payload)
-  emit('update:open', false)
-}
 </script>
 
 <template>

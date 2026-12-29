@@ -173,14 +173,14 @@ export const HsCrudPage = defineComponent({
       state.viewing = true
     }
 
+    // Reports from here rather than on the dialog's `success`: by then the user may have closed
+    // it and opened another record, and `creating` would describe that one.
     async function save(payload: Recordable) {
-      await (state.creating ? props.api.create! : props.api.update!)(payload)
-    }
-
-    function saved() {
+      const { creating } = state
+      await (creating ? props.api.create! : props.api.update!)(payload)
       kit.feedback.message({
         type: 'success',
-        content: t(state.creating ? 'crud.created' : 'crud.updated')
+        content: t(creating ? 'crud.created' : 'crud.updated')
       })
       void reload()
     }
@@ -294,8 +294,7 @@ export const HsCrudPage = defineComponent({
               submit: save,
               columns: props.formColumns,
               width: props.formColumns > 1 ? 720 : 560,
-              'onUpdate:open': (value: boolean) => (state.editing = value),
-              onSuccess: saved
+              'onUpdate:open': (value: boolean) => (state.editing = value)
             },
             prefixed(slots, 'field-')
           ),

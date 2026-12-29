@@ -193,6 +193,38 @@ test('orders ship in a batch of the pending ones and show their items', async ({
   await expect(drawer.getByText(/合计 \d/)).toBeVisible()
 })
 
+test('the order opened last stays open when an earlier one answers late', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: '订单管理' }).click()
+  const rows = page.locator('.hs-pro-table tbody tr')
+  await expect(rows).toHaveCount(10)
+
+  // Hold the first order's detail until the second one is open.
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let first = true
+  await page.route(/\/store\/order\/\d+$/, async (route) => {
+    if (first) {
+      first = false
+      await held
+    }
+    await route.continue()
+  })
+  const late = page.waitForResponse(/\/store\/order\/\d+$/)
+  await rows.nth(0).getByRole('button', { name: '详情' }).click()
+  await rows.nth(1).getByRole('button', { name: '详情' }).click()
+  const orderNo = (await rows.nth(1).locator('td').nth(1).innerText()).trim()
+  const drawer = page.getByRole('dialog', { name: /订单详情/ })
+  await expect(drawer).toContainText(orderNo)
+  await late
+
+  const answer = page.waitForResponse(/\/store\/order\/\d+$/)
+  release()
+  await (await answer).finished()
+  await page.waitForTimeout(200)
+  await expect(drawer).toContainText(orderNo)
+})
+
 test('orders sort by amount on the backend', async ({ page }) => {
   await signIn(page)
   await page.getByRole('link', { name: '订单管理' }).click()

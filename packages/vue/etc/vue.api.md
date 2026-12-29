@@ -333,6 +333,7 @@ export interface FieldBindingOptions {
 
 // @public
 export function fieldBindings(form: FormController<any>, field: FormField<any>, options?: FieldBindingOptions): {
+    key: string | undefined;
     valueType: _hotshoe_shared.ValueType;
     modelValue: unknown;
     options: _hotshoe_shared.FieldOption<_hotshoe_shared.FieldOptionValue>[];
@@ -457,6 +458,7 @@ export interface FormController<M extends object = Recordable> {
     readonly errors: Readonly<Partial<Record<string, string>>>;
     // (undocumented)
     readonly fields: FormField<M>[];
+    readonly generation: number;
     // (undocumented)
     getPayload(options?: PayloadOptions): Recordable;
     // (undocumented)
@@ -1961,7 +1963,7 @@ export interface OptionsEntry {
 }
 
 // @public
-export function patchRow<T>(list: T[], row: T, patch: Partial<T>): T[];
+export function patchRow<T>(list: T[], row: T, patch: Partial<T>, childrenKey?: string): T[];
 
 // @public (undocumented)
 export type PermissionBinding = PermissionQuery | PermissionRequirement;
@@ -2470,6 +2472,18 @@ export interface UseListOptions<T> {
 }
 
 // @public
+export function useModalForm(props: {
+    open: boolean;
+    form: FormController<any>;
+    submit?: (payload: Recordable) => MaybePromise<unknown>;
+}, emit: {
+    (event: 'success', payload: Recordable): void;
+    (event: 'update:open', open: boolean): void;
+}): {
+    submit: () => Promise<void>;
+};
+
+// @public
 export function usePermission(): {
     can: (query: PermissionQuery | PermissionRequirement) => boolean;
 };
@@ -2543,6 +2557,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
 
 // @public (undocumented)
 export interface UseTableOptions<T> {
+    childrenKey?: string;
     // (undocumented)
     defaultSort?: TableSort;
     // (undocumented)
@@ -2591,9 +2606,9 @@ export function useUpload(props: {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:562:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:578:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:602:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:571:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:587:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:611:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NButton, NDrawer, NDrawerContent, NModal } from 'naive-ui'
-import type { Recordable } from '@hotshoe/shared'
-import { modalFormEmits, modalFormProps, useHotshoe } from '@hotshoe/vue'
+import { modalFormEmits, modalFormProps, useHotshoe, useModalForm } from '@hotshoe/vue'
 import { toCssLength } from './labels'
 import { labelMissing } from './aria'
 import ProForm from './ProForm.vue'
@@ -10,6 +9,7 @@ import ProForm from './ProForm.vue'
 const props = defineProps(modalFormProps)
 const emit = defineEmits(modalFormEmits)
 const { t } = useHotshoe()
+const { submit } = useModalForm(props, emit)
 const style = computed(() => ({ width: toCssLength(props.width), maxWidth: 'calc(100vw - 32px)' }))
 // The card preset and the drawer render role="dialog" and receive our attrs, so `aria-label`
 // names them.
@@ -17,20 +17,6 @@ const style = computed(() => ({ width: toCssLength(props.width), maxWidth: 'calc
 // The card header uses role="heading" without the required aria-level.
 function completeHeadings() {
   labelMissing(document, [['.hs-modal-form [role="heading"]', 'aria-level', '2']])
-}
-
-async function submit() {
-  let payload: Recordable = {}
-  // A rejected submit keeps the dialog open; the request layer reports the failure.
-  const saved = await props.form
-    .submit(async (values) => {
-      payload = values
-      await props.submit?.(values)
-    })
-    .catch(() => false)
-  if (!saved) return
-  emit('success', payload)
-  emit('update:open', false)
 }
 </script>
 

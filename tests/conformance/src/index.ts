@@ -24,6 +24,8 @@ import { namesOf } from './a11y'
  */
 export interface AdapterDriver {
   selectOption(wrapper: VueWrapper, value: FieldOptionValue): Promise<void>
+  /** PC: clears a `select` through its clear icon. */
+  clearSelect?(wrapper: VueWrapper): Promise<void>
   pickDate(wrapper: VueWrapper, value: string): Promise<void>
   pickDateRange(wrapper: VueWrapper, value: [string, string]): Promise<void>
   /** Whether the select field currently shows its loading state. */
@@ -306,6 +308,18 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
         const wrapper = await mountField('select', { modelValue: 'b', options })
 
         expect(shown(wrapper)).toContain('Beta')
+      })
+
+      it.skipIf(!driver.clearSelect)('emits null, not undefined, once cleared', async () => {
+        const wrapper = await mountField('select', {
+          modelValue: 'a',
+          options,
+          fieldProps: { clearable: true }
+        })
+
+        await driver.clearSelect!(wrapper)
+        // JSON drops `undefined`, and the backend would keep the old value.
+        expect(lastUpdate(wrapper)).toBeNull()
       })
 
       it('emits the picked option value', async () => {
