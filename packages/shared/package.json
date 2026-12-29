@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/shared",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Protocol types shared by every hotshoe layer: field schema, value types and page contracts.",
   "license": "MIT",
   "author": "socalledPF",
