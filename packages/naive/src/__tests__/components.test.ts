@@ -1,6 +1,6 @@
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { NConfigProvider, zhCN } from 'naive-ui'
 import { defineSchema } from '@hotshoe/core'
 import type { ValueType } from '@hotshoe/shared'
@@ -140,6 +140,12 @@ describe('Naive form labels', () => {
     return { wrapper, form }
   }
 
+  // jsdom has no layout, so give Naive a label width to measure.
+  const layout = document.createElement('style')
+  layout.textContent = '.n-form-item-label { width: 80px }'
+  beforeAll(() => document.head.append(layout))
+  afterAll(() => layout.remove())
+
   // Naive drops the auto width of items mounted after the form settled; see restoreLabelWidth.
   const widths = (wrapper: ReturnType<typeof mount>) =>
     wrapper.findAll<HTMLElement>('.n-form-item-label').map((label) => label.element.style.width)
@@ -152,7 +158,7 @@ describe('Naive form labels', () => {
     await wrapper.find('.hs-query-actions button:last-child').trigger('click')
     await flush()
     const [first, ...rest] = widths(wrapper)
-    expect(first).not.toBe('')
+    expect(first).toBe('80px')
     expect(rest).toHaveLength(2)
     expect(rest).toEqual(rest.map(() => first))
   })
@@ -164,7 +170,7 @@ describe('Naive form labels', () => {
     await flush()
 
     const [first, ...rest] = widths(wrapper)
-    expect(first).not.toBe('')
+    expect(first).toBe('80px')
     expect(rest).toHaveLength(4)
     expect(rest).toEqual(rest.map(() => first))
   })
