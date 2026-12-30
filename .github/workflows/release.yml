@@ -11,6 +11,7 @@ on:
 
 # `id-token: write` lets npm trade the job's OIDC token for a publish token (trusted publishing).
 permissions:
+  actions: read
   contents: write
   id-token: write
 
@@ -20,13 +21,23 @@ concurrency:
 
 jobs:
   publish:
-    # Stops a run started from another branch by mistake. It cannot stop someone with write
-    # access, who can drop this line on a branch: trusted publishing checks only the workflow
-    # filename, so that takes an environment limited to main, which GitHub Free lacks for private
-    # repositories (see apps/docs/guide/publishing.md).
+    # Stops a run started from another branch by mistake. Someone with write access can drop this
+    # line on a branch; the environment is what holds them back. It waits for a manual approval,
+    # accepts only main, and npm trusts no job outside it (see apps/docs/guide/publishing.md).
     if: github.ref == 'refs/heads/main'
+    environment: npm
     runs-on: ubuntu-latest
     steps:
+      # GitHub silently creates a missing environment without any protection.
+      - name: Check that the environment asks for approval
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/npm" --jq '.protection_rules[].type' |
+            grep -qx required_reviewers || {
+              echo '::error::Add required reviewers to the npm environment before publishing.'
+              exit 1
+            }
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
