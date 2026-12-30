@@ -390,11 +390,12 @@ test.describe('vant user list page', () => {
   })
 
   test('loads more cards when scrolled to the end', async ({ page }) => {
+    // Not `mouse.wheel`: mobile WebKit lacks it and Firefox scrolls one screen at most.
     for (const count of [20, 25]) {
-      await page.mouse.wheel(0, 20_000)
+      await cards(page).last().scrollIntoViewIfNeeded()
       await expect(cards(page)).toHaveCount(count)
     }
-    await page.mouse.wheel(0, 20_000)
+    await cards(page).last().scrollIntoViewIfNeeded()
     await expect(page.getByText('没有更多了')).toBeVisible()
   })
 
