@@ -1,5 +1,13 @@
 # @hotshoe/adapter-ruoyi
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [39511de]
+  - @hotshoe/request@0.1.1
+  - @hotshoe/shared@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-free business kernel: schema views, validation, display rules and locale.",
   "license": "MIT",
   "author": "socalledPF",
