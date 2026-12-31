@@ -18,6 +18,8 @@ export interface GenerateOptions {
   query?: string[]
   /** Dictionary type per property, e.g. `{ status: 'sys_normal_disable' }`. */
   dicts?: Record<string, string>
+  /** Label per property, before the document's own description, e.g. `{ status: '状态' }`. */
+  labels?: Record<string, string>
   /** Properties to leave out (RuoYi's audit fields are left out by default). */
   omit?: string[]
   /** Import path of the module exporting `request`, relative to the output files. */
@@ -29,6 +31,12 @@ export interface GenerateOptions {
 }
 
 const ruoyiAuditFields = ['searchValue', 'createBy', 'updateBy', 'updateTime', 'params']
+/** RuoYi's `BaseEntity` is the same in every project and carries no descriptions. */
+const ruoyiLabels: Record<string, string> = { createTime: '创建时间', remark: '备注' }
+/** Searched as `params[beginTime]` in RuoYi's built-in modules (users, logins, operations). */
+const ruoyiBuiltInRanges = ['createTime', 'loginTime', 'operTime']
+/** Times the server sets, e.g. `createTime`, `updatedAt`, `gmtModified`, `lastModifiedDate`. */
+const serverTime = /^(gmt|last)?(create|update|modify|modifie|insert|delete)d?(time|date|at|on)?$/i
 /** A single-quoted TypeScript literal, the way most projects format their code. */
 const literal = (value: unknown) =>
   typeof value === 'string'
@@ -66,6 +74,24 @@ function availableOperations(
   return new Set((Object.keys(found) as Operation[]).filter((operation) => found[operation]))
 }
 
+/**
+ * The document's name for a property. RuoYi's column comments list the codes after the name,
+ * `状态（0正常 1停用）`; those belong to the dictionary.
+ */
+function describedLabel(schema: JsonSchema, preset: 'ruoyi' | 'rest'): string | undefined {
+  const label = schema.description || schema.title
+  return preset === 'ruoyi' ? label?.replace(/(?<=.)（\w+[=:：]?\s*[^\w\s%][^）]*）$/, '') : label
+}
+
+/**
+ * Bean Validation matches the whole value, but springdoc copies the expression as is and
+ * `RegExp` searches: `(1\d{10})?` would accept any text.
+ */
+function wholeMatch(pattern: string): string {
+  const anchored = /^\^.*[^\\]\$$/.test(pattern) && !pattern.includes('|')
+  return anchored ? pattern : `^(?:${pattern})$`
+}
+
 interface Field {
   prop: string
   tsType: string
@@ -93,18 +119,16 @@ function describeField(
   prop: string,
   schema: JsonSchema,
   options: Required<Pick<GenerateOptions, 'preset' | 'query' | 'dicts'>> & {
+    label: string
     required: boolean
     primary: boolean
     /** The record's key, which a saved record has and a new one lacks. */
     primaryKey?: string
-    /** `params` keys for this date range when another queried date range shares the schema. */
+    /** `params` keys for this date range, unless RuoYi's `beginTime` and `endTime` apply. */
     rangeKeys?: [string, string]
   }
 ): Field {
-  const entries = [
-    `prop: ${literal(prop)}`,
-    `label: ${literal(schema.description || schema.title || prop)}`
-  ]
+  const entries = [`prop: ${literal(prop)}`, `label: ${literal(options.label)}`]
   const rules: string[] = []
   const dict = options.dicts[prop]
   // A list of plain values, e.g. `roleIds`, is picked from options rather than typed.
@@ -114,7 +138,9 @@ function describeField(
   const dateTime = schema.format === 'date-time'
   const password = schema.format === 'password'
   const queried = options.query.includes(prop)
-  const hidden = options.primary || schema.readOnly || dateTime
+  const hidden = options.primary || schema.readOnly || (dateTime && serverTime.test(prop))
+  // Java's `Date` is always `date-time`, also for a day; RuoYi's generator edits it as a day.
+  const day = schema.format === 'date' || (options.preset === 'ruoyi' && !/time$/i.test(prop))
 
   if (dict) entries.push(select, `dict: ${literal(dict)}`)
   else if (choices?.enum) {
@@ -128,7 +154,8 @@ function describeField(
   else if (schema.type === 'boolean') entries.push(`valueType: 'switch'`)
   else if (schema.type === 'integer' || schema.type === 'number')
     entries.push(`valueType: 'number'`)
-  else if (schema.format === 'date') entries.push(`valueType: 'date'`)
+  else if (schema.format === 'date' || (dateTime && !hidden))
+    entries.push(`valueType: '${day ? 'date' : 'datetime'}'`)
   else if (password) entries.push(`valueType: 'password'`)
   else if ((schema.maxLength ?? 0) > 200) entries.push(`valueType: 'textarea'`)
 
@@ -136,7 +163,10 @@ function describeField(
   if (schema.type === 'string') {
     if (schema.minLength !== undefined) rules.push(`{ min: ${schema.minLength} }`)
     if (schema.maxLength !== undefined) rules.push(`{ max: ${schema.maxLength} }`)
-    if (schema.pattern) rules.push(`{ pattern: new RegExp(${literal(schema.pattern)}) }`)
+    if (schema.pattern) {
+      const pattern = options.preset === 'ruoyi' ? wholeMatch(schema.pattern) : schema.pattern
+      rules.push(`{ pattern: new RegExp(${literal(pattern)}) }`)
+    }
     if (schema.format === 'email') rules.push(`{ format: 'email' }`)
   } else if (schema.type === 'integer' || schema.type === 'number') {
     if (schema.minimum !== undefined) rules.push(`{ min: ${schema.minimum} }`)
@@ -146,7 +176,7 @@ function describeField(
 
   if (hidden) entries.push('form: false')
   if (options.primary) entries.push('list: false', 'detail: false')
-  if (dateTime) entries.push(`table: { format: 'datetime' }`)
+  if (dateTime && (hidden || !day)) entries.push(`table: { format: 'datetime' }`)
   // A password is entered, never shown back, and set when the record is created: a required
   // one would otherwise be demanded again on every edit.
   if (password) {
@@ -155,22 +185,19 @@ function describeField(
   }
   if (queried) {
     if (dateTime) {
-      entries.push(`query: { valueType: 'dateRange' }`)
-      if (options.preset === 'ruoyi') {
-        const keys = options.rangeKeys?.map(literal).join(', ') ?? ''
-        entries.push(`transform: ruoyiDateRange(${keys})`)
-      }
+      const keys = options.rangeKeys?.map(literal).join(', ') ?? ''
+      // In the query only: on the field itself it would drop an edited date from the payload.
+      const transform = options.preset === 'ruoyi' ? `, transform: ruoyiDateRange(${keys})` : ''
+      entries.push(`query: { valueType: 'dateRange'${transform} }`)
     } else entries.push('query: true')
   }
   return { prop, tsType: tsTypeOf(schema), entries }
 }
 
-/** `schema.ts`, `api.ts` and `Page.vue` for one resource. */
-export function generateCrud(options: GenerateOptions): Record<string, string> {
+/** The properties a resource's page works with, and which of them is the record's key. */
+function resourceProperties(options: GenerateOptions) {
   const preset = options.preset ?? 'ruoyi'
   const source = objectSchema(options.document, options.schema)
-  const name = options.name ?? options.schema
-  const variable = camel(name)
   const omit = new Set([...(options.omit ?? []), ...(preset === 'ruoyi' ? ruoyiAuditFields : [])])
   const scalars = Object.entries(source.properties ?? {})
     .map(([prop, schema]) => [prop, resolveRef(options.document, schema)] as const)
@@ -188,14 +215,36 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
       prop === primaryKey || !(schema.readOnly && !schema.description && !schema.title)
   )
   if (!properties.length) throw new Error(`Schema "${options.schema}" has no scalar properties`)
-  const required = new Set(source.required ?? [])
-  // One date range uses RuoYi's `params[beginTime]`; several would overwrite each other there,
-  // so each gets the keys RuoYi's own generator uses, `params[beginCreateTime]` and so on.
+  const labels = new Map(
+    properties.map(([prop, schema]) => [
+      prop,
+      options.labels?.[prop] ||
+        describedLabel(schema, preset) ||
+        (preset === 'ruoyi' ? ruoyiLabels[prop] : undefined)
+    ])
+  )
+  return { properties, primaryKey, labels, required: new Set(source.required ?? []) }
+}
+
+/** Properties that neither the document nor the options name in the user's language. */
+export function unlabelledProperties(options: GenerateOptions): string[] {
+  const { properties, labels } = resourceProperties(options)
+  return properties.map(([prop]) => prop).filter((prop) => !labels.get(prop))
+}
+
+/** `schema.ts`, `api.ts` and `Page.vue` for one resource. */
+export function generateCrud(options: GenerateOptions): Record<string, string> {
+  const preset = options.preset ?? 'ruoyi'
+  const name = options.name ?? options.schema
+  const variable = camel(name)
+  const { properties, primaryKey, labels, required } = resourceProperties(options)
+  // RuoYi's generator reads a range from `params[beginValidUntil]` and so on. Its built-in
+  // modules use `params[beginTime]`, where several ranges would overwrite each other.
   const dateRanges = properties.filter(
     ([prop, schema]) => options.query?.includes(prop) && schema.format === 'date-time'
   )
   const rangeKeys = (prop: string): [string, string] | undefined => {
-    if (dateRanges.length < 2) return undefined
+    if (dateRanges.length < 2 && ruoyiBuiltInRanges.includes(prop)) return undefined
     const name = prop.charAt(0).toUpperCase() + prop.slice(1)
     return [`begin${name}`, `end${name}`]
   }
@@ -204,6 +253,7 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
       preset,
       query: options.query ?? [],
       dicts: options.dicts ?? {},
+      label: labels.get(prop) ?? prop,
       required: required.has(prop),
       primary: prop === primaryKey,
       primaryKey,
@@ -211,7 +261,7 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
     })
   )
   const usesDateRange = fields.some((field) =>
-    field.entries.some((entry) => entry.startsWith('transform: ruoyiDateRange('))
+    field.entries.some((entry) => entry.includes('transform: ruoyiDateRange('))
   )
   const header = `// Generated by @hotshoe/codegen from the OpenAPI schema ${literal(options.schema)}; edit freely.\n`
 

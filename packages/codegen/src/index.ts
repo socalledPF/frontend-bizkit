@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { generateCrud, type GenerateOptions } from './generate'
+import { generateCrud, unlabelledProperties, type GenerateOptions } from './generate'
 import type { OpenApiDocument } from './openapi'
 
 export { generateCrud, type GenerateOptions }
@@ -13,6 +13,7 @@ const usage = `Usage: hotshoe-codegen <openapi.json|url> --schema <Name> [option
   --preset ruoyi|rest     Endpoint conventions (default: ruoyi)
   --query a,b             Properties searchable in the query form
   --dict prop=type,...    Dictionary types, e.g. status=sys_normal_disable
+  --label prop=text,...   Labels the document lacks, e.g. status=状态
   --omit a,b              Properties to leave out
   --import                Add spreadsheet import (ruoyi preset)
   --permission <prefix>   RuoYi permission prefix, e.g. system:user
@@ -29,6 +30,9 @@ const list = (value: string) =>
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean)
+
+const pairs = (value: string) =>
+  Object.fromEntries(list(value).map((pair) => pair.split('=') as [string, string]))
 
 export function parseArgs(args: string[]): CliOptions {
   const options: Partial<CliOptions> = { out: '.' }
@@ -75,9 +79,10 @@ export function parseArgs(args: string[]): CliOptions {
         options.out = value(index++)
         break
       case '--dict':
-        options.dicts = Object.fromEntries(
-          list(value(index++)).map((pair) => pair.split('=') as [string, string])
-        )
+        options.dicts = pairs(value(index++))
+        break
+      case '--label':
+        options.labels = pairs(value(index++))
         break
       default:
         if (arg.startsWith('-')) throw new Error(`Unknown option ${arg}\n${usage}`)
@@ -106,12 +111,20 @@ export async function runCli(
 ): Promise<number> {
   try {
     const { input, out, ...options } = parseArgs(args)
-    const files = generateCrud({ ...options, document: await loadDocument(input) })
+    const source = { ...options, document: await loadDocument(input) }
+    const files = generateCrud(source)
     const directory = resolve(out)
     await mkdir(directory, { recursive: true })
     for (const [file, content] of Object.entries(files)) {
       await writeFile(resolve(directory, file), content)
       logger.log(`Wrote ${resolve(directory, file)}`)
+    }
+    const unlabelled = unlabelledProperties(source)
+    if (unlabelled.length) {
+      logger.log(
+        `No label for ${unlabelled.join(', ')}: the document does not describe them. ` +
+          'Pass --label prop=text,… or edit schema.ts.'
+      )
     }
     return 0
   } catch (error) {

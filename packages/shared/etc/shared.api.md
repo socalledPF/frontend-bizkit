@@ -219,6 +219,7 @@ export interface QueryFacet<M> extends FacetBase<M> {
     // (undocumented)
     defaultValue?: unknown;
     span?: number;
+    transform?: (value: unknown, model: M) => Recordable;
 }
 
 // @public (undocumented)

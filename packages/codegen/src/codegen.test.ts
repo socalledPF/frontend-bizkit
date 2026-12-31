@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import document from './__fixtures__/ruoyi.json'
-import { generateCrud, objectSchema, parseArgs, runCli, type OpenApiDocument } from './index'
+import {
+  generateCrud,
+  objectSchema,
+  parseArgs,
+  runCli,
+  type GenerateOptions,
+  type OpenApiDocument
+} from './index'
 
 const doc = document as OpenApiDocument
 
@@ -62,7 +69,7 @@ describe('generateCrud (ruoyi)', () => {
       "{ prop: 'password', label: '密码', valueType: 'password', rules: [{ min: 5 }, { max: 20 }], table: false, detail: false, visible: (model) => !model.userId }"
     )
     expect(schema).toContain(
-      "form: false, table: { format: 'datetime' }, query: { valueType: 'dateRange' }, transform: ruoyiDateRange()"
+      "form: false, table: { format: 'datetime' }, query: { valueType: 'dateRange', transform: ruoyiDateRange() }"
     )
   })
 
@@ -163,6 +170,135 @@ describe('generateCrud options', () => {
     expect(() =>
       generateCrud({ document: doc, schema: 'SysUser', preset: 'rest', importable: true })
     ).toThrow('use the ruoyi preset')
+  })
+})
+
+/** What springdoc writes for a class made by RuoYi's own generator: no descriptions at all. */
+const cabinet: OpenApiDocument = {
+  components: {
+    schemas: {
+      Cabinet: {
+        type: 'object',
+        required: ['cabinetName', 'validFrom'],
+        properties: {
+          createTime: { type: 'string', format: 'date-time' },
+          remark: { type: 'string' },
+          cabinetId: { type: 'integer' },
+          cabinetName: { type: 'string' },
+          contactPhone: { type: 'string', pattern: '(1\\d{10})?' },
+          validFrom: { type: 'string', format: 'date-time' },
+          validUntil: { type: 'string', format: 'date-time' },
+          inspectTime: { type: 'string', format: 'date-time' },
+          status: { type: 'string', description: '状态（0正常 1停用）' },
+          fillRate: { type: 'number', description: '满陈率（%）' }
+        }
+      }
+    }
+  }
+}
+const cabinetSchema = (options: Partial<GenerateOptions> = {}) =>
+  generateCrud({ document: cabinet, schema: 'Cabinet', ...options })['schema.ts']!
+
+describe('documents without descriptions', () => {
+  it('takes labels from the options, the description, then RuoYi’s base entity', () => {
+    const schema = cabinetSchema({ labels: { cabinetName: '柜机名称' } })
+
+    expect(schema).toContain("prop: 'cabinetName', label: '柜机名称'")
+    expect(schema).toContain("prop: 'createTime', label: '创建时间'")
+    expect(schema).toContain("prop: 'remark', label: '备注'")
+    expect(schema).toContain("prop: 'validFrom', label: 'validFrom'")
+    expect(cabinetSchema({ preset: 'rest' })).toContain("prop: 'remark', label: 'remark'")
+  })
+
+  it('drops the list of codes from a RuoYi column comment, but not a unit', () => {
+    expect(cabinetSchema()).toContain("prop: 'status', label: '状态'")
+    expect(cabinetSchema()).toContain("prop: 'fillRate', label: '满陈率（%）'")
+    expect(cabinetSchema({ preset: 'rest' })).toContain("label: '状态（0正常 1停用）'")
+  })
+})
+
+describe('date-time properties', () => {
+  it('edits business dates and hides the times the server sets', () => {
+    const schema = cabinetSchema()
+
+    expect(schema).toContain(
+      "{ prop: 'validFrom', label: 'validFrom', valueType: 'date', rules: [{ required: true }] }"
+    )
+    expect(schema).toContain(
+      "{ prop: 'inspectTime', label: 'inspectTime', valueType: 'datetime', table: { format: 'datetime' } }"
+    )
+    expect(schema).toContain(
+      "{ prop: 'createTime', label: '创建时间', form: false, table: { format: 'datetime' } }"
+    )
+    // Outside RuoYi a day has its own format, so `date-time` always carries a time.
+    expect(cabinetSchema({ preset: 'rest' })).toContain(
+      "prop: 'validFrom', label: 'validFrom', valueType: 'datetime'"
+    )
+  })
+
+  it('recognizes the usual names of server times', () => {
+    const names = ['createdAt', 'updatedOn', 'gmtCreate', 'gmtModified', 'lastModifiedDate']
+    const schema = generateCrud({
+      document: {
+        definitions: {
+          Item: {
+            type: 'object',
+            properties: Object.fromEntries(
+              [...names, 'updateDeadline'].map((name) => [
+                name,
+                { type: 'string', format: 'date-time' }
+              ])
+            )
+          }
+        }
+      },
+      schema: 'Item',
+      preset: 'rest'
+    })['schema.ts']
+
+    for (const name of names) expect(schema).toContain(`label: '${name}', form: false`)
+    expect(schema).toContain("label: 'updateDeadline', valueType: 'datetime'")
+  })
+
+  it('searches a business date with the keys of RuoYi’s generated mapper', () => {
+    // `params[beginTime]` only exists in RuoYi's built-in modules; others would ignore it.
+    expect(cabinetSchema({ query: ['validUntil'] })).toContain(
+      "query: { valueType: 'dateRange', transform: ruoyiDateRange('beginValidUntil', 'endValidUntil') }"
+    )
+    expect(cabinetSchema({ query: ['createTime'] })).toContain('transform: ruoyiDateRange()')
+  })
+})
+
+describe('patterns', () => {
+  const patternOf = (pattern: string, preset: 'ruoyi' | 'rest' = 'ruoyi') => {
+    const schema = generateCrud({
+      document: {
+        definitions: { A: { type: 'object', properties: { code: { type: 'string', pattern } } } }
+      },
+      schema: 'A',
+      preset
+    })['schema.ts']!
+    const source = /new RegExp\((.*?)\) \}/.exec(schema)![1]!
+    return new RegExp(new Function(`return ${source}`)() as string)
+  }
+
+  it('match the whole value, as Java validates them', () => {
+    const optionalPhone = patternOf('(1\\d{10})?')
+    expect(optionalPhone.test('13800000000')).toBe(true)
+    expect(optionalPhone.test('')).toBe(true)
+    expect(optionalPhone.test('abc')).toBe(false)
+    expect(optionalPhone.test('138000000001')).toBe(false)
+
+    const alternatives = patternOf('^a|b$')
+    expect(alternatives.test('a')).toBe(true)
+    expect(alternatives.test('ab')).toBe(false)
+
+    expect(patternOf('^\\d+$').source).toBe('^\\d+$')
+    expect(patternOf('^\\d+\\$').test('5$')).toBe(true)
+  })
+
+  it('stay a search in the rest preset, as JSON Schema defines them', () => {
+    expect(patternOf('\\d{4}', 'rest').source).toBe('\\d{4}')
   })
 })
 
@@ -310,6 +446,8 @@ describe('cli', () => {
         'a, b',
         '--dict',
         'sex=sys_user_sex',
+        '--label',
+        'a=名称,b=状态',
         '--import',
         '--permission',
         'system:user',
@@ -321,6 +459,7 @@ describe('cli', () => {
       schema: 'SysUser',
       query: ['a', 'b'],
       dicts: { sex: 'sys_user_sex' },
+      labels: { a: '名称', b: '状态' },
       importable: true,
       permission: 'system:user',
       out: 'x'
@@ -348,9 +487,28 @@ describe('cli', () => {
     expect(await readFile(join(directory, 'user/schema.ts'), 'utf8')).toContain(
       'export const userSchema'
     )
-    expect(logger.log).toHaveBeenCalledTimes(3)
+    expect(logger.log.mock.calls.filter(([line]) => line.startsWith('Wrote '))).toHaveLength(3)
     expect(await runCli([input, '--schema', 'Missing'], logger)).toBe(1)
     expect(logger.error).toHaveBeenCalledWith(expect.stringContaining('not found'))
+    await rm(directory, { recursive: true })
+  })
+
+  it('names the fields left without a label', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'hotshoe-codegen-'))
+    const input = join(directory, 'api.json')
+    await writeFile(input, JSON.stringify(cabinet))
+    const logger = { log: vi.fn(), error: vi.fn() }
+    const run = (...args: string[]) =>
+      runCli([input, '--schema', 'Cabinet', '--out', directory, ...args], logger)
+
+    await run('--label', 'cabinetName=柜机名称,validFrom=开始日期')
+    // The key too: tables show it. Not what has a description or a built-in label.
+    expect(logger.log).toHaveBeenLastCalledWith(
+      expect.stringContaining('No label for cabinetId, contactPhone, validUntil, inspectTime:')
+    )
+    logger.log.mockClear()
+    await run('--omit', 'cabinetId,cabinetName,contactPhone,validFrom,validUntil,inspectTime')
+    expect(logger.log).toHaveBeenCalledTimes(3)
     await rm(directory, { recursive: true })
   })
 

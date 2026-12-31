@@ -87,7 +87,7 @@ function verify(project, bins) {
       '--preset',
       project.ruoyi ? 'ruoyi' : 'rest',
       '--query',
-      'userName,status',
+      'userName,status,createTime',
       ...(project.ruoyi ? ['--import', '--permission', 'system:user'] : []),
       '--out',
       'src/views/system-user'

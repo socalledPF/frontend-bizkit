@@ -30,6 +30,20 @@ interface FieldSchema<M> {
 
 分面（facet）是视图级覆盖：`query: { valueType: 'dateRange' }` 让同一个字段在查询表单里变成日期范围，`table: { width: 120, format: 'money', sortable: true }` 只影响表格列。查询视图会自动去掉 `rules`、`disabled` 和表单默认值。`list` 视图默认沿用 `table` 的包含规则与设置，只需写与表格不同的部分，例如 `list: false` 在手机卡片上隐藏编号。
 
+`transform` 写在字段上时，查询和编辑表单都会使用。日期既能编辑又按范围查询时，把它写在 `query` 里，否则编辑表单提交时这个日期会丢失：
+
+```ts
+{
+  prop: 'validUntil',
+  label: '合同结束日期',
+  valueType: 'date',
+  query: {
+    valueType: 'dateRange',
+    transform: ruoyiDateRange('beginValidUntil', 'endValidUntil')
+  }
+}
+```
+
 后端格式与表单格式不同时，`transform` 负责提交方向，`parse` 负责回填方向。例如后端只保存一张图片的 URL，而上传字段的值是文件列表：
 
 ```ts

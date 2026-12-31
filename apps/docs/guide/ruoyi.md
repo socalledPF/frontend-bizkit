@@ -93,8 +93,7 @@ const schema = defineSchema<User>([
     prop: 'createTime',
     label: '创建时间',
     form: false,
-    query: { valueType: 'dateRange' },
-    transform: ruoyiDateRange()
+    query: { valueType: 'dateRange', transform: ruoyiDateRange() }
   }
 ])
 

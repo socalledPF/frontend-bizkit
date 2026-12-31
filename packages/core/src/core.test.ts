@@ -178,6 +178,27 @@ describe('viewSchema', () => {
     expect(viewSchema(schema, 'detail').map((field) => field.prop)).not.toContain('enabled')
   })
 
+  it('searches an editable date as a range without changing what the form saves', () => {
+    const fields = defineSchema<{ validUntil?: unknown }>([
+      {
+        prop: 'validUntil',
+        label: '合同结束日期',
+        valueType: 'date',
+        query: {
+          valueType: 'dateRange',
+          transform: (value) => ({ range: value })
+        }
+      }
+    ])
+
+    expect(buildPayload(viewSchema(fields, 'form'), { validUntil: '2031-03-31' })).toEqual({
+      validUntil: '2031-03-31'
+    })
+    expect(
+      buildPayload(viewSchema(fields, 'query'), { validUntil: ['2031-03-01', '2031-03-31'] })
+    ).toEqual({ range: ['2031-03-01', '2031-03-31'] })
+  })
+
   it('derives lists from the table facet, then applies the list facet', () => {
     const listed = defineSchema<User>([
       { prop: 'name', label: '姓名', table: { width: 120, format: () => 'T' } },

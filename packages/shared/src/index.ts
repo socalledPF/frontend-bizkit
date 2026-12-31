@@ -224,6 +224,11 @@ export interface QueryFacet<M> extends FacetBase<M> {
   defaultValue?: unknown
   /** Columns this field spans in the query grid. */
   span?: number
+  /**
+   * Maps the searched value instead of the field's own `transform`, which forms use as well:
+   * an editable date searched as a range must still be saved as a date.
+   */
+  transform?: (value: unknown, model: M) => Recordable
 }
 
 export interface FormFacet<M> extends FacetBase<M> {

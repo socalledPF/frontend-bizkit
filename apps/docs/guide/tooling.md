@@ -80,6 +80,7 @@ pnpm hotshoe-codegen http://localhost:8080/v3/api-docs \
 | `--preset ruoyi\|rest`  | 接口约定，默认 `ruoyi`                                                |
 | `--query a,b`           | 出现在查询表单中的属性                                                |
 | `--dict prop=type,...`  | 使用字典的属性                                                        |
+| `--label prop=名称,...` | 字段的显示名称，优先于文档里的说明                                    |
 | `--omit a,b`            | 跳过的属性                                                            |
 | `--import`              | 生成导入接口（`importData`、`importTemplate`，仅 `ruoyi`）            |
 | `--permission <prefix>` | RuoYi 权限前缀，生成 `:add`、`:edit`、`:remove`、`:export`、`:import` |
@@ -88,27 +89,40 @@ pnpm hotshoe-codegen http://localhost:8080/v3/api-docs \
 
 ### 映射规则
 
-| OpenAPI                                   | 生成                                                                                                                                               |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description` / `title`                   | `label`                                                                                                                                            |
-| `required`                                | `{ required: true }`，接口字段非可选                                                                                                               |
-| `minLength` / `maxLength` / `pattern`     | `{ min }` / `{ max }` / `{ pattern }`                                                                                                              |
-| `format: email`                           | `{ format: 'email' }`                                                                                                                              |
-| `minimum` / `maximum`                     | `{ min }` / `{ max }`                                                                                                                              |
-| `enum` + `x-enum-descriptions`            | `select` 与静态选项                                                                                                                                |
-| `--dict` 指定的属性                       | `select` 与 `dict`                                                                                                                                 |
-| `boolean` / `integer`、`number` / `date`  | `switch` / `number` / `date`                                                                                                                       |
-| `maxLength > 200` 的字符串                | `textarea`                                                                                                                                         |
-| `format: password`                        | `password`，不出现在表格与详情，只在新建时显示（`visible: (model) => !model.<主键>`）                                                              |
-| 主键、`readOnly`、`format: date-time`     | 不出现在编辑表单                                                                                                                                   |
-| 没有描述的 `readOnly` 属性（如 `admin`）  | 跳过                                                                                                                                               |
-| `allOf` 继承的属性（如 `BaseEntity`）     | 排在实体自己的属性之后                                                                                                                             |
-| `date-time` 且在 `--query` 中             | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()`。有多个这样的属性时，各自用 RuoYi 代码生成器的键名，如 `createTime` 用 `params[beginCreateTime]` |
-| 普通值的数组（`roleIds`）                 | `multiSelect`；有字典或枚举时直接带上选项，否则生成 `options: []` 与 TODO，需要自己补上选项来源                                                    |
-| 嵌套对象、对象数组                        | 跳过                                                                                                                                               |
-| RuoYi 审计字段（`createBy`、`params` 等） | `ruoyi` 预设下跳过                                                                                                                                 |
+| OpenAPI                                                    | 生成                                                                                                                 |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `description` / `title`                                    | `label`；`ruoyi` 预设去掉末尾的编码说明，`状态（0正常 1停用）` 得到 `状态`。都没有时用属性名，并在命令行列出这些字段 |
+| `required`                                                 | `{ required: true }`，接口字段非可选                                                                                 |
+| `minLength` / `maxLength` / `pattern`                      | `{ min }` / `{ max }` / `{ pattern }`；`ruoyi` 预设的 `pattern` 匹配整个值，与后端的 `@Pattern` 一致                 |
+| `format: email`                                            | `{ format: 'email' }`                                                                                                |
+| `minimum` / `maximum`                                      | `{ min }` / `{ max }`                                                                                                |
+| `enum` + `x-enum-descriptions`                             | `select` 与静态选项                                                                                                  |
+| `--dict` 指定的属性                                        | `select` 与 `dict`                                                                                                   |
+| `boolean` / `integer`、`number` / `date`                   | `switch` / `number` / `date`                                                                                         |
+| `maxLength > 200` 的字符串                                 | `textarea`                                                                                                           |
+| `format: password`                                         | `password`，不出现在表格与详情，只在新建时显示（`visible: (model) => !model.<主键>`）                                |
+| 主键、`readOnly`                                           | 不出现在编辑表单                                                                                                     |
+| `date-time`，名称是 `createTime`、`updatedAt` 这类系统时间 | 不出现在编辑表单                                                                                                     |
+| 其他 `date-time`                                           | `datetime`；`ruoyi` 预设里名称不以 `Time` 结尾的为 `date`，如 `validUntil`                                           |
+| 没有描述的 `readOnly` 属性（如 `admin`）                   | 跳过                                                                                                                 |
+| `allOf` 继承的属性（如 `BaseEntity`）                      | 排在实体自己的属性之后                                                                                               |
+| `date-time` 且在 `--query` 中                              | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()`，见下文                                                            |
+| 普通值的数组（`roleIds`）                                  | `multiSelect`；有字典或枚举时直接带上选项，否则生成 `options: []` 与 TODO，需要自己补上选项来源                      |
+| 嵌套对象、对象数组                                         | 跳过                                                                                                                 |
+| RuoYi 审计字段（`createBy`、`params` 等）                  | `ruoyi` 预设下跳过                                                                                                   |
+
+日期范围的参数名跟随 RuoYi 的后端代码：只查询 `createTime`、`loginTime` 或 `operTime` 时用内置模块的 `params[beginTime]`；其他日期，或同时查询几个日期时，用代码生成器的 `params[beginValidUntil]`。参数名与后端不一致时，RuoYi 会忽略这个条件而不报错，生成后请核对 Mapper。
+
+`rest` 预设的 `datetime` 提交 `YYYY-MM-DD HH:mm:ss`；后端要求 ISO 8601 时，用 `fieldProps` 改 UI 库的取值格式。
 
 主键默认是 `id`，没有时取第一个以 `Id` 结尾的属性；删除确认里称呼记录的字段优先取必填的 `*Name` 属性（如 `shopName`），其次是其他必填文本属性，都没有时取第一个文本属性（如订单的 `orderNo`）。
+
+### 让文档带上中文名称
+
+RuoYi 代码生成器只把列注释写成 Java 注释，OpenAPI 文档里没有，所以字段名称都是英文。两种做法：
+
+- **后端读取注释**：springdoc 支持 [Javadoc](https://springdoc.org/#javadoc-support)，给项目加上 `therapi-runtime-javadoc` 及其注解处理器后，实体上的 `/** 柜机名称 */` 会成为文档里的说明，不用逐个加 `@Schema`。
+- **命令行指定**：`--label cabinetName=柜机名称,areaName=所属片区`。
 
 ### 接口约定
 

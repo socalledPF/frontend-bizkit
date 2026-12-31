@@ -23,6 +23,7 @@ export interface GenerateOptions {
     document: OpenApiDocument;
     entity?: string;
     importable?: boolean;
+    labels?: Record<string, string>;
     name?: string;
     omit?: string[];
     permission?: string;
