@@ -37,6 +37,10 @@ const api: CrudApi<User> = {
 </template>
 ```
 
+::: warning RuoYi 的用户接口不能省略 `detail`
+RuoYi 修改用户时，先清空该用户的角色和岗位，再按提交的内容写回。上面的示例直接提交列表行，而列表行没有角色和岗位，改一次昵称就会把它们全部清掉。写法见[编辑用户](./ruoyi#编辑用户)。
+:::
+
 schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决定查询条件，`table` / `list` 分面决定列与卡片，`form` 分面决定编辑字段，`detail` 分面决定详情。
 
 ## Props

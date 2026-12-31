@@ -3,6 +3,7 @@ import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   appVue,
+  gitignore,
   hotshoeTs,
   envDts,
   indexHtml,
@@ -50,6 +51,7 @@ async function ownVersion() {
 export function renderProject(options: TemplateOptions): Record<string, string> {
   return {
     'package.json': packageJson(options),
+    '.gitignore': gitignore,
     'index.html': indexHtml(options),
     'vite.config.ts': viteConfig,
     'tsconfig.json': tsconfig,
@@ -71,6 +73,7 @@ const adminDirectory = fileURLToPath(new URL('../templates/admin', import.meta.u
 export async function renderAdmin(options: TemplateOptions): Promise<Record<string, string>> {
   const files: Record<string, string> = {
     'package.json': packageJson({ ...options, template: 'admin' }),
+    '.gitignore': gitignore,
     'src/views/system/user/schema.ts': userSchemaTs(options),
     'src/views/system/user/api.ts': userApiTs(options, '@/hotshoe'),
     'src/views/system/user/index.vue': userPageVue
@@ -101,7 +104,8 @@ export async function createProject(options: CreateOptions): Promise<string> {
     throw new Error('The admin template needs Element Plus and RuoYi.')
   }
   await mkdir(directory, { recursive: true })
-  if ((await readdir(directory)).length && !options.force) {
+  const existing = await readdir(directory)
+  if (existing.length && !options.force) {
     throw new Error(`Target directory is not empty: ${directory} (use --force to write anyway)`)
   }
   const files = await (template === 'admin' ? renderAdmin : renderProject)({
@@ -110,6 +114,8 @@ export async function createProject(options: CreateOptions): Promise<string> {
     ruoyi: options.ruoyi ?? true,
     kitVersion: options.kitVersion ?? (await ownVersion())
   })
+  // An existing repository may keep its own secrets out of git with it.
+  if (existing.includes('.gitignore')) delete files['.gitignore']
   for (const [path, content] of Object.entries(files)) {
     const target = resolve(directory, path)
     await mkdir(dirname(target), { recursive: true })

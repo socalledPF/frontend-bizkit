@@ -22,6 +22,7 @@ describe('renderProject', () => {
 
     expect(Object.keys(files)).toEqual([
       'package.json',
+      '.gitignore',
       'index.html',
       'vite.config.ts',
       'tsconfig.json',
@@ -45,7 +46,11 @@ describe('renderProject', () => {
     expect(files['src/hotshoe.ts']).toContain('onUnauthorized')
     expect(files['src/hotshoe.ts']).not.toContain('location')
     expect(files['src/views/user/schema.ts']).toContain('ruoyiDateRange()')
+    // RuoYi accepts a user without a password, who then cannot sign in.
+    expect(files['src/views/user/schema.ts']).toContain("prop: 'password'")
     expect(files['src/views/user/api.ts']).toContain('ruoyiExport')
+    // RuoYi replaces a user's posts and roles with the payload's: an edit has to load them first.
+    expect(files['src/views/user/api.ts']).toContain('return { ...data, postIds, roleIds }')
   })
 
   it('omits RuoYi for other backends and imports UI styles where needed', () => {
@@ -58,7 +63,9 @@ describe('renderProject', () => {
     expect(files['index.html']).toContain('viewport-fit=cover')
     expect(files['src/hotshoe.ts']).not.toContain('ruoyi')
     expect(files['src/views/user/schema.ts']).not.toContain('ruoyi')
+    expect(files['src/views/user/schema.ts']).not.toContain('password')
     expect(files['src/views/user/api.ts']).not.toContain('ruoyiExport')
+    expect(files['src/views/user/api.ts']).not.toContain('roleIds')
   })
 })
 
@@ -77,6 +84,10 @@ describe('the admin template', () => {
     expect(await read('src/router/index.ts')).toContain("APP_TITLE = 'ops'")
     expect(await read('src/views/system/user/index.vue')).toContain('HsCrudPage')
     expect(await read('src/views/system/user/api.ts')).toContain("from '@/hotshoe'")
+    expect(await read('src/views/system/user/api.ts')).toContain('detail:')
+    expect((await read('.gitignore')).split('\n')).toEqual(
+      expect.arrayContaining(['node_modules', 'dist', '*.local'])
+    )
   })
 
   it('is only offered for Element Plus with RuoYi', async () => {
@@ -119,6 +130,14 @@ describe('createProject', () => {
     await expect(createProject({ directory, force: true, ui: 'antd' as never })).rejects.toThrow(
       'Unknown UI library'
     )
+  })
+
+  it('keeps the .gitignore of an existing repository', async () => {
+    const directory = await tempDir()
+    await writeFile(join(directory, '.gitignore'), 'secrets\n')
+    await createProject({ directory, force: true, name: 'n' })
+
+    expect(await readFile(join(directory, '.gitignore'), 'utf8')).toBe('secrets\n')
   })
 })
 

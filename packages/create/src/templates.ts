@@ -183,6 +183,18 @@ export const host = {
 `
 }
 
+const passwordField = `  {
+    prop: 'password',
+    label: '用户密码',
+    valueType: 'password',
+    rules: [{ required: true }, { min: 5 }, { max: 20 }],
+    table: false,
+    detail: false,
+    // Set when the user is created; RuoYi changes it later through /system/user/resetPwd.
+    visible: (model) => !model.userId
+  },
+`
+
 export function userSchemaTs({ ruoyi }: TemplateOptions) {
   return `import { defineSchema } from '@hotshoe/core'
 ${ruoyi ? "import { ruoyiDateRange } from '@hotshoe/adapter-ruoyi'\n" : ''}
@@ -190,7 +202,7 @@ export interface User {
   userId?: number
   userName: string
   nickName: string
-  phonenumber: string
+${ruoyi ? '  password?: string\n' : ''}  phonenumber: string
   status: string
   createTime?: string
 }
@@ -199,7 +211,7 @@ export const userSchema = defineSchema<User>([
   { prop: 'userId', label: '用户编号', form: false, list: false, detail: false },
   { prop: 'userName', label: '用户名称', rules: [{ required: true }, { max: 30 }], query: true },
   { prop: 'nickName', label: '用户昵称', rules: [{ required: true }] },
-  { prop: 'phonenumber', label: '手机号码', rules: [{ format: 'mobile' }], query: true },
+${ruoyi ? passwordField : ''}  { prop: 'phonenumber', label: '手机号码', rules: [{ format: 'mobile' }], query: true },
   {
     prop: 'status',
     label: '状态',
@@ -219,14 +231,46 @@ export const userSchema = defineSchema<User>([
 `
 }
 
+/** npm leaves files of this name out of a package, so it cannot live in the templates folder. */
+export const gitignore = `node_modules
+dist
+*.local
+*.log
+.DS_Store
+`
+
+const wholeResponse = `
+/** RuoYi sends a user's posts and roles beside \`data\`, and requests resolve to \`data\` only. */
+const wholeResponse = {
+  transformResponse: (body: string, _headers: unknown, status?: number) => {
+    // A gateway's error page is not JSON: leave it to the request's own message.
+    if (status !== 200) return body
+    const response = JSON.parse(body)
+    return { code: response.code, msg: response.msg, data: response }
+  }
+}
+`
+
+const userDetail = `
+  // Saving a user replaces their posts and roles with the ones sent: without this, any edit
+  // would remove them all.
+  detail: async ({ userId }) => {
+    const { data, postIds, roleIds } = await request.get<{
+      data: User
+      postIds: number[]
+      roleIds: number[]
+    }>(\`/system/user/\${userId}\`, wholeResponse)
+    return { ...data, postIds, roleIds }
+  },`
+
 export function userApiTs({ ruoyi }: TemplateOptions, host = '../../hotshoe') {
   return `import type { CrudApi } from '@hotshoe/vue'
 ${ruoyi ? "import { ruoyiExport } from '@hotshoe/adapter-ruoyi'\n" : ''}import { request } from '${host}'
 import type { User } from './schema'
-
+${ruoyi ? wholeResponse : ''}
 /** ${ruoyi ? "RuoYi's /system/user endpoints" : 'Adjust the endpoints to your backend'}. */
 export const userApi: CrudApi<User> = {
-  list: (params, { signal }) => request.get('/system/user/list', { params, signal }),
+  list: (params, { signal }) => request.get('/system/user/list', { params, signal }),${ruoyi ? userDetail : ''}
   create: (payload) => request.post('/system/user', payload),
   update: (payload) => request.put('/system/user', payload),
   remove: (rows) => request.delete(\`/system/user/\${rows.map((row) => row.userId).join(',')}\`)${ruoyi ? ",\n  export: ruoyiExport(request, '/system/user/export', { fileName: '用户.xlsx' })" : ''}

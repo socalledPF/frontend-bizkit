@@ -108,3 +108,34 @@ const exporter = useDownload(ruoyiExport(request, '/system/user/export', { fileN
 导出按钮：`exporter.run(query.getPayload({ omitEmpty: true }))`。
 
 可排序的列（`table: { sortable: true }`）按 RuoYi 的 `PageDomain` 发送 `orderByColumn`（属性名，后端转成下划线列名）与 `isAsc`（`asc` / `desc`），不需要额外配置；部门、菜单这类树形列表用 `listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })` 组装后交给 `HsProTable`。
+
+## 编辑用户
+
+`PUT /system/user` 先清空用户的角色和岗位，再写入提交的 `roleIds`、`postIds`；没有提交就等于全部移除。所以编辑前要取详情，把现有的带上。
+
+详情接口又把这两个字段放在 `data` 之外，而 `request` 只返回 `data`，需要保留整个响应：
+
+```ts
+const wholeResponse = {
+  transformResponse: (body: string, _headers: unknown, status?: number) => {
+    // 网关的错误页不是 JSON，交给 request 按状态码提示。
+    if (status !== 200) return body
+    const response = JSON.parse(body)
+    return { code: response.code, msg: response.msg, data: response }
+  }
+}
+
+export const userApi: CrudApi<User> = {
+  // …
+  detail: async ({ userId }) => {
+    const { data, postIds, roleIds } = await request.get<{
+      data: User
+      postIds: number[]
+      roleIds: number[]
+    }>(`/system/user/${userId}`, wholeResponse)
+    return { ...data, postIds, roleIds }
+  }
+}
+```
+
+脚手架和 `hotshoe-codegen` 生成的用户页已经这样写。用 0.1.2 及更早版本生成的没有 `detail`，要自己加上。
