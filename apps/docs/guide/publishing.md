@@ -42,13 +42,13 @@ npm 会先尝试 OIDC，失败时才使用 token，两个阶段都能用同一�
 
 ## 首次发布（一次性）
 
-npm 只能给已经存在的包配置可信发布者，所以第一次发布需要一个临时 token。
+npm 只能给已经存在的包配置可信发布者，所以第一次发布需要一个临时 token。现有的 15 个包已在 0.1.1 切换到可信发布，下面的步骤只在新增公开包时使用。
 
 1. 在 npmjs.com 的 **Access Tokens** 页面生成一个 Granular Access Token：
    - **Packages and scopes** 选择 Read and write，范围选 `@hotshoe` scope；
    - 勾选 **Bypass two-factor authentication**，因为 CI 中无法输入一次性密码；
    - 有效期尽量短，例如 7 天。
-2. 按[人工确认](#人工确认)建好 `npm` environment，在里面新建 environment secret `NPM_TOKEN`，值为这个 token。不要建成 repository secret，那样其他工作流也能读到。
+2. 按[人工确认](#人工确认)建好 `npm` environment，在里面新建 environment secret `NPM_TOKEN`，值为这个 token。不要建成 repository secret，那样其他工作流也能读到。再给 `release.yml` 里发布和提升 `latest` 的两个步骤临时加上环境变量 `NODE_AUTH_TOKEN`，值取自这个 secret。
 3. 在 **Settings → Actions → General → Workflow permissions** 中勾选 **Allow GitHub Actions to create and approve pull requests**，否则 Release PR 工作流无法创建 PR。
 4. 合并 Release PR，按[日常发布](#日常发布)的第 3、4 步发布 `next` 并升级为 `latest`。
 
@@ -68,7 +68,7 @@ npm 只能给已经存在的包配置可信发布者，所以第一次发布需�
 
 先按[人工确认](#人工确认)建好 `npm` environment。新的可信发布者配置必须在 2 天内完成一次成功发布，否则会失效。所以应该在下一次发布即将进行时再配置。配置后：
 
-1. 删除 GitHub 上的 `NPM_TOKEN` secret，并在 npmjs.com 撤销这个 token；
+1. 删除 GitHub 上的 `NPM_TOKEN` secret 和 `release.yml` 里的 `NODE_AUTH_TOKEN`，并在 npmjs.com 撤销这个 token；
 2. 运行 Publish Release，确认发布成功；
 3. 在每个包的 **Settings → Publishing access** 中选择 **Require two-factor authentication and disallow tokens**。可信发布不受影响，以后泄露的 token 也无法再发布这些包。
 

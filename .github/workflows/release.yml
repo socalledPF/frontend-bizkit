@@ -60,15 +60,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           pnpm release:publish
-        env:
-          # Only until every package has a trusted publisher; then delete the secret
-          # (see apps/docs/guide/publishing.md).
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Promote tested versions
         if: inputs.channel == 'latest'
         run: pnpm release:promote
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Push generated tags
         if: inputs.channel == 'next'
         run: git push --follow-tags

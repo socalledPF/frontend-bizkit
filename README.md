@@ -3,7 +3,7 @@
 企业级 Vue 3 业务组件库：一份 schema 驱动查询、表格（列表）、表单、详情，业务逻辑只写一次，
 在 Element Plus、Naive UI（PC）和 Vant 4（移动端）上原样运行。
 
-> 当前发布 **0.1.0**：19 种内置字段与全部复合组件在 Element Plus、Naive UI（表格、对话框）
+> 当前发布 **0.1.1**：19 种内置字段与全部复合组件在 Element Plus、Naive UI（表格、对话框）
 > 与 Vant（卡片列表、底部弹层）上可用，并通过同一套一致性测试；`HsCrudPage` 用一份 schema 加一个 API
 > 对象生成整页；提供权限、导出导入、RuoYi 适配、脚手架（`pnpm create @hotshoe`）与 OpenAPI 代码生成
 > （`hotshoe-codegen`）；适配器契约为 v7（`apps/docs/guide/contract.md`）。

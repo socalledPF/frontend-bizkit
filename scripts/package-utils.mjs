@@ -45,7 +45,7 @@ export const registry = 'https://registry.npmjs.org/'
 
 /**
  * Runs npm registry writes. Releases authenticate through OIDC trusted publishing, which npm
- * tries first; a `NODE_AUTH_TOKEN`, set only until the packages have trusted publishers, is
+ * tries first; a `NODE_AUTH_TOKEN`, set only for the first release of a new package, is
  * offered through a temporary user config that npm expands itself, so the token never reaches
  * the disk.
  */
