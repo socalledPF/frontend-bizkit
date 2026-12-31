@@ -31,7 +31,10 @@ export interface GenerateOptions {
 }
 
 const ruoyiAuditFields = ['searchValue', 'createBy', 'updateBy', 'updateTime', 'params']
-/** RuoYi's `BaseEntity` is the same in every project and carries no descriptions. */
+/**
+ * The other properties of RuoYi's `BaseEntity`, which is the same in every project and carries no
+ * descriptions.
+ */
 const ruoyiLabels: Record<string, string> = { createTime: '创建时间', remark: '备注' }
 /** Searched as `params[beginTime]` in RuoYi's built-in modules (users, logins, operations). */
 const ruoyiBuiltInRanges = ['createTime', 'loginTime', 'operTime']
@@ -47,7 +50,7 @@ const attribute = (value: string) => JSON.stringify(value)
 const camel = (name: string) => name.charAt(0).toLowerCase() + name.slice(1)
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-type Operation = 'create' | 'update' | 'remove' | 'export' | 'import'
+type Operation = 'detail' | 'create' | 'update' | 'remove' | 'export' | 'import'
 
 /**
  * The operations the backend exposes under `base`, read from the document's paths; undefined when
@@ -65,6 +68,7 @@ function availableOperations(
   const has = (method: string, pattern: string) =>
     paths.some(([path, item]) => new RegExp(`^${prefix}${pattern}$`).test(path) && item?.[method])
   const found = {
+    detail: has('get', `/${param}`),
     create: has('post', ''),
     update: preset === 'ruoyi' ? has('put', '') : has('put', `/${param}`),
     remove: has('delete', `/${param}`),
@@ -194,6 +198,45 @@ function describeField(
   return { prop, tsType: tsTypeOf(schema), entries }
 }
 
+/**
+ * Lists of plain values such as `roleIds`. RuoYi leaves them out of the list rows, sends some of
+ * them beside `data` in the details, and on a save replaces the stored ones with the payload's.
+ * They count even when omitted from the page.
+ */
+function idLists(options: GenerateOptions): [prop: string, tsType: string][] {
+  return Object.entries(objectSchema(options.document, options.schema).properties ?? {})
+    .map(([prop, schema]) => [prop, resolveRef(options.document, schema)] as const)
+    .filter(([, schema]) => schema.type === 'array' && !schema.readOnly && isScalar(schema))
+    .map(([prop, schema]) => [prop, tsTypeOf(schema)])
+}
+
+const wholeResponse = `/** Requests resolve to \`data\` only; this keeps what RuoYi sends beside it. */
+const wholeResponse = {
+  transformResponse: (body: string, _headers: unknown, status?: number) => {
+    // A gateway's error page is not JSON: leave it to the request's own message.
+    if (status !== 200) return body
+    const response = JSON.parse(body)
+    return { code: response.code, msg: response.msg, data: response }
+  }
+}
+
+`
+
+/** Loads the record with its id lists, wherever the backend put them. */
+function detailWithLists(url: string, name: string, lists: [prop: string, tsType: string][]) {
+  const types = lists.map(([prop, tsType]) => `${prop}?: ${tsType}`).join('; ')
+  const names = lists.map(([prop]) => prop).join(', ')
+  return `  // Saving replaces the stored ${names} with the ones sent: without this, any edit would
+  // remove them all.
+  detail: async (row) => {
+    type Lists = { ${types} }
+    const { data, ${lists.map(([prop]) => `${prop} = data.${prop}`).join(', ')} } = await request.get<
+      { data: ${name} & Lists } & Lists
+    >(${url}, wholeResponse)
+    return { ...data, ${names} }
+  }`
+}
+
 /** The properties a resource's page works with, and which of them is the record's key. */
 function resourceProperties(options: GenerateOptions) {
   const preset = options.preset ?? 'ruoyi'
@@ -202,6 +245,10 @@ function resourceProperties(options: GenerateOptions) {
   const scalars = Object.entries(source.properties ?? {})
     .map(([prop, schema]) => [prop, resolveRef(options.document, schema)] as const)
     .filter(([prop, schema]) => !omit.has(prop) && isScalar(schema))
+  // springdoc repeats a superclass's properties in every entity, ahead of the entity's own.
+  if (preset === 'ruoyi') {
+    scalars.sort(([a], [b]) => Number(a in ruoyiLabels) - Number(b in ruoyiLabels))
+  }
   // The key comes from every property: a server-generated `id` is read-only and often has no
   // description, and missing it would make the first `*Id` (e.g. `deptId`) the key.
   const primaryKey =
@@ -290,10 +337,18 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
   const offers = (operation: Operation) => !available || available.has(operation)
   const importable = Boolean(options.importable) && offers('import')
   const exportable = preset === 'ruoyi' && offers('export')
+  const lists = preset === 'ruoyi' && offers('detail') ? idLists(options) : []
+  const recordUrl = `\`${base}/\${row.${key}}\``
+  const detail =
+    offers('detail') &&
+    (lists.length
+      ? detailWithLists(recordUrl, name, lists)
+      : `  detail: (row) => request.get(${recordUrl})`)
   const endpoints = (
     preset === 'ruoyi'
       ? [
           `  list: (params, { signal }) => request.get(${literal(`${base}/list`)}, { params, signal })`,
+          detail,
           offers('create') && `  create: (payload) => request.post(${literal(base)}, payload)`,
           offers('update') && `  update: (payload) => request.put(${literal(base)}, payload)`,
           offers('remove') &&
@@ -305,6 +360,7 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
         ]
       : [
           `  list: (params, { signal }) => request.get(${literal(base)}, { params, signal })`,
+          detail,
           offers('create') && `  create: (payload) => request.post(${literal(base)}, payload)`,
           offers('update') &&
             `  update: (payload) => request.put(\`${base}/\${payload.${key}}\`, payload)`,
@@ -324,6 +380,7 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
       : '') +
     `import { request } from ${literal(requestImport)}\n` +
     `import type { ${name} } from './schema'\n\n` +
+    (lists.length ? wholeResponse : '') +
     `export const ${variable}Api: CrudApi<${name}> = {\n${endpoints.join(',\n')}\n}\n`
 
   // Name records by a required `*Name` field (shopName, not shopCode), then any required text,

@@ -16,12 +16,13 @@ pnpm dev
 | `--ui`       | `element-plus` | `element-plus`、`naive` 或 `vant`                          |
 | `--template` | `page`         | `page` 是单页起步项目，`admin` 是完整的 RuoYi 后台，见下文 |
 | `--no-ruoyi` |                | 不使用 RuoYi 预设，生成通用的请求与宿主配置                |
-| `--force`    |                | 目标目录非空时仍然写入                                     |
+| `--force`    |                | 目标目录非空时仍然写入，已有的 `.gitignore` 保留           |
 
 生成的项目：
 
 ```
 my-admin/
+├─ .gitignore              # 忽略 node_modules、dist 与 .env.local
 ├─ index.html              # Vant 项目带 viewport-fit=cover
 ├─ vite.config.ts          # /dev-api 代理到 http://localhost:8080
 ├─ tsconfig.json
@@ -89,27 +90,27 @@ pnpm hotshoe-codegen http://localhost:8080/v3/api-docs \
 
 ### 映射规则
 
-| OpenAPI                                                    | 生成                                                                                                                 |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `description` / `title`                                    | `label`；`ruoyi` 预设去掉末尾的编码说明，`状态（0正常 1停用）` 得到 `状态`。都没有时用属性名，并在命令行列出这些字段 |
-| `required`                                                 | `{ required: true }`，接口字段非可选                                                                                 |
-| `minLength` / `maxLength` / `pattern`                      | `{ min }` / `{ max }` / `{ pattern }`；`ruoyi` 预设的 `pattern` 匹配整个值，与后端的 `@Pattern` 一致                 |
-| `format: email`                                            | `{ format: 'email' }`                                                                                                |
-| `minimum` / `maximum`                                      | `{ min }` / `{ max }`                                                                                                |
-| `enum` + `x-enum-descriptions`                             | `select` 与静态选项                                                                                                  |
-| `--dict` 指定的属性                                        | `select` 与 `dict`                                                                                                   |
-| `boolean` / `integer`、`number` / `date`                   | `switch` / `number` / `date`                                                                                         |
-| `maxLength > 200` 的字符串                                 | `textarea`                                                                                                           |
-| `format: password`                                         | `password`，不出现在表格与详情，只在新建时显示（`visible: (model) => !model.<主键>`）                                |
-| 主键、`readOnly`                                           | 不出现在编辑表单                                                                                                     |
-| `date-time`，名称是 `createTime`、`updatedAt` 这类系统时间 | 不出现在编辑表单                                                                                                     |
-| 其他 `date-time`                                           | `datetime`；`ruoyi` 预设里名称不以 `Time` 结尾的为 `date`，如 `validUntil`                                           |
-| 没有描述的 `readOnly` 属性（如 `admin`）                   | 跳过                                                                                                                 |
-| `allOf` 继承的属性（如 `BaseEntity`）                      | 排在实体自己的属性之后                                                                                               |
-| `date-time` 且在 `--query` 中                              | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()`，见下文                                                            |
-| 普通值的数组（`roleIds`）                                  | `multiSelect`；有字典或枚举时直接带上选项，否则生成 `options: []` 与 TODO，需要自己补上选项来源                      |
-| 嵌套对象、对象数组                                         | 跳过                                                                                                                 |
-| RuoYi 审计字段（`createBy`、`params` 等）                  | `ruoyi` 预设下跳过                                                                                                   |
+| OpenAPI                                                           | 生成                                                                                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `description` / `title`                                           | `label`；`ruoyi` 预设去掉末尾的编码说明，`状态（0正常 1停用）` 得到 `状态`。都没有时用属性名，并在命令行列出这些字段 |
+| `required`                                                        | `{ required: true }`，接口字段非可选                                                                                 |
+| `minLength` / `maxLength` / `pattern`                             | `{ min }` / `{ max }` / `{ pattern }`；`ruoyi` 预设的 `pattern` 匹配整个值，与后端的 `@Pattern` 一致                 |
+| `format: email`                                                   | `{ format: 'email' }`                                                                                                |
+| `minimum` / `maximum`                                             | `{ min }` / `{ max }`                                                                                                |
+| `enum` + `x-enum-descriptions`                                    | `select` 与静态选项                                                                                                  |
+| `--dict` 指定的属性                                               | `select` 与 `dict`                                                                                                   |
+| `boolean` / `integer`、`number` / `date`                          | `switch` / `number` / `date`                                                                                         |
+| `maxLength > 200` 的字符串                                        | `textarea`                                                                                                           |
+| `format: password`                                                | `password`，不出现在表格与详情，只在新建时显示（`visible: (model) => !model.<主键>`）                                |
+| 主键、`readOnly`                                                  | 不出现在编辑表单                                                                                                     |
+| `date-time`，名称是 `createTime`、`updatedAt` 这类系统时间        | 不出现在编辑表单                                                                                                     |
+| 其他 `date-time`                                                  | `datetime`；`ruoyi` 预设里名称不以 `Time` 结尾的为 `date`，如 `validUntil`                                           |
+| 没有描述的 `readOnly` 属性（如 `admin`）                          | 跳过                                                                                                                 |
+| 继承的属性（`allOf`，或 `ruoyi` 预设里的 `createTime`、`remark`） | 排在实体自己的属性之后；springdoc 不用 `allOf`，而是把父类的属性平铺在每个实体的最前面                               |
+| `date-time` 且在 `--query` 中                                     | 查询为日期范围；`ruoyi` 预设加 `ruoyiDateRange()`，见下文                                                            |
+| 普通值的数组（`roleIds`）                                         | `multiSelect`；有字典或枚举时直接带上选项，否则生成 `options: []` 与 TODO，需要自己补上选项来源                      |
+| 嵌套对象、对象数组                                                | 跳过                                                                                                                 |
+| RuoYi 审计字段（`createBy`、`params` 等）                         | `ruoyi` 预设下跳过                                                                                                   |
 
 日期范围的参数名跟随 RuoYi 的后端代码：只查询 `createTime`、`loginTime` 或 `operTime` 时用内置模块的 `params[beginTime]`；其他日期，或同时查询几个日期时，用代码生成器的 `params[beginValidUntil]`。参数名与后端不一致时，RuoYi 会忽略这个条件而不报错，生成后请核对 Mapper。
 
@@ -129,12 +130,17 @@ RuoYi 代码生成器只把列注释写成 Java 注释，OpenAPI 文档里没有
 | 操作 | `ruoyi`                          | `rest`                    |
 | ---- | -------------------------------- | ------------------------- |
 | 列表 | `GET {base}/list`                | `GET {base}`              |
+| 详情 | `GET {base}/{id}`                | `GET {base}/{id}`         |
 | 新增 | `POST {base}`                    | `POST {base}`             |
 | 修改 | `PUT {base}`                     | `PUT {base}/{id}`         |
 | 删除 | `DELETE {base}/{id1,id2}`        | 逐条 `DELETE {base}/{id}` |
 | 导出 | `POST {base}/export`（表单编码） | —                         |
 | 导入 | `POST {base}/importData`         | —                         |
 
-文档带有 `paths` 时（springdoc 默认如此），只生成 `{base}` 下实际存在的操作，权限码也只包含这些操作；例如只有查询、详情、导出的订单接口只会生成 `list` 与 `export`。文档里没有 `{base}` 下的路径时生成全部操作。
+文档带有 `paths` 时（springdoc 默认如此），只生成 `{base}` 下实际存在的操作，权限码也只包含这些操作；例如只有查询、详情、导出的订单接口只会生成 `list`、`detail` 与 `export`。文档里没有 `{base}` 下的路径时生成全部操作。
+
+有 `detail` 时，查看和编辑都先取完整记录，RuoYi 会检查 `system:user:query` 这类查询权限；只给了 `list` 权限的角色打不开它们。
+
+实体带有编号列表（如用户的 `roleIds`、`postIds`）时，`ruoyi` 预设的 `detail` 会同时读取 `data` 之外的值并随保存提交，因为 RuoYi 保存时用提交的列表覆盖原有的，见[编辑用户](./ruoyi#编辑用户)。详情里也没有的列表要自己补上，例如角色的 `menuIds` 来自 `/system/menu/roleMenuTreeselect/{roleId}`。
 
 生成的文件是普通源码，生成后可以随意修改；重新生成会覆盖同名文件，建议先提交再生成。

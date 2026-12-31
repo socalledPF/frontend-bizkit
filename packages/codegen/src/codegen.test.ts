@@ -30,6 +30,36 @@ describe('objectSchema', () => {
 })
 
 describe('generateCrud (ruoyi)', () => {
+  it('puts the BaseEntity fields last when springdoc lists them first', () => {
+    // What a real backend serves: no `allOf`, the superclass's properties before the entity's own.
+    const text = { type: 'string' }
+    const flat = {
+      createBy: text,
+      createTime: { type: 'string', format: 'date-time' },
+      remark: text,
+      cabinetId: { type: 'integer' },
+      cabinetName: text
+    }
+    const generate = (preset: 'ruoyi' | 'rest') =>
+      generateCrud({
+        document: { components: { schemas: { Cabinet: { type: 'object', properties: flat } } } },
+        schema: 'Cabinet',
+        preset
+      })
+    const props = (source: string) => [...source.matchAll(/prop: '(\w+)'/g)].map(([, prop]) => prop)
+
+    expect(props(generate('ruoyi')['schema.ts'])).toEqual([
+      'cabinetId',
+      'cabinetName',
+      'createTime',
+      'remark'
+    ])
+    // Records are named by one of their own fields rather than by the remark.
+    expect(generate('ruoyi')['Page.vue']).toContain('title-prop="cabinetName"')
+    // Other backends give these names no special meaning.
+    expect(props(generate('rest')['schema.ts'])[0]).toBe('createBy')
+  })
+
   const files = generateCrud({
     document: doc,
     schema: 'SysUser',
@@ -91,6 +121,35 @@ describe('generateCrud (ruoyi)', () => {
     expect(files['Page.vue']).toContain('entity="用户"')
     expect(files['Page.vue']).toContain('row-key="userId"')
     expect(files['Page.vue']).toContain('title-prop="userName"')
+  })
+
+  it('loads the record before editing, with the id lists a save would otherwise clear', () => {
+    const load = '>(`/system/user/${row.userId}`, wholeResponse)'
+    expect(files['api.ts']).toContain(load)
+    expect(files['api.ts']).toContain('return { ...data, roleIds }')
+    // Leaving the field out of the form must not leave it out of the payload.
+    const omitted = generateCrud({
+      document: doc,
+      schema: 'SysUser',
+      base: '/system/user',
+      omit: ['roleIds']
+    })
+    expect(omitted['schema.ts']).not.toContain('roleIds')
+    expect(omitted['api.ts']).toContain('return { ...data, roleIds }')
+
+    // Without such lists `data` is the whole record.
+    const api = generateCrud({ document: cabinet, schema: 'Cabinet', base: '/ops/cabinet' })[
+      'api.ts'
+    ]
+    expect(api).toContain('detail: (row) => request.get(`/ops/cabinet/${row.cabinetId}`)')
+    expect(api).not.toContain('wholeResponse')
+    const rest = generateCrud({
+      document: doc,
+      schema: 'SysUser',
+      base: '/users',
+      preset: 'rest'
+    })['api.ts']
+    expect(rest).toContain('detail: (row) => request.get(`/users/${row.userId}`)')
   })
 })
 
@@ -155,9 +214,19 @@ describe('generateCrud options', () => {
       "list: (params, { signal }) => request.get('/store/order/list'"
     )
     expect(files['api.ts']).toContain("export: ruoyiExport(request, '/store/order/export')")
+    expect(files['api.ts']).toContain('detail: (row) => request.get(`/store/order/${row.orderId}`)')
     for (const operation of ['create:', 'update:', 'remove:', 'import:']) {
       expect(files['api.ts']).not.toContain(operation)
     }
+    const listOnly = generateCrud({
+      document: {
+        paths: { '/log/list': { get: {} } },
+        definitions: { Log: { type: 'object', properties: { logId: { type: 'integer' } } } }
+      },
+      schema: 'Log',
+      base: '/log'
+    })
+    expect(listOnly['api.ts']).not.toContain('detail')
     expect(files['api.ts']).toContain("import { ruoyiExport } from '@hotshoe/adapter-ruoyi'")
     expect(files['Page.vue']).toContain(
       "const permissions: CrudPermissions = {\n  export: 'store:order:export'\n}"
