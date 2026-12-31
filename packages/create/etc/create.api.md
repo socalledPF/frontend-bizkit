@@ -13,6 +13,7 @@ export interface CreateOptions {
     // (undocumented)
     name?: string;
     ruoyi?: boolean;
+    template?: ProjectTemplate;
     // (undocumented)
     ui?: UiLibrary;
 }
@@ -23,8 +24,14 @@ export function createProject(options: CreateOptions): Promise<string>;
 // @public (undocumented)
 export function parseArgs(args: string[]): CreateOptions;
 
+// @public
+export type ProjectTemplate = 'page' | 'admin';
+
 // Warning: (ae-forgotten-export) The symbol "TemplateOptions" needs to be exported by the entry point index.d.ts
 //
+// @public
+export function renderAdmin(options: TemplateOptions): Promise<Record<string, string>>;
+
 // @public
 export function renderProject(options: TemplateOptions): Record<string, string>;
 

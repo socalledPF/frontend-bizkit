@@ -62,6 +62,40 @@ describe('renderProject', () => {
   })
 })
 
+describe('the admin template', () => {
+  it('writes a RuoYi admin named after the project', async () => {
+    const directory = await tempDir()
+    await createProject({ directory, template: 'admin', name: 'ops' })
+    const read = (path: string) => readFile(join(directory, path), 'utf8')
+
+    expect(JSON.parse(await read('package.json')).dependencies).toMatchObject({
+      '@hotshoe/adapter-ruoyi': expect.any(String),
+      pinia: expect.any(String),
+      'vue-router': expect.any(String)
+    })
+    expect(await read('index.html')).toContain('<title>ops</title>')
+    expect(await read('src/router/index.ts')).toContain("APP_TITLE = 'ops'")
+    expect(await read('src/views/system/user/index.vue')).toContain('HsCrudPage')
+    expect(await read('src/views/system/user/api.ts')).toContain("from '@/hotshoe'")
+  })
+
+  it('is only offered for Element Plus with RuoYi', async () => {
+    const directory = await tempDir()
+
+    await expect(createProject({ directory, template: 'admin', ui: 'vant' })).rejects.toThrow(
+      'needs Element Plus and RuoYi'
+    )
+    await expect(createProject({ directory, template: 'admin', ruoyi: false })).rejects.toThrow(
+      'needs Element Plus and RuoYi'
+    )
+    await expect(createProject({ directory, template: 'blog' as never })).rejects.toThrow(
+      'Unknown template'
+    )
+    expect(parseArgs(['app', '--template', 'admin'])).toMatchObject({ template: 'admin' })
+    expect(parseArgs(['app', '--template=admin'])).toMatchObject({ template: 'admin' })
+  })
+})
+
 describe('createProject', () => {
   it('writes the project using its own version for @hotshoe packages', async () => {
     const directory = await tempDir()

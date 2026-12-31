@@ -1,6 +1,6 @@
 # 脚手架与代码生成
 
-两个命令行工具，把“新建项目”和“新建页面”变成一条命令。两者生成的代码都在 CI 中验证：`pnpm check:scaffold` 会为三种 UI 库各生成一个项目，加入一个由 OpenAPI 生成的页面，再用打包后的 `@hotshoe/*` 安装、`vue-tsc` 检查并 `vite build`。
+两个命令行工具，把“新建项目”和“新建页面”变成一条命令。两者生成的代码都在 CI 中验证：`pnpm check:scaffold` 会为三种 UI 库各生成一个项目，再用后台模板生成一个，加入一个由 OpenAPI 生成的页面，再用打包后的 `@hotshoe/*` 安装、`vue-tsc` 检查并 `vite build`。
 
 ## @hotshoe/create
 
@@ -11,11 +11,12 @@ pnpm install
 pnpm dev
 ```
 
-| 选项         | 默认           | 说明                                        |
-| ------------ | -------------- | ------------------------------------------- |
-| `--ui`       | `element-plus` | `element-plus`、`naive` 或 `vant`           |
-| `--no-ruoyi` |                | 不使用 RuoYi 预设，生成通用的请求与宿主配置 |
-| `--force`    |                | 目标目录非空时仍然写入                      |
+| 选项         | 默认           | 说明                                                       |
+| ------------ | -------------- | ---------------------------------------------------------- |
+| `--ui`       | `element-plus` | `element-plus`、`naive` 或 `vant`                          |
+| `--template` | `page`         | `page` 是单页起步项目，`admin` 是完整的 RuoYi 后台，见下文 |
+| `--no-ruoyi` |                | 不使用 RuoYi 预设，生成通用的请求与宿主配置                |
+| `--force`    |                | 目标目录非空时仍然写入                                     |
 
 生成的项目：
 
@@ -35,6 +36,26 @@ my-admin/
 ```
 
 `src/hotshoe.ts` 是接入后端的唯一位置：RuoYi 预设已经配置好 `ruoyiRequestAdapter`、`ruoyiDictLoader`、`ruoyiUploader` 和 `ruoyiPermission`，把其中的 token 与权限来源换成项目自己的 store 即可。所有 `@hotshoe/*` 依赖使用与脚手架相同的版本（它们统一发布）。
+
+### 后台模板
+
+```bash
+pnpm create @hotshoe my-admin --template admin
+echo 'API_TARGET=https://your-ruoyi' > my-admin/.env.local   # 默认 http://localhost:8080
+```
+
+在 Element Plus 与 RuoYi 上直接可以登录使用（Vue Router、Pinia），代码归项目所有，按需修改：
+
+| 位置                              | 内容                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `src/views/login/LoginView.vue`   | 验证码登录；在 RuoYi 里关闭验证码后自动隐藏；登录失败会换一张                                                      |
+| `src/router/index.ts`、`menu.ts`  | 登录后读取 `getRouters`，把菜单变成路由与侧栏；支持多级目录、内链、外链、隐藏菜单与路由参数                        |
+| `src/views/**`                    | 菜单的“组件路径”对应文件：`system/user/index` 即 `src/views/system/user/index.vue`；文件不存在时显示“页面尚未开发” |
+| `src/views/error/`                | 404（也用于没有权限的地址）、后端不可用时的重试页，登录状态会保留                                                  |
+| `src/hotshoe.ts`                  | 会话过期时询问一次是否重新登录，登录后回到原来的页面                                                               |
+| `src/views/system/user/index.vue` | 示例页面：用户管理                                                                                                 |
+
+路由名使用完整路径，而不是 RuoYi 返回的 `name`：不同目录下的菜单会得到相同的 `name`，后加入的路由会覆盖前一个。
 
 ## hotshoe-codegen
 

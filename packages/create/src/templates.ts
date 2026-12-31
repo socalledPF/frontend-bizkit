@@ -1,9 +1,13 @@
 export type UiLibrary = 'element-plus' | 'naive' | 'vant'
 
+/** `page` is one page to start from; `admin` a whole RuoYi admin with login and menus. */
+export type ProjectTemplate = 'page' | 'admin'
+
 export interface TemplateOptions {
   name: string
   ui: UiLibrary
   ruoyi: boolean
+  template?: ProjectTemplate
   /** Version range for every @hotshoe package (they are released together). */
   kitVersion: string
 }
@@ -26,7 +30,7 @@ const libraries = {
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`
 
-export function packageJson({ name, ui, ruoyi, kitVersion }: TemplateOptions) {
+export function packageJson({ name, ui, ruoyi, template, kitVersion }: TemplateOptions) {
   const library = libraries[ui]
   const dependencies: Record<string, string> = {
     '@hotshoe/core': kitVersion,
@@ -39,6 +43,7 @@ export function packageJson({ name, ui, ruoyi, kitVersion }: TemplateOptions) {
     vue: '^3.5.0'
   }
   if (ruoyi) dependencies['@hotshoe/adapter-ruoyi'] = kitVersion
+  if (template === 'admin') Object.assign(dependencies, { pinia: '^3.0.0', 'vue-router': '^4.5.0' })
   return json({
     name,
     private: true,
@@ -47,6 +52,7 @@ export function packageJson({ name, ui, ruoyi, kitVersion }: TemplateOptions) {
     scripts: { dev: 'vite', build: 'vue-tsc --noEmit && vite build', preview: 'vite preview' },
     dependencies: Object.fromEntries(Object.entries(dependencies).sort()),
     devDependencies: {
+      ...(template === 'admin' && { '@types/node': '^22.0.0' }),
       '@vitejs/plugin-vue': '^6.0.0',
       typescript: '~5.9.0',
       vite: '^8.1.0',
@@ -206,16 +212,16 @@ export const userSchema = defineSchema<User>([
     prop: 'createTime',
     label: '创建时间',
     form: false,
-    table: { format: 'datetime' },
+    table: { format: 'datetime', width: 180 },
     query: { valueType: 'dateRange' }${ruoyi ? ',\n    transform: ruoyiDateRange()' : ''}
   }
 ])
 `
 }
 
-export function userApiTs({ ruoyi }: TemplateOptions) {
+export function userApiTs({ ruoyi }: TemplateOptions, host = '../../hotshoe') {
   return `import type { CrudApi } from '@hotshoe/vue'
-${ruoyi ? "import { ruoyiExport } from '@hotshoe/adapter-ruoyi'\n" : ''}import { request } from '../../hotshoe'
+${ruoyi ? "import { ruoyiExport } from '@hotshoe/adapter-ruoyi'\n" : ''}import { request } from '${host}'
 import type { User } from './schema'
 
 /** ${ruoyi ? "RuoYi's /system/user endpoints" : 'Adjust the endpoints to your backend'}. */
