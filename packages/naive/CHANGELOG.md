@@ -1,5 +1,15 @@
 # @hotshoe/naive
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [f87d3bc]
+  - @hotshoe/vue@0.1.2
+  - @hotshoe/core@0.1.2
+  - @hotshoe/shared@0.1.2
+  - @hotshoe/theme@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
