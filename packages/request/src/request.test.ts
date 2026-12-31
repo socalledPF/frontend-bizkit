@@ -321,6 +321,40 @@ describe('@hotshoe/request', () => {
     expect(pending).toBe(0)
   })
 
+  it('settles a download that was retried after its Blob carried a 401', async () => {
+    let pending = 0
+    const onRequest = vi.fn(() => void pending++)
+    const onSettled = vi.fn(() => void pending--)
+    const expired = JSON.stringify({ code: 401, msg: 'expired' })
+    const client = createRequest({
+      adapter: {
+        getToken: () => 'old',
+        unauthorizedCodes: [401],
+        refreshToken: async () => 'fresh',
+        onRequest,
+        onSettled
+      },
+      axiosAdapter: (async (config: InternalAxiosRequestConfig) => {
+        const fresh = readHeader(config, 'Authorization') === 'Bearer fresh'
+        const type = fresh ? 'application/vnd.ms-excel' : 'application/json'
+        return {
+          data: new Blob([fresh ? 'rows' : expired], { type }),
+          status: 200,
+          statusText: 'OK',
+          headers: { 'content-type': type },
+          config,
+          request: {}
+        }
+      }) as AxiosAdapter
+    })
+
+    const file = await client.download('/export')
+    expect(await file.data.text()).toBe('rows')
+    expect(onRequest).toHaveBeenCalledTimes(2)
+    expect(onSettled).toHaveBeenCalledTimes(2)
+    expect(pending).toBe(0)
+  })
+
   it.each(['HTTP status', 'business code'])(
     'ends the session when the refresh request itself is unauthorized by %s',
     async (kind) => {

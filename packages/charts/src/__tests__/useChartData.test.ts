@@ -87,6 +87,36 @@ describe('useChartData', () => {
     expect(chart.loading).toBe(false)
   })
 
+  it('stays stopped after cancel until the next refresh, also when the page returns', async () => {
+    vi.useFakeTimers()
+    const request = vi.fn(async () => 1)
+    const scope = effectScope()
+    const chart = scope.run(() => useChartData({ request, polling: 1000, immediate: false }))!
+    const revisit = async () => {
+      setVisibility('hidden')
+      setVisibility('visible')
+      await vi.advanceTimersByTimeAsync(5000)
+    }
+
+    await revisit()
+    expect(request).not.toHaveBeenCalled()
+
+    await chart.refresh()
+    chart.cancel()
+    await revisit()
+    expect(request).toHaveBeenCalledTimes(1)
+
+    await chart.refresh()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(request).toHaveBeenCalledTimes(3)
+
+    // A refresh from code that outlives the component loads once and does not poll.
+    scope.stop()
+    await chart.refresh()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(request).toHaveBeenCalledTimes(4)
+  })
+
   it('waits for an explicit refresh and can be cancelled', async () => {
     const request = vi.fn(() => new Promise(() => {}))
     const chart = useChartData({

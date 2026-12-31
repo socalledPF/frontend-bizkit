@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref, watch } from 'vue'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineSchema } from '@hotshoe/core'
@@ -116,6 +116,53 @@ describe('useTable', () => {
     expect((kept.error as Error).message).toBe('500')
     expect(onError).toHaveBeenCalledWith(kept.error)
     expect(cleared).toMatchObject({ list: [], total: 0 })
+  })
+
+  it('goes back to the last page that has rows when its page has none left', async () => {
+    let count = 31
+    const request = vi.fn(async ({ pageNum, pageSize }: Record<string, any>) => ({
+      rows: Array.from({ length: count }, (_, id) => id).slice(
+        (pageNum - 1) * pageSize,
+        pageNum * pageSize
+      ),
+      total: count
+    }))
+    const table = useTable<number>({ request })
+    await table.setPage(4)
+    expect(table).toMatchObject({ list: [30], pageNum: 4 })
+
+    count = 30
+    const pages: number[] = []
+    const stop = watch(
+      () => [table.list, table.total],
+      () => pages.push(table.pageNum),
+      { flush: 'sync' }
+    )
+    expect(await table.refresh()).toMatchObject({ total: 30 })
+    expect(table).toMatchObject({ pageNum: 3, total: 30, loading: false })
+    expect(table.list).toHaveLength(10)
+    // The empty page is never shown.
+    expect(new Set(pages)).toEqual(new Set([3]))
+    stop()
+
+    count = 5
+    await table.refresh()
+    expect(table).toMatchObject({ list: [0, 1, 2, 3, 4], pageNum: 1 })
+    expect(request).toHaveBeenCalledTimes(6)
+  })
+
+  it('stays on an empty page when there is nothing to go back to', async () => {
+    const request = vi.fn(async () => ({ rows: [], total: 30 }))
+    const table = useTable({ request, immediate: false })
+    // The backend counts rows it does not return: stop at the last page instead of looping.
+    await table.setPage(3)
+    expect(table).toMatchObject({ list: [], pageNum: 3 })
+    expect(request).toHaveBeenCalledTimes(1)
+
+    request.mockResolvedValue({ rows: [], total: 0 })
+    await table.setPage(2)
+    expect(table).toMatchObject({ list: [], pageNum: 2, total: 0 })
+    expect(request).toHaveBeenCalledTimes(2)
   })
 
   it('uses a custom response adapter and page parameter names', async () => {

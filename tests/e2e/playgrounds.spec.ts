@@ -603,6 +603,26 @@ for (const { adapter, url, records, check } of quickPages) {
     })
 
     if (check) {
+      test('goes back a page after deleting every row of the last one', async ({ page }) => {
+        const pages = page
+          .locator('.hs-pro-table__pagination')
+          .locator('.number, .n-pagination-item--clickable')
+        const last = pages.filter({ hasText: /^\d+$/ }).last()
+        const lastPage = Number(await last.textContent())
+        expect(lastPage).toBeGreaterThan(1)
+        await last.click()
+        await expect(last).toHaveClass(/active/)
+        await expect(records(page).first()).not.toContainText('user1@example.com')
+
+        await page.locator('.hs-pro-table thead').getByRole('checkbox').first().press('Space')
+        await page.getByRole('button', { name: '批量删除' }).click()
+        await page.getByRole('button', { name: '确定' }).click()
+        await expect(page.getByText('删除成功')).toBeVisible()
+        await expect(records(page)).toHaveCount(10)
+        await expect(last).toHaveText(String(lastPage - 1))
+        await expect(last).toHaveClass(/active/)
+      })
+
       test('edits a user in a drawer', async ({ page }) => {
         // The axe scan of a full page takes a while under a parallel run.
         test.slow()

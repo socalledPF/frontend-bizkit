@@ -118,6 +118,26 @@ test('users are switched off in place and imported from a file', async ({ page }
   await expect(page.getByText('共 27 条')).toBeVisible()
 })
 
+test('an import that fails for some rows shows why, and the rows it saved', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: '用户管理' }).click()
+  await expect(page.getByText('共 26 条')).toBeVisible()
+  await page.getByRole('button', { name: '导入', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '导入用户' })
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'users.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('\uFEFF用户账号,用户昵称,手机号码\nnew01,新店员,\nadmin,管理员,\n')
+  })
+  await dialog.getByRole('button', { name: '开始导入' }).click()
+  const report = page.getByRole('alert').filter({ hasText: '很抱歉，导入失败！共 1 条' })
+  await expect(report).toContainText('账号 admin 已存在')
+  await expect(report).not.toContainText('<br')
+  await expect(page.getByText('共 27 条')).toBeVisible()
+  // It can be corrected and sent again.
+  await expect(dialog).toBeVisible()
+})
+
 test('a new user needs a password, which is never shown back', async ({ page }) => {
   await signIn(page)
   await page.getByRole('link', { name: '用户管理' }).click()

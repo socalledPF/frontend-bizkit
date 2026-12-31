@@ -480,6 +480,25 @@ describe('HsCrudPage actions', () => {
     expect(calls.list).toHaveBeenCalledTimes(2)
   })
 
+  it('reloads after a failed import, which may have saved some of the rows', async () => {
+    const calls = api()
+    calls.import.mockRejectedValueOnce(new Error('1 of 10 rows failed'))
+    const { wrapper, message } = mountPage({ api: calls })
+    await flush()
+
+    await button(wrapper, 'Import')!.trigger('click')
+    const [importing] = dialogs(wrapper)
+    const form = importing.props('form') as FormController<Recordable>
+    form.setValues({ file: [{ name: 'users.xlsx', file: new File(['x'], 'users.xlsx') }] })
+    await importing.find('.submit').trigger('click')
+    await flush()
+
+    expect(calls.list).toHaveBeenCalledTimes(2)
+    expect(message).not.toHaveBeenCalled()
+    // The dialog stays open so the user can correct the file and send it again.
+    expect(dialogs(wrapper)).toHaveLength(1)
+  })
+
   it('passes import options to the import dialog', async () => {
     const { wrapper } = mountPage({
       props: { importOptions: { accept: '.csv', title: 'Import users' } }

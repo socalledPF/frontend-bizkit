@@ -74,7 +74,7 @@ function onUnauthorized() {
 
 | 函数                  | 作用                                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；其余选项原样合并                                                                                                      |
+| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；把导入失败报告里的 HTML 转成纯文本再交给 `onError`；其余选项原样合并                                                  |
 | `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                                                                       |
 | `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应                                                |
 | `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                                                                          |

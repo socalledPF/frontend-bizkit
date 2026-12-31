@@ -275,6 +275,52 @@ describe('useForm validation', () => {
     expect(form.errors.code).toBeUndefined()
   })
 
+  it('drops the result of an async rule once its errors were cleared', async () => {
+    const pending: Array<(result: string | true) => void> = []
+    const taken = () => new Promise<string | true>((resolve) => pending.push(resolve))
+    const form = setup({
+      schema: defineSchema<{ name: string; kind: string; items: Array<{ sku: string }> }>([
+        { prop: 'kind', label: 'Kind' },
+        {
+          prop: 'name',
+          label: 'Name',
+          visible: (model) => model.kind !== 'anonymous',
+          rules: [{ validator: taken }]
+        },
+        {
+          prop: 'items',
+          label: 'Items',
+          valueType: 'subTable',
+          columns: [{ prop: 'sku', label: 'SKU', rules: [{ validator: taken }] }]
+        }
+      ]),
+      initialValues: { name: 'ada', kind: 'person', items: [{ sku: 'a' }] }
+    })
+    const settle = async (running: Promise<boolean>) => {
+      pending.splice(0).forEach((resolve) => resolve('taken'))
+      expect(await running).toBe(false)
+    }
+
+    // Another record is opened while the rules still run.
+    const all = form.validate()
+    form.reset({ name: 'grace', kind: 'person', items: [{ sku: 'b' }] })
+    await settle(all)
+    expect(form.errors).toEqual({})
+
+    const single = form.validateField('name')
+    form.clearErrors('name')
+    await settle(single)
+    expect(form.errors).toEqual({})
+
+    // The field is hidden, and shown again, before its rule answers.
+    const hidden = form.validateField('name')
+    form.setValue('kind', 'anonymous')
+    expect(await form.validateField('name')).toBe(true)
+    form.setValue('kind', 'person')
+    await settle(hidden)
+    expect(form.errors).toEqual({})
+  })
+
   it('clears errors per field or entirely', async () => {
     const form = setup({ schema: userSchema() })
     await form.validate()

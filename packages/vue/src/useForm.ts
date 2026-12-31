@@ -201,17 +201,24 @@ export function useForm<M extends object = Recordable>(
     )
   }
 
+  /** Makes a check that is still running drop its result. */
+  function supersede(prop: string) {
+    const version = (versions.get(prop) ?? 0) + 1
+    versions.set(prop, version)
+    return version
+  }
+
   // `live` is the revalidation after a change; explicit validation always checks every cell,
   // since async rules may answer differently by now.
   async function check(prop: string, live: boolean) {
     const field = find(prop)
     if (!field || !isFieldVisible(field, model)) {
+      supersede(prop)
       for (const key of ownKeys(prop)) delete errors[key]
       return true
     }
     touched.add(prop)
-    const version = (versions.get(prop) ?? 0) + 1
-    versions.set(prop, version)
+    const version = supersede(prop)
     const value = values[prop]
     const valueType = field.valueType
     const [error, cells] = await Promise.all([
@@ -232,6 +239,7 @@ export function useForm<M extends object = Recordable>(
 
   function clearErrors(prop?: string) {
     for (const key of prop ? ownKeys(prop) : Object.keys(errors)) delete errors[key]
+    for (const key of prop ? [prop] : versions.keys()) supersede(key)
     if (prop) touched.delete(prop)
     else touched.clear()
   }

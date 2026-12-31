@@ -9,9 +9,22 @@ import type {
   UploadRequest
 } from '@hotshoe/shared'
 
-/** RuoYi's response conventions for `createRequest`: code 200 is success, 401 signs out. */
+/**
+ * RuoYi's response conventions for `createRequest`: code 200 is success, 401 signs out. `onError`
+ * gets the HTML report of a failed import as plain text, like `ruoyiImport` returns the summary.
+ */
 export function ruoyiRequestAdapter(overrides: RequestAdapter = {}): RequestAdapter {
-  return { successCode: 200, unauthorizedCodes: [401], ...overrides }
+  const { onError } = overrides
+  return {
+    successCode: 200,
+    unauthorizedCodes: [401],
+    ...overrides,
+    // Other messages stay as they are: in plain text `<` and `>` may mean less and greater.
+    ...(onError && {
+      onError: (message, error) =>
+        onError(/<br\s*\/?>/i.test(message) ? toPlainText(message) : message, error)
+    })
+  }
 }
 
 export interface RuoyiDictRecord {

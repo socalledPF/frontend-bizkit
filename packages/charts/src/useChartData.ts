@@ -26,6 +26,7 @@ export interface ChartDataController<T> {
   /** `Date.now()` of the last successful load. */
   readonly updatedAt: number | undefined
   refresh(): Promise<T | undefined>
+  /** Stops the load in flight and the polling until the next load. */
   cancel(): void
 }
 
@@ -41,18 +42,21 @@ export function useChartData<T, P = Recordable>(
   let timer: ReturnType<typeof setTimeout> | undefined
   let sequence = 0
   let disposed = false
+  // Polling runs from a load until `cancel()`.
+  let active = false
 
   const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
 
   function schedule() {
     clearTimeout(timer)
     timer = undefined
-    if (options.polling && !disposed && !hidden()) {
+    if (options.polling && active && !disposed && !hidden()) {
       timer = setTimeout(() => void refresh(), options.polling)
     }
   }
 
   function cancel() {
+    active = false
     sequence++
     controller?.abort()
     controller = undefined
@@ -63,6 +67,7 @@ export function useChartData<T, P = Recordable>(
 
   async function refresh() {
     cancel()
+    active = true
     const id = sequence
     controller = typeof AbortController === 'undefined' ? undefined : new AbortController()
     loading.value = true
@@ -88,7 +93,7 @@ export function useChartData<T, P = Recordable>(
   }
 
   function onVisibilityChange() {
-    if (!options.polling) return
+    if (!options.polling || !active) return
     if (hidden()) {
       clearTimeout(timer)
       timer = undefined

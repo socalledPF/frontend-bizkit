@@ -36,6 +36,32 @@ describe('ruoyiRequestAdapter', () => {
       tokenHeader: 'X-Token'
     })
   })
+
+  it('reports the HTML of a failed import as plain text, and other messages as they are', async () => {
+    const onError = vi.fn()
+    const send = (msg: string) =>
+      createRequest({
+        adapter: ruoyiRequestAdapter({ onError }),
+        axiosAdapter: (async (config: InternalAxiosRequestConfig) => ({
+          data: { code: 500, msg },
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+          request: {}
+        })) as AxiosAdapter
+      }).post('/system/user/importData')
+
+    const failure = send('很抱歉，导入失败！共 1 条数据格式不正确，错误如下：<br/>1、账号 a 已存在')
+    await expect(failure).rejects.toMatchObject({ code: 500 })
+    expect(onError).toHaveBeenLastCalledWith(
+      '很抱歉，导入失败！共 1 条数据格式不正确，错误如下：\n1、账号 a 已存在',
+      expect.objectContaining({ code: 500 })
+    )
+
+    await expect(send('数量必须 <100 且 >0')).rejects.toThrow()
+    expect(onError).toHaveBeenLastCalledWith('数量必须 <100 且 >0', expect.anything())
+  })
 })
 
 describe('ruoyiDictLoader', () => {

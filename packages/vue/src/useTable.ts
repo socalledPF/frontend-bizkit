@@ -75,6 +75,7 @@ export interface TableController<T = Recordable> {
   readonly error: unknown
   /** The backend sort, if any; sortable table columns read and change it. */
   readonly sort: TableSort | undefined
+  /** Loads the current page, or the last one when the current page no longer has rows. */
   load(): Promise<PageResult<T> | undefined>
   refresh(): Promise<PageResult<T> | undefined>
   /** Back to the first page with fresh params. */
@@ -136,7 +137,7 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
     loading.value = false
   }
 
-  async function load() {
+  async function load(): Promise<PageResult<T> | undefined> {
     cancel()
     const id = sequence
     controller = typeof AbortController === 'undefined' ? undefined : new AbortController()
@@ -152,6 +153,12 @@ export function useTable<T = Recordable>(options: UseTableOptions<T>): TableCont
       const response = await options.request(params, { signal: controller?.signal })
       if (id !== sequence) return undefined
       const result = options.responseAdapter?.(response) ?? resolvePageResult<T>(response, fieldMap)
+      // The page's last rows are gone, e.g. deleted: show the page that is the last one now.
+      const lastPage = Math.ceil(result.total / pageSize.value)
+      if (!result.list.length && lastPage > 0 && pageNum.value > lastPage) {
+        pageNum.value = lastPage
+        return load()
+      }
       list.value = result.list
       total.value = result.total
       return result

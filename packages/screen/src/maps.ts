@@ -14,7 +14,10 @@ export function setGeoJsonLoader(loader: GeoJsonLoader | undefined): void {
   defaultLoader = loader
 }
 
-/** Loads and registers a map once; resolves false when the loader has no data for it. */
+/**
+ * Loads and registers a map once; resolves false when the loader has no data for it. Only loaded
+ * maps are remembered: a loader may also return nothing because its request failed.
+ */
 export function loadMap(name: string, loader = defaultLoader): Promise<boolean> {
   if (!loader) {
     return Promise.reject(
@@ -28,9 +31,10 @@ export function loadMap(name: string, loader = defaultLoader): Promise<boolean> 
       registerMap(name, geoJson as never)
       return true
     })
-    // A failed load may succeed later, e.g. after the network returns.
-    pending.catch(() => loaded.delete(name))
     loaded.set(name, pending)
+    // The next attempt may succeed, e.g. after the network returns.
+    const forget = () => loaded.delete(name)
+    pending.then((found) => found || forget(), forget)
   }
   return pending
 }

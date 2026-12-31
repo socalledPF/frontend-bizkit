@@ -140,6 +140,8 @@ const stats = useChartData({
 // stats.data、stats.loading、stats.error、stats.updatedAt、stats.refresh()
 ```
 
+`stats.cancel()` 中止进行中的请求并停止轮询，切换标签页回来也不会恢复；调用 `stats.refresh()` 或 `params` 变化时重新开始。
+
 ## 主题
 
 图表颜色由主题 token 生成（`toEChartsTheme`）：系列颜色、文字、网格、tooltip 都随 `createHotshoe({ theme })` 变化，暗色 token 会自动换成为暗色背景挑选的系列颜色。局部覆盖用 `provideChartTheme`，它接受 ref，主题切换时图表会重建：

@@ -2286,7 +2286,6 @@ export interface TableController<T = Recordable> {
     readonly error: unknown;
     // (undocumented)
     readonly list: T[];
-    // (undocumented)
     load(): Promise<PageResult<T> | undefined>;
     // (undocumented)
     readonly loading: boolean;
@@ -2606,9 +2605,9 @@ export function useUpload(props: {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:571:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:587:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:611:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:572:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:588:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:612:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

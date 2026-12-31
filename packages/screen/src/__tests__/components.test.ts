@@ -605,6 +605,31 @@ describe('HsGeoMap', () => {
     expect(last().setOption.mock.calls.at(-1)![0].series[1].type).toBe('scatter')
   })
 
+  it('asks again for a map that had no data or failed the last time', async () => {
+    // A loader may resolve to nothing for any response that is not ok, e.g. during a restart.
+    const answers = [undefined, new Error('502'), feature('华南')]
+    const loader = vi.fn(async () => {
+      const answer = answers.shift()
+      if (answer instanceof Error) throw answer
+      return answer
+    })
+    const show = async () => {
+      const wrapper = mount(HsGeoMap, { props: { map: '华南', data: [], loader } })
+      await flush()
+      const failed = wrapper.find('[role="alert"]').exists()
+      wrapper.unmount()
+      return failed
+    }
+
+    expect([await show(), await show(), await show(), await show()]).toEqual([
+      true,
+      true,
+      false,
+      false
+    ])
+    expect(loader).toHaveBeenCalledTimes(3)
+  })
+
   it('reports a map that cannot be loaded, and uses the shared loader by default', async () => {
     setGeoJsonLoader(async () => {
       throw new Error('404')

@@ -24,7 +24,6 @@ import { use } from 'echarts/core';
 
 // @public
 export interface ChartDataController<T> {
-    // (undocumented)
     cancel(): void;
     // (undocumented)
     readonly data: T | undefined;

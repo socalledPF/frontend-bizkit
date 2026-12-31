@@ -174,7 +174,7 @@ const table = useTable<User>({
 })
 ```
 
-默认识别 `{ rows, total }`（RuoYi）、`{ list, total }`、`{ data: { list, total } }` 与数组响应，也可以传 `responseAdapter`。新请求会中止并忽略之前未完成的请求。`load`、`search`、`setPage` 等方法从不 reject，错误写入 `table.error` 并调用 `onError`。
+默认识别 `{ rows, total }`（RuoYi）、`{ list, total }`、`{ data: { list, total } }` 与数组响应，也可以传 `responseAdapter`。新请求会中止并忽略之前未完成的请求。`load`、`search`、`setPage` 等方法从不 reject，错误写入 `table.error` 并调用 `onError`。当前页已经没有数据（例如删除了末页的最后一行）而 `total` 表明前面还有数据时，会自动回到现在的最后一页。
 
 ### 排序
 

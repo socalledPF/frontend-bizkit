@@ -357,8 +357,11 @@ export function createRequest(options: CreateRequestOptions = {}): RequestClient
         if (isDownloadResponse(response)) {
           const embedded = await parseDownloadPayload(response)
           if (isApiResponse(embedded)) {
-            if (!matchesCode(adapter.successCode, embedded.code))
-              return await businessError(embedded, response)
+            if (!matchesCode(adapter.successCode, embedded.code)) {
+              const result = await businessError(embedded, response)
+              await settle(response.config)
+              return result
+            }
             throw new RequestError(getApiMessage(embedded), {
               kind: 'download',
               raw: embedded,

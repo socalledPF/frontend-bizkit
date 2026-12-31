@@ -185,6 +185,17 @@ export const HsCrudPage = defineComponent({
       void reload()
     }
 
+    // An import that fails may have saved the valid rows, as RuoYi's does, so the rows on screen
+    // are reloaded either way; the request layer reports the failure.
+    const importFile: ImportRequest = async (file, options) => {
+      try {
+        return await props.api.import!(file, options)
+      } catch (error) {
+        void reload()
+        throw error
+      }
+    }
+
     async function remove(rows: Recordable[]) {
       const content =
         rows.length === 1
@@ -313,7 +324,7 @@ export const HsCrudPage = defineComponent({
           h(HsImportDialog, {
             ...props.importOptions,
             open: state.importing,
-            request: props.api.import!,
+            request: importFile,
             template: props.api.importTemplate,
             'onUpdate:open': (value: boolean) => (state.importing = value),
             onSuccess: () => void reload()
