@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/request",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Adapter-driven axios client: tokens, business codes, refresh, downloads and lifecycle hooks.",
   "license": "MIT",
   "author": "socalledPF",
