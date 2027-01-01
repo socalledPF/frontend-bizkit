@@ -76,6 +76,8 @@ interface CrudApi<T> {
 }
 ```
 
+取详情期间，以及从确认删除到列表刷新完成，点过的按钮显示加载中，那一行的内置操作都不能再点。
+
 一个操作显示与否同时取决于两点：`api` 里有对应方法，且当前用户满足 `permissions` 里的要求（通过 `createHotshoe({ permission })`，见[宿主能力](./host-capabilities#权限)）。权限值与 `v-permission` 相同：字符串、数组或 `{ permission, roles, match }`。
 
 ## 插槽

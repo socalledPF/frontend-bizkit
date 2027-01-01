@@ -340,6 +340,72 @@ describe('HsCrudPage actions', () => {
     expect(model()).toMatchObject(rows[1])
   })
 
+  it('keeps a row busy while its detail is loading', async () => {
+    let finish: (record: User) => void = () => undefined
+    const calls = {
+      ...api(),
+      detail: vi.fn(() => new Promise<User>((resolve) => (finish = resolve)))
+    }
+    const { wrapper } = mountPage({ api: calls })
+    await flush()
+    const disabled = (label: string) =>
+      wrapper
+        .findAll('.row button')
+        .filter((candidate) => candidate.text() === label)
+        .map((candidate) => candidate.attributes('disabled') !== undefined)
+
+    await button(wrapper, 'Edit')!.trigger('click')
+    for (const label of ['View', 'Edit', 'Delete']) expect(disabled(label)).toEqual([true, false])
+    const spinning = () => wrapper.findAllComponents(Button).filter((item) => item.props('loading'))
+    expect(spinning().map((item) => item.text())).toEqual(['Edit'])
+    finish(rows[0])
+    await flush()
+    expect(disabled('Edit')).toEqual([false, false])
+    expect(dialogs(wrapper)).toHaveLength(1)
+
+    calls.detail.mockRejectedValueOnce(new Error('gone'))
+    await button(wrapper, 'Edit')!.trigger('click')
+    await flush()
+    expect(disabled('Edit')).toEqual([false, false])
+  })
+
+  it('does not delete a record twice while the first request is running', async () => {
+    let finish: () => void = () => undefined
+    const calls = {
+      ...api(),
+      remove: vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+    }
+    const { wrapper } = mountPage({ api: calls })
+    await flush()
+    const deletes = () =>
+      wrapper.findAll('.row button').filter((candidate) => candidate.text() === 'Delete')
+    const disabled = () => deletes().map((item) => item.attributes('disabled') !== undefined)
+
+    await deletes()[0].trigger('click')
+    await flush()
+    expect(disabled()).toEqual([true, false])
+    // Selected together with another record, it is not sent again either.
+    await wrapper.findAll('.row input')[1].trigger('change')
+    expect(button(wrapper, 'Delete selected')!.attributes('disabled')).toBeDefined()
+
+    // Until the reloaded rows are there, the deleted one is still on screen.
+    let show: (page: unknown) => void = () => undefined
+    calls.list.mockImplementationOnce(() => new Promise((resolve) => (show = resolve)) as never)
+    finish()
+    await flush()
+    expect(disabled()).toEqual([true, false])
+    show({ rows: [rows[1]], total: 1 })
+    await flush()
+    expect(disabled()).toEqual([false])
+    expect(calls.remove).toHaveBeenCalledTimes(1)
+
+    // A failed request leaves the record there to try again.
+    calls.remove.mockRejectedValueOnce(new Error('409'))
+    await deletes()[0].trigger('click')
+    await flush()
+    expect(disabled()).toEqual([false])
+  })
+
   it('reports a slow save for what it saved, whatever is open by then', async () => {
     let finish: () => void = () => undefined
     const calls = {

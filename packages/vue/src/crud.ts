@@ -1,4 +1,13 @@
-import { defineComponent, h, reactive, toRef, type PropType, type VNode } from 'vue'
+import {
+  defineComponent,
+  h,
+  reactive,
+  shallowReactive,
+  toRaw,
+  toRef,
+  type PropType,
+  type VNode
+} from 'vue'
 import type { FieldSchema, MaybePromise, PermissionRequirement, Recordable } from '@hotshoe/shared'
 import { viewSchema } from '@hotshoe/core'
 import { HsButton, HsModalForm, HsProList, HsProTable, HsQueryForm } from './components'
@@ -128,9 +137,12 @@ export const HsCrudPage = defineComponent({
       creating: true,
       selected: [] as Recordable[]
     })
+    // Rows waiting for a request, with the button that sent it.
+    const busy = shallowReactive(new Map<Recordable, RowAction>())
 
     const reload = () => (table ? table.refresh() : list!.search())
-    const search = () => (table ? table.search() : list!.search())
+    const source = table ?? list!
+    const search = () => source.search()
     const allowed = (action: keyof CrudPermissions) =>
       Boolean(props.api[action]) && kit.can(props.permissions[action] ?? [])
     const titleProp = props.titleProp ?? viewSchema(props.schema, 'form')[0]?.prop
@@ -139,26 +151,38 @@ export const HsCrudPage = defineComponent({
       t(key, { entity: props.entity }).trim()
     const selectable = () => props.selectable ?? allowed('remove')
 
-    /** The full record for a row, or undefined when loading it failed (already reported). */
-    async function load(row: Recordable) {
+    /** Resolves to undefined on failure, which the request layer reports. */
+    async function request<R>(rows: Recordable[], action: RowAction, run: () => Promise<R>) {
+      // Raw, because a slot may get a proxy of the row.
+      const keys = rows.map(toRaw)
+      for (const key of keys) busy.set(key, action)
       try {
-        const record = await props.api.detail!(row)
-        return record && typeof record === 'object' ? { ...row, ...record } : row
+        return await run()
       } catch {
         return undefined
+      } finally {
+        for (const key of keys) busy.delete(key)
       }
     }
+
+    // Without `detail` the dialogs open from the row at once.
+    const load = (row: Recordable, action: RowAction) =>
+      props.api.detail
+        ? request([row], action, async () => {
+            const record = await props.api.detail!(row)
+            return record && typeof record === 'object' ? { ...row, ...record } : row
+          })
+        : row
 
     // Only the latest create, edit or view opens: a detail that returns after the user has
     // asked for another record must not replace the dialog they are looking at.
     let opening = 0
 
-    // Without `detail` the dialogs open from the row at once.
     async function open(row?: Recordable) {
       if (props.mode === 'page') return row ? emit('edit', row) : emit('create')
-      const request = ++opening
-      const record = row && props.api.detail ? await load(row) : row
-      if (request !== opening || (row && !record)) return
+      const current = ++opening
+      const record = row && (await load(row, 'edit'))
+      if (current !== opening || (row && !record)) return
       state.creating = !row
       editor.reset(record ?? {})
       state.editing = true
@@ -166,9 +190,9 @@ export const HsCrudPage = defineComponent({
 
     async function view(row: Recordable) {
       if (props.mode === 'page') return emit('view', row)
-      const request = ++opening
-      const record = props.api.detail ? await load(row) : row
-      if (request !== opening || !record) return
+      const current = ++opening
+      const record = await load(row, 'view')
+      if (current !== opening || !record) return
       viewer.reset(record)
       state.viewing = true
     }
@@ -202,22 +226,19 @@ export const HsCrudPage = defineComponent({
           ? t('crud.removeConfirm', { entity: props.entity, name: nameOf(rows[0]) })
           : t('crud.removeSelectedConfirm', { entity: props.entity, count: rows.length })
       if (!(await kit.feedback.confirm({ content }))) return
-      try {
+      // The deleted rows stay on screen until the reload ends.
+      await request(rows, 'delete', async () => {
         await props.api.remove!(rows)
-      } catch {
-        // The request layer reports the failure; keep the rows as they are.
-        return
-      }
-      kit.feedback.message({ type: 'success', content: t('crud.removed') })
-      state.selected = []
-      void reload()
+        kit.feedback.message({ type: 'success', content: t('crud.removed') })
+        state.selected = []
+        await reload()
+      })
     }
 
     expose({ query, table, list, settings, reload, selected: toRef(state, 'selected') })
 
     const button = (label: string, onClick: () => unknown, extra: Recordable = {}) =>
       h(HsButton, { onClick, ...extra }, () => label)
-    const link = { variant: 'text', type: 'primary', size: 'small' }
 
     const toolbar = (): VNode[] =>
       [
@@ -226,7 +247,7 @@ export const HsCrudPage = defineComponent({
           allowed('remove') &&
           button(t('crud.removeSelected'), () => remove(state.selected), {
             type: 'danger',
-            disabled: !state.selected.length
+            disabled: !state.selected.length || busy.size > 0
           }),
         allowed('export') &&
           button(t('crud.export'), () => exporter.run(params()), { loading: exporter.loading }),
@@ -234,29 +255,36 @@ export const HsCrudPage = defineComponent({
         ...(slots.toolbar?.({ selected: state.selected }) ?? [])
       ].filter((node): node is VNode => Boolean(node))
 
-    const actions = (scope: { row: Recordable; index: number }): VNode[] =>
-      [
-        button(t('common.view'), () => view(scope.row), link),
-        allowed('update') && button(t('common.edit'), () => open(scope.row), link),
-        allowed('remove') &&
-          button(t('common.delete'), () => remove([scope.row]), { ...link, type: 'danger' }),
+    const actions = (scope: { row: Recordable; index: number }): VNode[] => {
+      const current = busy.get(toRaw(scope.row))
+      const action = (name: RowAction, onClick: () => unknown, type = 'primary') =>
+        button(t(`common.${name}`), onClick, {
+          variant: 'text',
+          type,
+          size: 'small',
+          disabled: Boolean(current),
+          loading: current === name
+        })
+      return [
+        action('view', () => view(scope.row)),
+        allowed('update') && action('edit', () => open(scope.row)),
+        allowed('remove') && action('delete', () => remove([scope.row]), 'danger'),
         ...(slots.actions?.(scope) ?? [])
       ].filter((node): node is VNode => Boolean(node))
+    }
 
     const toolbarRow = () =>
       settings
         ? h(HsTableToolbar, { table, settings }, toolbar)
         : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
     // Cell slots also get `update(patch)`, which writes a saved value back into the row.
-    const updateRow = (row: Recordable, patch: Recordable) =>
-      table ? table.updateRow(row, patch) : list!.updateRow(row, patch)
     const cells = Object.fromEntries(
       Object.entries(prefixed(slots, 'cell-')).map(([name, slot]) => [
         name,
         (scope: { row: Recordable }) =>
           (slot as (scope: Recordable) => unknown)({
             ...scope,
-            update: (patch: Recordable) => updateRow(scope.row, patch)
+            update: (patch: Recordable) => source.updateRow(scope.row, patch)
           })
       ])
     )
@@ -333,3 +361,5 @@ export const HsCrudPage = defineComponent({
     }
   }
 })
+
+type RowAction = 'view' | 'edit' | 'delete'

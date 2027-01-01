@@ -12,9 +12,10 @@ const budgets = {
   'adapter-ruoyi': { js: 2 * KiB },
   theme: { js: 3 * KiB },
   // Raised from 6 and 12 KiB for contract v5 (option trees, remote search, table settings),
-  // vue to 17 KiB for v6's page components and to 19 KiB for v7's sub tables.
+  // vue to 17 KiB for v6's page components, to 19 KiB for v7's sub tables and to 20 KiB for the
+  // busy rows of HsCrudPage.
   core: { js: 7 * KiB },
-  vue: { js: 19 * KiB },
+  vue: { js: 20 * KiB },
   'charts-core': { js: 5 * KiB },
   // echarts is a peer dependency and not counted.
   charts: { js: 8 * KiB, css: 2 * KiB },
