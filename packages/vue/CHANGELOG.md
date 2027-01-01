@@ -1,5 +1,42 @@
 # @hotshoe/vue
 
+## 0.2.0
+
+### Minor Changes
+
+- 662f32e: `HsCrudPage` shows that a row is busy. While `api.detail` loads the record, and from confirming a deletion until the reloaded rows arrive, the button that was clicked spins and the row's built-in actions are disabled. On a slow backend the buttons seemed dead, and a second click deleted the same record again and ended in an error.
+- 65f4d7a: - `HsCrudPage` accepts `rowActions`: `(row, action) => boolean` decides which of its built-in actions (`view`, `update`, `remove`) a row offers, e.g. only viewing for the super administrator. Batch delete names a ticked row that cannot be deleted instead of sending the request.
+  - `CrudPageInstance` types what a `ref` on `HsCrudPage` gives access to.
+- 7aa35ed: `HsDescriptions` passes its record to the fields' `visible`. The function used to get an empty object, so a field shown for some records only, e.g. the reason of a rejected one, never appeared. Custom adapters pass the record as the third argument of `useSchemaView`; without it they behave as before.
+- 65f4d7a: - `formSection(form, props)` shows some fields of a form, so several `HsProForm` can present one form in groups.
+  - Rules accept `revalidateOn`, the other fields their validator reads. Comparing two limits left the error in place when the other one was corrected.
+  - `focusFirstError(form, root)` scrolls to the first field with an error and focuses its control, for forms longer than the screen.
+- 7aa35ed: - `HsImportDialog` and the `importOptions` of `HsCrudPage` accept a `tooltip`, shown below the file, e.g. for what updating does with empty cells.
+  - The labels of `HsImportDialog` take the width they need. They wrapped at 96px, and the second line covered the "download template" action.
+  - Element Plus: a field's tip goes below its control also when that is narrow, such as a switch or radio buttons. It stood beside them without a gap.
+- 4378ff0: An `upload` field with `maxCount: 1` replaces its file when another one is picked, instead of refusing it. The old file stays until the new one is uploaded, so a failed upload loses nothing.
+
+  This also fixes `HsImportDialog`: after a failed import the corrected spreadsheet was refused, and submitting again sent the old one.
+
+- 31ab7e9: `upload` fields no longer lose files, and show them in read-only views.
+
+  - A form does not validate while one of its files is still uploading, or has failed and was neither retried nor removed; the field says so. Such files used to be left out of the payload without a word. This also covers uploads in the cells of a sub table. Adapters that render fields with `fieldBindings` need no change.
+  - The progress of an upload stays at 99% until the backend has answered. It counts the bytes sent, so behind a proxy it showed 100% while the file was still on its way.
+  - Read-only forms and `HsDescriptions` link the names of uploaded files, and show thumbnails for `listType: 'picture'`. The new `HsUploadFiles` does this for every adapter.
+  - Element Plus and Naive UI: the progress bar of `listType: 'picture'` no longer takes 120px of height, and the field's tip goes below the files.
+  - Element Plus and Naive UI: a control stays beside its label when its neighbour in the form grid is taller, e.g. because of a long tip or a picture.
+
+### Patch Changes
+
+- Updated dependencies [65f4d7a]
+- Updated dependencies [65f4d7a]
+- Updated dependencies [a50ebe9]
+- Updated dependencies [31ab7e9]
+  - @hotshoe/core@0.2.0
+  - @hotshoe/shared@0.2.0
+  - @hotshoe/theme@0.2.0
+  - @hotshoe/utils@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

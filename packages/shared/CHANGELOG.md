@@ -1,5 +1,14 @@
 # @hotshoe/shared
 
+## 0.2.0
+
+### Minor Changes
+
+- 65f4d7a: - `formSection(form, props)` shows some fields of a form, so several `HsProForm` can present one form in groups.
+  - Rules accept `revalidateOn`, the other fields their validator reads. Comparing two limits left the error in place when the other one was corrected.
+  - `focusFirstError(form, root)` scrolls to the first field with an error and focuses its control, for forms longer than the screen.
+- a50ebe9: `query` accepts its own `transform`. A field's `transform` also applies to the edit form, so an editable date searched with `ruoyiDateRange()` lost its value when the form was saved; write `query: { valueType: 'dateRange', transform: ruoyiDateRange('beginValidUntil', 'endValidUntil') }` instead.
+
 ## 0.1.2
 
 ## 0.1.1

@@ -1,5 +1,24 @@
 # @hotshoe/charts
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [662f32e]
+- Updated dependencies [65f4d7a]
+- Updated dependencies [7aa35ed]
+- Updated dependencies [65f4d7a]
+- Updated dependencies [7aa35ed]
+- Updated dependencies [a50ebe9]
+- Updated dependencies [4378ff0]
+- Updated dependencies [31ab7e9]
+  - @hotshoe/vue@0.2.0
+  - @hotshoe/core@0.2.0
+  - @hotshoe/shared@0.2.0
+  - @hotshoe/charts-core@0.2.0
+  - @hotshoe/theme@0.2.0
+  - @hotshoe/utils@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes
