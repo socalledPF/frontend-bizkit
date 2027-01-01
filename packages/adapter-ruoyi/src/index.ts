@@ -27,6 +27,20 @@ export function ruoyiRequestAdapter(overrides: RequestAdapter = {}): RequestAdap
   }
 }
 
+/**
+ * Request config for endpoints that send fields beside `data`, which requests otherwise leave
+ * out: RuoYi's `GET /system/user/{id}` answers `{ code, msg, data, postIds, roleIds }`, and
+ * `request.get(url, ruoyiWholeResponse)` resolves to all of it.
+ */
+export const ruoyiWholeResponse = {
+  transformResponse: (body: string, _headers: unknown, status?: number) => {
+    // A gateway's error page is not JSON: leave it to the request's own message.
+    if (status !== 200) return body
+    const response = JSON.parse(body)
+    return { code: response.code, msg: response.msg, data: response }
+  }
+}
+
 export interface RuoyiDictRecord {
   dictLabel?: string
   dictValue?: string | number
@@ -67,6 +81,8 @@ export interface RuoyiUploadOptions {
   fieldName?: string
   /** Extra multipart fields. */
   data?: Recordable | ((file: File) => Recordable)
+  /** Milliseconds; the client's own limit for ordinary requests is often too short for files. */
+  timeout?: number
   mapResponse?: (response: unknown, file: File) => UploadItem
 }
 
@@ -99,9 +115,47 @@ export function ruoyiUploader(
     }
     const response = await client.post(options.url ?? '/common/upload', form, {
       signal,
+      ...(options.timeout !== undefined && { timeout: options.timeout }),
       onUploadProgress: (event) => onProgress(event.total ? (event.loaded / event.total) * 100 : 0)
     })
     return (options.mapResponse ?? mapUploadResponse)(response, file)
+  }
+}
+
+/**
+ * For fields holding what RuoYi stores of an upload: its path (`/profile/...`), or several
+ * joined by commas. `baseURL` is that of the requests, e.g. `/dev-api`. The value of an `upload`
+ * field is a list of files, so its schema converts both ways:
+ *
+ * `parse: ({ photo }) => files.toItems(photo)`,
+ * `transform: (value) => ({ photo: files.toPaths(value) })`
+ */
+export function ruoyiFiles(baseURL: string) {
+  const url = (path: unknown) =>
+    typeof path !== 'string' || !path || /^(https?:)?\/\//.test(path)
+      ? String(path ?? '')
+      : baseURL.replace(/\/$/, '') + path
+
+  return {
+    /** The address of a stored path, e.g. for an image; complete addresses stay as they are. */
+    url,
+    toItems: (paths: unknown): UploadItem[] =>
+      typeof paths === 'string' && paths
+        ? // File names may contain commas; what follows one between two paths starts a path.
+          paths
+            .split(/,(?=\/|https?:)/)
+            .map((path) => ({ name: path.split('/').pop()!, url: url(path), id: path }))
+        : [],
+    toPaths: (items: unknown) =>
+      Array.isArray(items) ? items.map((item: UploadItem) => item.id).join(',') : '',
+    /**
+     * For `ruoyiUploader`: keeps the path to store as the file's `id`. The response's `url` is
+     * the address the backend sees itself under, which behind a proxy nobody else can open.
+     */
+    mapResponse(response: unknown, file: File): UploadItem {
+      const { fileName } = response as { fileName: string }
+      return { ...mapUploadResponse(response, file), url: url(fileName), id: fileName }
+    }
   }
 }
 

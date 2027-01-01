@@ -51,10 +51,13 @@ export {
   crudPageProps,
   type CrudApi,
   type CrudImportOptions,
-  type CrudPermissions
+  type CrudPageInstance,
+  type CrudPermissions,
+  type CrudRowAction
 } from './crud'
 export { createDictStore, type DictLoader, type DictStore } from './dict'
 export { fieldBindings, type FieldBindingOptions } from './fieldBindings'
+export { focusFirstError, formSection } from './formSection'
 export { HsImportDialog, importDialogProps, type ImportRequest } from './importDialog'
 export { useDisplayText } from './display'
 export { createHotshoe, type Hotshoe, type HotshoeOptions } from './kit'

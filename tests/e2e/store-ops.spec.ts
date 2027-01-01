@@ -97,6 +97,13 @@ test('users are switched off in place and imported from a file', async ({ page }
   await expect(toggle).not.toBeChecked()
   // The backend refuses to touch the administrator; the switch is not offered.
   await expect(page.getByRole('switch', { name: 'admin 账号启用' })).toBeDisabled()
+  const administrator = page.getByRole('row', { name: /admin/ })
+  await expect(administrator.getByRole('button', { name: '查看' })).toBeVisible()
+  await expect(administrator.getByRole('button', { name: /编辑|删除/ })).toHaveCount(0)
+  await administrator.locator('.el-checkbox').click()
+  await page.getByRole('button', { name: '批量删除' }).click()
+  await expect(page.getByText('「admin」不能删除，请先取消勾选')).toBeVisible()
+  await administrator.locator('.el-checkbox').click()
   // The saved status is in the row, so editing the account does not switch it back on.
   await page
     .locator('.hs-pro-table tbody tr', { hasText: 'user003' })

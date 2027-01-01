@@ -239,35 +239,23 @@ dist
 .DS_Store
 `
 
-const wholeResponse = `
-/** RuoYi sends a user's posts and roles beside \`data\`, and requests resolve to \`data\` only. */
-const wholeResponse = {
-  transformResponse: (body: string, _headers: unknown, status?: number) => {
-    // A gateway's error page is not JSON: leave it to the request's own message.
-    if (status !== 200) return body
-    const response = JSON.parse(body)
-    return { code: response.code, msg: response.msg, data: response }
-  }
-}
-`
-
 const userDetail = `
   // Saving a user replaces their posts and roles with the ones sent: without this, any edit
-  // would remove them all.
+  // would remove them all. RuoYi sends them beside \`data\`, which requests resolve to.
   detail: async ({ userId }) => {
     const { data, postIds, roleIds } = await request.get<{
       data: User
       postIds: number[]
       roleIds: number[]
-    }>(\`/system/user/\${userId}\`, wholeResponse)
+    }>(\`/system/user/\${userId}\`, ruoyiWholeResponse)
     return { ...data, postIds, roleIds }
   },`
 
 export function userApiTs({ ruoyi }: TemplateOptions, host = '../../hotshoe') {
   return `import type { CrudApi } from '@hotshoe/vue'
-${ruoyi ? "import { ruoyiExport } from '@hotshoe/adapter-ruoyi'\n" : ''}import { request } from '${host}'
+${ruoyi ? "import { ruoyiExport, ruoyiWholeResponse } from '@hotshoe/adapter-ruoyi'\n" : ''}import { request } from '${host}'
 import type { User } from './schema'
-${ruoyi ? wholeResponse : ''}
+
 /** ${ruoyi ? "RuoYi's /system/user endpoints" : 'Adjust the endpoints to your backend'}. */
 export const userApi: CrudApi<User> = {
   list: (params, { signal }) => request.get('/system/user/list', { params, signal }),${ruoyi ? userDetail : ''}

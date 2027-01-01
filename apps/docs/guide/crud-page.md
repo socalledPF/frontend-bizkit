@@ -55,6 +55,7 @@ schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决�
 | `permissions`   | `{}`           | 每个操作需要的权限，见下文；没有写的操作不做权限检查                                             |
 | `pageSize`      | `10`           |                                                                                                  |
 | `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560                                              |
+| `rowActions`    | 全部显示       | 某一行是否提供某个内置操作，见下文                                                               |
 | `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用                                                         |
 | `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整                                                         |
 | `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`、`tooltip`                                |
@@ -80,6 +81,15 @@ interface CrudApi<T> {
 
 一个操作显示与否同时取决于两点：`api` 里有对应方法，且当前用户满足 `permissions` 里的要求（通过 `createHotshoe({ permission })`，见[宿主能力](./host-capabilities#权限)）。权限值与 `v-permission` 相同：字符串、数组或 `{ permission, roles, match }`。
 
+`rowActions` 再按行收紧，例如超级管理员只能查看：
+
+```ts
+// action 是 'view' | 'update' | 'remove'；row-actions 绑定到这个函数
+const rowActions = (row: User, action: CrudRowAction) => action === 'view' || !row.admin
+```
+
+勾选的行里有不能删除的，点“批量删除”会指出是哪一行，不会发出请求。
+
 ## 插槽
 
 | 插槽           | 作用域                                 | 说明                                                               |
@@ -103,7 +113,7 @@ interface CrudApi<T> {
 
 ## 实例方法
 
-通过 `ref` 拿到 `{ query, table, list, settings, reload, selected }`：`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器、`settings` 是列设置（`useTableSettings`，关闭 `tableTools` 时为空），移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
+通过 `ref` 拿到 `{ query, table, list, settings, reload, selected }`，类型是 `CrudPageInstance`：`const page = ref<CrudPageInstance<User>>()`。`query` 是查询表单控制器，PC 上 `table` 是 `useTable` 控制器、`settings` 是列设置（`useTableSettings`，关闭 `tableTools` 时为空），移动端 `list` 是 `useList` 控制器，`reload()` 重新加载当前页（移动端从第一页重新加载），`selected` 是当前勾选的行。
 
 ```vue
 <HsCrudPage :schema="orderSchema" :api="orderApi" entity="订单" selectable>

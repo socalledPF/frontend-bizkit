@@ -151,7 +151,24 @@ interface FieldRule<M> {
   pattern?: RegExp
   format?: 'email' | 'mobile' | 'url'
   validator?: (value, model: M) => boolean | string | void | Promise<...> // false 或字符串表示失败
+  revalidateOn?: (keyof M)[] // validator 读取的其他字段，它们变化时也重新校验
   message?: string // 覆盖默认文案
+}
+```
+
+两个字段互相比较时，用 `revalidateOn` 写明另一个字段，否则改了另一边，这边的错误还留着：
+
+```ts
+{
+  prop: 'max',
+  label: '上限',
+  valueType: 'number',
+  rules: [
+    {
+      validator: (value, { min }) => Number(value) > min || '必须大于下限',
+      revalidateOn: ['min']
+    }
+  ]
 }
 ```
 
@@ -176,6 +193,34 @@ const form = useForm({ schema, view: 'form', initialValues })
 | `submit(handler)`            | 校验 → 调用 handler → 返回是否成功；进行中重复调用返回 false |
 
 控制器是响应式对象，模板里可以直接写 `form.submitting`、`form.fields`。
+
+### 分组与定位错误
+
+字段多的表单用 `formSection(form, props)` 分成几组显示。数据、校验和提交仍是同一张表单，每组只显示列出的字段，顺序按 schema：
+
+```vue
+<script setup lang="ts">
+const root = ref<HTMLElement>()
+const form = useForm({ schema })
+const basic = formSection(form, ['name', 'phone'])
+const limits = formSection(form, ['min', 'max'])
+
+async function save() {
+  if (!(await form.submit(update))) await focusFirstError(form, root.value)
+}
+</script>
+
+<template>
+  <div ref="root">
+    <h2>基本信息</h2>
+    <HsProForm :form="basic" />
+    <h2>取值范围</h2>
+    <HsProForm :form="limits" />
+  </div>
+</template>
+```
+
+`focusFirstError(form, root)` 把页面上第一个有错误的字段滚动到可见处，并聚焦它的控件；子表格会定位到出错的单元格。`root` 是包住整张表单的元素，没有找到时返回 `false`。
 
 ## useTable
 
@@ -241,6 +286,11 @@ const list = useList<User>({
 | `HsProvider`     |                           | 默认插槽                                    |                            |
 
 `field-<prop>` 插槽参数为 `{ field, model, value, setValue }`，用来替换某个字段的控件而保留布局、标签和错误展示。`HsModalForm` 的 `submit` resolve 后自动关闭；reject 时保持打开（错误通常已由请求层提示）；`placement="drawer"` 在 PC 上改为右侧抽屉。`HsStatusSwitch` 与 `HsCrudForm` 见[一键页面](./crud-page#行内状态开关)。
+
+`@hotshoe/element-plus` 另外导出两个只用于 PC 的组件，样子与表格里的相同：
+
+- `HsDictTag`：带颜色的字典标签，`<HsDictTag type="sys_normal_disable" :value="row.status" />`；值可以是数组。
+- `HsPagination`：分页条，用于卡片墙这类不用 `HsProTable` 的列表，`<HsPagination :table="table" :page-sizes="[12, 24, 48]" />`；`page-sizes` 为空数组时不显示每页条数。
 
 `HsQueryForm` 按容器宽度自动减少列数，收起时至少保留第一个字段，并把操作按钮放在当前行最后一格。
 

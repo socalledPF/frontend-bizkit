@@ -7,9 +7,11 @@ import {
   ruoyiImportTemplate,
   ruoyiDictLoader,
   ruoyiExport,
+  ruoyiFiles,
   ruoyiPermission,
   ruoyiRequestAdapter,
   ruoyiUploader,
+  ruoyiWholeResponse,
   toPlainText,
   toRuoyiForm
 } from './index'
@@ -61,6 +63,77 @@ describe('ruoyiRequestAdapter', () => {
 
     await expect(send('数量必须 <100 且 >0')).rejects.toThrow()
     expect(onError).toHaveBeenLastCalledWith('数量必须 <100 且 >0', expect.anything())
+  })
+})
+
+describe('ruoyiWholeResponse', () => {
+  // Axios parses the body, so this runs against the raw text a server sends.
+  const send = (body: string, status = 200) => {
+    const { client: api, transport } = client(body)
+    transport.mockImplementation(async (config) => {
+      const response = { data: body, status, statusText: '', headers: {}, config, request: {} }
+      if (status === 200) return response
+      throw Object.assign(new Error('failed'), { isAxiosError: true, config, response })
+    })
+    return api.get('/system/user/2', { ...ruoyiWholeResponse, params: { a: 1 } })
+  }
+
+  it('keeps what RuoYi sends beside data, and its failures', async () => {
+    const body = { code: 200, msg: 'ok', data: { userId: 2 }, postIds: [4], roleIds: [2] }
+    expect(await send(JSON.stringify(body))).toEqual(body)
+    await expect(send(JSON.stringify({ code: 500, msg: '用户不存在' }))).rejects.toMatchObject({
+      code: 500,
+      message: '用户不存在'
+    })
+    await expect(send('<html>Bad gateway</html>', 502)).rejects.toMatchObject({ status: 502 })
+  })
+})
+
+describe('ruoyiFiles', () => {
+  const files = ruoyiFiles('/dev-api')
+
+  it('makes stored paths addresses and leaves complete ones alone', () => {
+    expect(files.url('/profile/upload/a.png')).toBe('/dev-api/profile/upload/a.png')
+    expect(files.url('https://cdn.test/a.png')).toBe('https://cdn.test/a.png')
+    expect(files.url('//cdn.test/a.png')).toBe('//cdn.test/a.png')
+    expect(files.url('')).toBe('')
+    expect(files.url(undefined)).toBe('')
+    expect(ruoyiFiles('https://api.test/').url('/profile/a.png')).toBe(
+      'https://api.test/profile/a.png'
+    )
+  })
+
+  it('turns stored paths into the value of an upload field and back', () => {
+    const items = files.toItems('/profile/a.png,/profile/b.png')
+    expect(items).toEqual([
+      { name: 'a.png', url: '/dev-api/profile/a.png', id: '/profile/a.png' },
+      { name: 'b.png', url: '/dev-api/profile/b.png', id: '/profile/b.png' }
+    ])
+    expect(files.toPaths(items)).toBe('/profile/a.png,/profile/b.png')
+    const named = '/profile/合同,补充_1.pdf'
+    expect(files.toItems(named)).toMatchObject([{ name: '合同,补充_1.pdf', id: named }])
+    for (const empty of ['', null, undefined]) expect(files.toItems(empty)).toEqual([])
+    expect(files.toPaths([])).toBe('')
+    expect(files.toPaths(undefined)).toBe('')
+  })
+
+  it('stores the path of a new upload, not the address the backend made up', async () => {
+    const { client: api } = client({
+      code: 200,
+      url: 'http://10.0.0.5:8080/profile/upload/a_1.png',
+      fileName: '/profile/upload/a_1.png',
+      originalFilename: 'a.png'
+    })
+    const item = await ruoyiUploader(api, { mapResponse: files.mapResponse })(
+      new File(['x'], 'a.png'),
+      { signal: new AbortController().signal, onProgress: vi.fn() }
+    )
+    expect(item).toMatchObject({
+      name: 'a.png',
+      url: '/dev-api/profile/upload/a_1.png',
+      id: '/profile/upload/a_1.png'
+    })
+    expect(files.toPaths([item])).toBe('/profile/upload/a_1.png')
   })
 })
 
@@ -119,6 +192,13 @@ describe('ruoyiUploader', () => {
     expect(body.get('file')).toBeInstanceOf(File)
     expect(body.get('biz')).toBe('user')
     expect(body.has('skip')).toBe(false)
+    // The client's own limit, unless the uploader sets one.
+    expect(transport.mock.calls[0][0].timeout).toBe(api.instance.defaults.timeout)
+    await ruoyiUploader(api, { timeout: 120_000 })(file, {
+      signal: new AbortController().signal,
+      onProgress
+    })
+    expect(transport.mock.calls[1][0].timeout).toBe(120_000)
   })
 
   it('maps RuoYi-Vue-Plus oss responses and supports custom endpoints and mapping', async () => {

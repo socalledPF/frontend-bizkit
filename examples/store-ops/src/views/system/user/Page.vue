@@ -5,7 +5,8 @@ import {
   HsCrudPage,
   HsPermission,
   HsStatusSwitch,
-  type CrudPermissions
+  type CrudPermissions,
+  type CrudRowAction
 } from '@hotshoe/vue'
 import { kit, request } from '@/hotshoe'
 import { userApi } from './api'
@@ -18,6 +19,9 @@ const permissions: CrudPermissions = {
   export: 'system:user:export',
   import: 'system:user:import'
 }
+
+// The backend refuses to change or delete the super administrator.
+const rowActions = (row: User, action: CrudRowAction) => action === 'view' || !row.admin
 
 // RuoYi's list toggles an account in place: HsStatusSwitch confirms, saves and goes back if
 // the backend refuses; `update` writes the saved status into the row the edit dialog opens.
@@ -47,6 +51,7 @@ async function resetPassword(row: User) {
     row-key="userId"
     title-prop="userName"
     :permissions="permissions"
+    :row-actions="rowActions"
     :actions-width="230"
     :import-options="{
       accept: '.csv',

@@ -94,6 +94,7 @@ export interface FieldRule<M = Recordable> {
     pattern?: RegExp;
     // (undocumented)
     required?: boolean;
+    revalidateOn?: Extract<keyof M, string>[];
     validator?: (value: unknown, model: M) => MaybePromise<boolean | string | void>;
 }
 

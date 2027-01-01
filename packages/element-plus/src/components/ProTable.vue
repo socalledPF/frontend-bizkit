@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
-import { ElPagination, ElTable, ElTableColumn, vLoading, type TableInstance } from 'element-plus'
+import { ElTable, ElTableColumn, vLoading, type TableInstance } from 'element-plus'
 import type { Recordable } from '@hotshoe/shared'
 import {
   columnClass,
@@ -11,6 +11,7 @@ import {
   useSchemaView,
   type TableSort
 } from '@hotshoe/vue'
+import Pagination from './Pagination.vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(proTableProps)
@@ -71,12 +72,9 @@ function summaryMethod({ columns }: { columns: Array<{ property?: string }> }) {
   })
 }
 
-// Element Plus leaves the page-size select unlabeled and sortable headers without aria-sort;
-// fill both in so the table passes axe and announces its order.
+// Element Plus leaves sortable headers without aria-sort; fill it in so the table announces
+// its order.
 function patchAria() {
-  root.value
-    ?.querySelector('.el-pagination__sizes input:not([aria-label])')
-    ?.setAttribute('aria-label', t('table.pageSize'))
   markSortedHeaders(root.value, shown.value, props.table.sort)
 }
 onMounted(patchAria)
@@ -146,21 +144,7 @@ watch(
       </ElTableColumn>
     </ElTable>
     <div v-if="props.pagination" class="hs-pro-table__pagination">
-      <!-- Total copy comes from the kit locale (not Element Plus') so every adapter matches. -->
-      <ElPagination
-        background
-        layout="slot, sizes, prev, pager, next, jumper"
-        :total="props.table.total"
-        :current-page="props.table.pageNum"
-        :page-size="props.table.pageSize"
-        :page-sizes="props.pageSizes"
-        @update:current-page="props.table.setPage"
-        @update:page-size="props.table.setPageSize"
-      >
-        <span class="el-pagination__total">{{
-          t('table.total', { total: props.table.total })
-        }}</span>
-      </ElPagination>
+      <Pagination :table="props.table" :page-sizes="props.pageSizes" />
     </div>
   </div>
 </template>

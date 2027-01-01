@@ -42,6 +42,14 @@ export interface RuoyiExportOptions {
 }
 
 // @public
+export function ruoyiFiles(baseURL: string): {
+    url: (path: unknown) => string;
+    toItems: (paths: unknown) => UploadItem[];
+    toPaths: (items: unknown) => string;
+    mapResponse(response: unknown, file: File): UploadItem;
+};
+
+// @public
 export function ruoyiImport(client: RequestClient, url: string, options?: RuoyiImportOptions): (file: File, input: {
     updateSupport: boolean;
 }) => Promise<{
@@ -75,8 +83,18 @@ export interface RuoyiUploadOptions {
     fieldName?: string;
     // (undocumented)
     mapResponse?: (response: unknown, file: File) => UploadItem;
+    timeout?: number;
     url?: string;
 }
+
+// @public
+export const ruoyiWholeResponse: {
+    transformResponse: (body: string, _headers: unknown, status?: number) => string | {
+        code: any;
+        msg: any;
+        data: any;
+    };
+};
 
 // @public
 export function toPlainText(html: string): string;

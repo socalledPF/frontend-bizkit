@@ -169,23 +169,23 @@ BACKEND=http://localhost:8080 pnpm dev:example   # 改为连接真实的 RuoYi �
 
 ### 库做不到、在项目里手写的
 
-| 需要                                                  | 项目里的写法                                                                          | 行数                                | 处理建议                                         |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------ |
-| 超级管理员那一行没有修改和删除                        | `HsCrudPage` 内置操作不能按行隐藏，页面自己放按钮和编辑弹窗，行为写在 `useRowActions` | 56，外加每页约 30 行模板            | store-ops 也需要，满足“两个项目”的条件，0.2 加入 |
-| 读取 `data` 之外的字段（用户的 `postIds`、`roleIds`） | 请求库只返回 `data`，用 `transformResponse` 把整个响应放进 `data`                     | 7                                   | 0.2：请求选项或 `adapter-ruoyi` 的辅助函数       |
-| 可勾选的树（菜单权限、数据范围）                      | 自己封装 `ElTree`，处理半选、上级补全与联动切换                                       | 130                                 | v8 候选：多选的 `treeSelect`                     |
-| 查询日期范围，同时能编辑这个日期                      | 0.1.x 的 `transform` 对表单也生效，另加一个只用于查询的字段                           | 10                                  | 0.2 已有 `query.transform`，升级后合并           |
-| 取详情、删除期间的反馈                                | 0.1.x 不能给内置按钮加状态，用 `masked` 包住接口，请求期间盖住页面                    | 16                                  | 0.2 的 `HsCrudPage` 已有；自己写的操作仍需要     |
-| `HsCrudPage` 实例的类型                               | `ref` 拿到的实例没有类型，手写 `{ query, table }`                                     | 1                                   | 0.2 导出实例类型                                 |
-| 按数值范围查询                                        | 没有这种字段，自己封装两个 `ElInputNumber`，只填一边时在 `transform` 里补上另一边     | 55，外加约 10 行 `transform` 与插槽 | v8 候选：`numberRange`                           |
-| 表格之外显示带颜色的字典标签                          | 只读的 `HsField` 只显示文字，自己从 `useDict` 取颜色再放 `ElTag`                      | 6                                   | 0.2：导出字典标签组件                            |
-| 表格之外的分页条                                      | 直接用 `ElPagination`                                                                 | 9                                   | 0.2：导出分页组件                                |
-| 显示后端存的图片路径                                  | RuoYi 存的是 `/profile/...`，自己加接口前缀                                           | 4                                   | 0.2：`adapter-ruoyi` 的辅助函数                  |
-| 表单分组                                              | `formSection(form, props)`：同一份表单，只把 `fields` 缩小到一组                      | 17                                  | 0.2：放进 `@hotshoe/vue`                         |
-| 两个字段互相比较（上限大于下限）                      | 表单只在字段自己变化时重新校验，改了另一边错误还在；自己监听并调用 `validateField`    | 12                                  | 0.2：规则里声明依赖的字段                        |
-| 保存失败后定位到第一个错误                            | 自己找 `.is-error` 里的输入框并聚焦                                                   | 2                                   | 0.2：`HsProForm` 提供方法                        |
-| 上传字段存成一个路径                                  | 值是文件列表，RuoYi 存的是字符串，自己写 `toUploadItems`、`uploadedPath`              | 6                                   | 0.2：`adapter-ruoyi` 的辅助函数                  |
-| 上传单独设置超时                                      | 包一层 `post` 传给 `ruoyiUploader`                                                    | 4                                   | 0.2：`ruoyiUploader` 的选项                      |
+| 需要                                                  | 项目里的写法                                                                          | 行数                                | 处理建议                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| 超级管理员那一行没有修改和删除                        | `HsCrudPage` 内置操作不能按行隐藏，页面自己放按钮和编辑弹窗，行为写在 `useRowActions` | 56，外加每页约 30 行模板            | 0.2：`HsCrudPage` 的 `rowActions`；store-ops 也用上了 |
+| 读取 `data` 之外的字段（用户的 `postIds`、`roleIds`） | 请求库只返回 `data`，用 `transformResponse` 把整个响应放进 `data`                     | 7                                   | 0.2：`ruoyiWholeResponse`；生成的代码也改用它         |
+| 可勾选的树（菜单权限、数据范围）                      | 自己封装 `ElTree`，处理半选、上级补全与联动切换                                       | 130                                 | v8 候选：多选的 `treeSelect`                          |
+| 查询日期范围，同时能编辑这个日期                      | 0.1.x 的 `transform` 对表单也生效，另加一个只用于查询的字段                           | 10                                  | 0.2 已有 `query.transform`，升级后合并                |
+| 取详情、删除期间的反馈                                | 0.1.x 不能给内置按钮加状态，用 `masked` 包住接口，请求期间盖住页面                    | 16                                  | 0.2 的 `HsCrudPage` 已有；自己写的操作仍需要          |
+| `HsCrudPage` 实例的类型                               | `ref` 拿到的实例没有类型，手写 `{ query, table }`                                     | 1                                   | 0.2：`CrudPageInstance`                               |
+| 按数值范围查询                                        | 没有这种字段，自己封装两个 `ElInputNumber`，只填一边时在 `transform` 里补上另一边     | 55，外加约 10 行 `transform` 与插槽 | v8 候选：`numberRange`                                |
+| 表格之外显示带颜色的字典标签                          | 只读的 `HsField` 只显示文字，自己从 `useDict` 取颜色再放 `ElTag`                      | 6                                   | 0.2：`@hotshoe/element-plus` 的 `HsDictTag`           |
+| 表格之外的分页条                                      | 直接用 `ElPagination`                                                                 | 9                                   | 0.2：`@hotshoe/element-plus` 的 `HsPagination`        |
+| 显示后端存的图片路径                                  | RuoYi 存的是 `/profile/...`，自己加接口前缀                                           | 4                                   | 0.2：`ruoyiFiles` 的 `url`                            |
+| 表单分组                                              | `formSection(form, props)`：同一份表单，只把 `fields` 缩小到一组                      | 17                                  | 0.2：`formSection`                                    |
+| 两个字段互相比较（上限大于下限）                      | 表单只在字段自己变化时重新校验，改了另一边错误还在；自己监听并调用 `validateField`    | 12                                  | 0.2：规则的 `revalidateOn`                            |
+| 保存失败后定位到第一个错误                            | 自己找 `.is-error` 里的输入框并聚焦                                                   | 2                                   | 0.2：`focusFirstError`                                |
+| 上传字段存成一个路径                                  | 值是文件列表，RuoYi 存的是字符串，自己写 `toUploadItems`、`uploadedPath`              | 6                                   | 0.2：`ruoyiFiles` 的 `toItems`、`toPaths`             |
+| 上传单独设置超时                                      | 包一层 `post` 传给 `ruoyiUploader`                                                    | 4                                   | 0.2：`ruoyiUploader` 的 `timeout`                     |
 
 ### 发现的缺陷
 

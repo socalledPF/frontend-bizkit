@@ -211,18 +211,6 @@ function idLists(options: GenerateOptions): [prop: string, tsType: string][] {
     .map(([prop, schema]) => [prop, tsTypeOf(schema)])
 }
 
-const wholeResponse = `/** Requests resolve to \`data\` only; this keeps what RuoYi sends beside it. */
-const wholeResponse = {
-  transformResponse: (body: string, _headers: unknown, status?: number) => {
-    // A gateway's error page is not JSON: leave it to the request's own message.
-    if (status !== 200) return body
-    const response = JSON.parse(body)
-    return { code: response.code, msg: response.msg, data: response }
-  }
-}
-
-`
-
 /** Loads the record with its id lists, wherever the backend put them. */
 function detailWithLists(url: string, name: string, lists: [prop: string, tsType: string][]) {
   const types = lists.map(([prop, tsType]) => `${prop}?: ${tsType}`).join('; ')
@@ -233,7 +221,7 @@ function detailWithLists(url: string, name: string, lists: [prop: string, tsType
     type Lists = { ${types} }
     const { data, ${lists.map(([prop]) => `${prop} = data.${prop}`).join(', ')} } = await request.get<
       { data: ${name} & Lists } & Lists
-    >(${url}, wholeResponse)
+    >(${url}, ruoyiWholeResponse)
     return { ...data, ${names} }
   }`
 }
@@ -371,7 +359,9 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
   ).filter((line): line is string => Boolean(line))
   const ruoyiHelpers = [
     ...(exportable ? ['ruoyiExport'] : []),
-    ...(importable ? ['ruoyiImport', 'ruoyiImportTemplate'] : [])
+    ...(importable ? ['ruoyiImport', 'ruoyiImportTemplate'] : []),
+    // For the lists RuoYi sends beside `data`, and requests otherwise leave out.
+    ...(lists.length ? ['ruoyiWholeResponse'] : [])
   ]
   const apiTs =
     header +
@@ -381,7 +371,6 @@ export function generateCrud(options: GenerateOptions): Record<string, string> {
       : '') +
     `import { request } from ${literal(requestImport)}\n` +
     `import type { ${name} } from './schema'\n\n` +
-    (lists.length ? wholeResponse : '') +
     `export const ${variable}Api: CrudApi<${name}> = {\n${endpoints.join(',\n')}\n}\n`
 
   // Name records by a required `*Name` field (shopName, not shopCode), then any required text,

@@ -5,6 +5,13 @@
 ```ts
 
 import { AdapterFeedback } from '@hotshoe/vue';
+import { ComponentOptionsMixin } from 'vue';
+import { ComponentProvideOptions } from 'vue';
+import { DefineComponent } from 'vue';
+import { ExtractPropTypes } from 'vue';
+import { PropType } from 'vue';
+import { PublicProps } from 'vue';
+import { TableController } from '@hotshoe/vue';
 import { UIAdapter } from '@hotshoe/vue';
 
 // @public (undocumented)
@@ -12,6 +19,16 @@ export function createElementPlusFeedback(): AdapterFeedback;
 
 // @public (undocumented)
 export function elementPlusAdapter(): UIAdapter;
+
+// Warning: (ae-forgotten-export) The symbol "__VLS_export" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export const HsDictTag: typeof __VLS_export;
+
+// Warning: (ae-forgotten-export) The symbol "__VLS_export_2" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+export const HsPagination: typeof __VLS_export_2;
 
 // (No @packageDocumentation comment for this package)
 

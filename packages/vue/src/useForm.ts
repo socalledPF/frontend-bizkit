@@ -170,6 +170,15 @@ export function useForm<M extends object = Recordable>(
         if (touched.has(field.prop)) void check(field.prop, true)
       }
     )
+    const read = field.rules?.flatMap((rule) => rule.revalidateOn ?? [])
+    if (read?.length) {
+      watch(
+        () => read.map((prop) => values[prop]),
+        () => {
+          if (touched.has(field.prop)) void check(field.prop, true)
+        }
+      )
+    }
     if (field.dependencies?.length) {
       // Sync so programmatic writes (reset/setValues) can keep the dependent value.
       watch(

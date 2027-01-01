@@ -9,13 +9,15 @@ const budgets = {
   shared: { js: 1 * KiB },
   utils: { js: 4 * KiB },
   request: { js: 4 * KiB },
-  'adapter-ruoyi': { js: 2 * KiB },
+  // Raised from 2 KiB for the helpers around stored file paths and whole responses.
+  'adapter-ruoyi': { js: 2.5 * KiB },
   theme: { js: 3 * KiB },
   // Raised from 6 and 12 KiB for contract v5 (option trees, remote search, table settings),
-  // vue to 17 KiB for v6's page components, to 19 KiB for v7's sub tables and to 20 KiB for the
-  // busy rows of HsCrudPage.
-  core: { js: 7 * KiB },
-  vue: { js: 20 * KiB },
+  // vue to 17 KiB for v6's page components, to 19 KiB for v7's sub tables, to 20 KiB for the
+  // busy rows of HsCrudPage and to 21 KiB for its row actions and form sections; core to 7.5 KiB
+  // for the texts that go with them.
+  core: { js: 7.5 * KiB },
+  vue: { js: 21 * KiB },
   'charts-core': { js: 5 * KiB },
   // echarts is a peer dependency and not counted.
   charts: { js: 8 * KiB, css: 2 * KiB },

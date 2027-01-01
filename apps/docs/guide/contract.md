@@ -192,7 +192,7 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 
 插槽：`field-<prop>`（`{ field, model, value, setValue }`，替换控件但保留标签与错误）、`actions`。
 
-行为：显示 `field.error`；必填字段显示必填标记；显示 `field.tooltip`；把 `field.optionsLoading` 传给控件的 `loading`。
+行为：显示 `field.error`；必填字段显示必填标记；显示 `field.tooltip`；把 `field.optionsLoading` 传给控件的 `loading`。每个字段所在的行带 `data-prop`（值为 `field.prop`），`focusFirstError` 靠它定位；没有时只是找不到字段，不影响其他功能。
 
 ### QueryForm
 

@@ -13,11 +13,16 @@ import { viewSchema } from '@hotshoe/core'
 import { HsButton, HsModalForm, HsProList, HsProTable, HsQueryForm } from './components'
 import { useHotshoe } from './context'
 import { HsImportDialog, type ImportRequest } from './importDialog'
-import { HsTableToolbar, useTableSettings } from './tableSettings'
+import { HsTableToolbar, useTableSettings, type TableSettings } from './tableSettings'
 import { useDownload, type DownloadFile } from './useDownload'
-import { useForm } from './useForm'
-import { useList } from './useList'
-import { useTable, type TableRequestContext, type TableSort } from './useTable'
+import { useForm, type FormController } from './useForm'
+import { useList, type ListController } from './useList'
+import {
+  useTable,
+  type TableController,
+  type TableRequestContext,
+  type TableSort
+} from './useTable'
 
 /** The backend operations a CRUD page performs; omitted ones hide their actions. */
 export interface CrudApi<T extends object = Recordable> {
@@ -56,6 +61,25 @@ export interface CrudPermissions {
   import?: PermissionRequirement
 }
 
+/** The built-in actions of a row, named like the operations of `CrudApi`. */
+export type CrudRowAction = 'view' | 'update' | 'remove'
+
+/** What a `ref` on `HsCrudPage` gives access to. */
+export interface CrudPageInstance<T extends object = Recordable> {
+  /** The query form. */
+  readonly query: FormController<any>
+  /** PC only. */
+  readonly table?: TableController<T>
+  /** Mobile only. */
+  readonly list?: ListController<T>
+  /** The column settings; not with `tableTools` off, nor on mobile. */
+  readonly settings?: TableSettings
+  /** The ticked rows. */
+  readonly selected: T[]
+  /** Loads the current page again; on mobile, the first one. */
+  reload(): Promise<unknown>
+}
+
 export const crudPageProps = {
   schema: { type: Array as PropType<FieldSchema<any>[]>, required: true },
   api: { type: Object as PropType<CrudApi<any>>, required: true },
@@ -68,6 +92,15 @@ export const crudPageProps = {
     default: 'id'
   },
   permissions: { type: Object as PropType<CrudPermissions>, default: () => ({}) },
+  /**
+   * Whether a row offers an action its `api` and `permissions` allow, e.g. only viewing for the
+   * super administrator: `(row, action) => action === 'view' || !row.admin`. Batch delete
+   * refuses a selection holding rows without `remove`.
+   */
+  rowActions: {
+    type: Function as PropType<(row: any, action: CrudRowAction) => boolean>,
+    default: undefined
+  },
   /** Row checkboxes; by default shown when batch delete is allowed. */
   selectable: { type: Boolean, default: undefined },
   /** Width of the PC table's actions column, e.g. when `actions` adds buttons. */
@@ -106,7 +139,7 @@ const prefixed = (slots: Record<string, unknown>, prefix: string) =>
  * confirmation, export and import. Actions follow both the API and the user's permissions.
  * Slots: `toolbar` (`{ selected }`) and `actions` (`{ row, index }`) add actions; `cell-<prop>`
  * (also given `update(patch)` to write a saved value back into the row) and `field-<prop>`
- * customize cells and editor fields.
+ * customize cells and editor fields. A `ref` gives access to a `CrudPageInstance`.
  */
 export const HsCrudPage = defineComponent({
   name: 'HsCrudPage',
@@ -147,6 +180,8 @@ export const HsCrudPage = defineComponent({
     const search = () => source.search()
     const allowed = (action: keyof CrudPermissions) =>
       Boolean(props.api[action]) && kit.can(props.permissions[action] ?? [])
+    const offered = (row: Recordable, action: CrudRowAction) =>
+      (action === 'view' || allowed(action)) && (props.rowActions?.(row, action) ?? true)
     const titleProp = props.titleProp ?? viewSchema(props.schema, 'form')[0]?.prop
     const nameOf = (row: Recordable) => String((titleProp && row[titleProp]) ?? '')
     const title = (key: 'crud.createTitle' | 'crud.editTitle' | 'crud.viewTitle') =>
@@ -223,6 +258,11 @@ export const HsCrudPage = defineComponent({
     }
 
     async function remove(rows: Recordable[]) {
+      const kept = rows.find((row) => !offered(row, 'remove'))
+      if (kept) {
+        const content = t('crud.notRemovable', { name: nameOf(kept) })
+        return kit.feedback.message({ type: 'warning', content })
+      }
       const content =
         rows.length === 1
           ? t('crud.removeConfirm', { entity: props.entity, name: nameOf(rows[0]) })
@@ -268,9 +308,9 @@ export const HsCrudPage = defineComponent({
           loading: current === name
         })
       return [
-        action('view', () => view(scope.row)),
-        allowed('update') && action('edit', () => open(scope.row)),
-        allowed('remove') && action('delete', () => remove([scope.row]), 'danger'),
+        offered(scope.row, 'view') && action('view', () => view(scope.row)),
+        offered(scope.row, 'update') && action('edit', () => open(scope.row)),
+        offered(scope.row, 'remove') && action('delete', () => remove([scope.row]), 'danger'),
         ...(slots.actions?.(scope) ?? [])
       ].filter((node): node is VNode => Boolean(node))
     }

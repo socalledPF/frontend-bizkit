@@ -76,7 +76,7 @@ function onUnauthorized() {
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；把导入失败报告里的 HTML 转成纯文本再交给 `onError`；其余选项原样合并                                                                                                           |
 | `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                                                                                                                                |
-| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应                                                                                                         |
+| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应；`timeout` 单独设置超时，传大文件时不受普通接口的限制                                                   |
 | `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                                                                                                                                   |
 | `ruoyiDateRange`      | 日期范围 → `params[beginTime]` / `params[endTime]`，结束日补到 `23:59:59`，否则带时分的字段会漏掉当天的记录；键名可传入，如 `ruoyiDateRange('beginLoginTime', 'endLoginTime')`，几个字段都写入 `params` 时会合并 |
 | `ruoyiExport`         | 以表单编码 POST 查询条件并下载，配合 `useDownload`                                                                                                                                                               |
@@ -109,21 +109,39 @@ const exporter = useDownload(ruoyiExport(request, '/system/user/export', { fileN
 
 可排序的列（`table: { sortable: true }`）按 RuoYi 的 `PageDomain` 发送 `orderByColumn`（属性名，后端转成下划线列名）与 `isAsc`（`asc` / `desc`），不需要额外配置；部门、菜单这类树形列表用 `listToTree(rows, { idKey: 'deptId', parentKey: 'parentId' })` 组装后交给 `HsProTable`。
 
+## 文件路径
+
+RuoYi 存的是 `/profile/upload/...` 这样的路径，多个用逗号分隔；要加上接口前缀才能访问，而上传字段的值是文件列表。`ruoyiFiles` 负责转换：
+
+```ts
+const files = ruoyiFiles('/dev-api') // 与 createRequest 的 baseURL 相同
+
+// createHotshoe：保存路径。响应里的 url 是后端自己拼的地址，经过代理就打不开。
+const upload = ruoyiUploader(request, { timeout: 120_000, mapResponse: files.mapResponse })
+
+// schema：记录里的路径 ⇄ 上传字段的值
+const photo = {
+  prop: 'photoImage',
+  label: '照片',
+  valueType: 'upload',
+  parse: ({ photoImage }) => files.toItems(photoImage),
+  transform: (value) => ({ photoImage: files.toPaths(value) })
+}
+
+// 其他地方显示图片
+files.url(row.photoImage) // '/dev-api/profile/upload/...'
+```
+
+这只适用于 RuoYi 自带的本地存储；RuoYi-Vue-Plus 存的是 `ossId`，不需要它。
+
 ## 编辑用户
 
 `PUT /system/user` 先清空用户的角色和岗位，再写入提交的 `roleIds`、`postIds`；没有提交就等于全部移除。所以编辑前要取详情，把现有的带上。
 
-详情接口又把这两个字段放在 `data` 之外，而 `request` 只返回 `data`，需要保留整个响应：
+详情接口又把这两个字段放在 `data` 之外，而 `request` 只返回 `data`。请求时带上 `ruoyiWholeResponse`，拿到的就是整个响应；还要传 `params` 等选项时，用 `{ ...ruoyiWholeResponse, params }` 合并：
 
 ```ts
-const wholeResponse = {
-  transformResponse: (body: string, _headers: unknown, status?: number) => {
-    // 网关的错误页不是 JSON，交给 request 按状态码提示。
-    if (status !== 200) return body
-    const response = JSON.parse(body)
-    return { code: response.code, msg: response.msg, data: response }
-  }
-}
+import { ruoyiWholeResponse } from '@hotshoe/adapter-ruoyi'
 
 export const userApi: CrudApi<User> = {
   // …
@@ -132,7 +150,7 @@ export const userApi: CrudApi<User> = {
       data: User
       postIds: number[]
       roleIds: number[]
-    }>(`/system/user/${userId}`, wholeResponse)
+    }>(`/system/user/${userId}`, ruoyiWholeResponse)
     return { ...data, postIds, roleIds }
   }
 }

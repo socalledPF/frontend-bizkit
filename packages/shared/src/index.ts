@@ -177,6 +177,11 @@ export interface FieldRule<M = Recordable> {
   format?: 'email' | 'mobile' | 'url'
   /** Return `false` or a message to fail; may be async. */
   validator?: (value: unknown, model: M) => MaybePromise<boolean | string | void>
+  /**
+   * Other fields the validator reads: once the field has been validated, a change of theirs
+   * validates it again, e.g. an upper limit when the lower one changes.
+   */
+  revalidateOn?: Extract<keyof M, string>[]
   /** Overrides the localized default message. */
   message?: string
 }

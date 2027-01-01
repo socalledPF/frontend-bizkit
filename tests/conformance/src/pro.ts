@@ -17,6 +17,8 @@ import {
   HsStatusSwitch,
   HsTableToolbar,
   createHotshoe,
+  focusFirstError,
+  formSection,
   useForm,
   useList,
   useTable,
@@ -340,6 +342,28 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         await vi.waitFor(() => expect(wrapper.text()).not.toContain('Name is required'))
       })
 
+      it('shows a form in sections and goes to the first field with an error', async () => {
+        const { wrapper, state: form } = mountWith(() => {
+          const form = useForm({ schema, initialValues: { name: 'Ada' } })
+          const sections = [formSection(form, ['age', 'status']), formSection(form, ['name'])]
+          return {
+            state: form,
+            render: () => h('div', [...sections.map((section) => h(HsProForm, { form: section }))])
+          }
+        })
+        await flush()
+        expect(wrapper.findAll('[data-prop]').map((row) => row.attributes('data-prop'))).toEqual([
+          'status',
+          'age',
+          'name'
+        ])
+
+        await input(wrapper, 'Name').setValue('')
+        expect(await form.submit()).toBe(false)
+        expect(await focusFirstError(form, wrapper.element)).toBe(true)
+        expect(document.activeElement).toBe(input(wrapper, 'Name').element)
+      })
+
       it('marks required fields, except in readonly mode', async () => {
         const editable = mountForm()
         const readonly = mountForm({ readonly: true })
@@ -520,6 +544,8 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(await form.validate()).toBe(false)
         await vi.waitFor(() => expect(wrapper.text()).toContain('Item is required'))
         expect(form.errors).toMatchObject({ 'items.0.name': 'Item is required' })
+        expect(await focusFirstError(form, wrapper.element)).toBe(true)
+        expect(document.activeElement).toBe(input(wrapper, 'Item (row 1)').element)
 
         await input(wrapper, 'Item (row 1)').setValue('Tea')
         await vi.waitFor(() => expect(wrapper.text()).not.toContain('Item is required'))

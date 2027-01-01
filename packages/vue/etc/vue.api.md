@@ -190,6 +190,16 @@ export const crudPageEmits: {
     view: (_row: object) => boolean;
 };
 
+// @public
+export interface CrudPageInstance<T extends object = Recordable> {
+    readonly list?: ListController<T>;
+    readonly query: FormController<any>;
+    reload(): Promise<unknown>;
+    readonly selected: T[];
+    readonly settings?: TableSettings;
+    readonly table?: TableController<T>;
+}
+
 // @public (undocumented)
 export const crudPageProps: {
     readonly schema: {
@@ -215,6 +225,10 @@ export const crudPageProps: {
     readonly permissions: {
         readonly type: PropType<CrudPermissions>;
         readonly default: () => {};
+    };
+    readonly rowActions: {
+        readonly type: PropType<(row: any, action: CrudRowAction) => boolean>;
+        readonly default: undefined;
     };
     readonly selectable: {
         readonly type: BooleanConstructor;
@@ -267,6 +281,9 @@ export interface CrudPermissions {
     // (undocumented)
     update?: PermissionRequirement;
 }
+
+// @public
+export type CrudRowAction = 'view' | 'update' | 'remove';
 
 // @public (undocumented)
 export function defineAdapter<T extends UIAdapter>(adapter: T): T;
@@ -451,6 +468,9 @@ export interface FieldRemote {
 }
 
 // @public
+export function focusFirstError(form: Pick<FormController<any>, 'errors'>, root: ParentNode | null | undefined): Promise<boolean>;
+
+// @public
 export interface FormController<M extends object = Recordable> {
     // (undocumented)
     clearErrors(prop?: string): void;
@@ -512,6 +532,9 @@ export interface FormField<M extends object = Recordable> {
     // (undocumented)
     valueType: ValueType;
 }
+
+// @public
+export function formSection<M extends object = Recordable>(form: FormController<M>, props: readonly Extract<keyof M, string>[]): FormController<M>;
 
 // @public (undocumented)
 export interface Hotshoe extends HotshoeContext {
@@ -738,6 +761,10 @@ export const HsCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<CrudPermissions>;
         readonly default: () => {};
     };
+    readonly rowActions: {
+        readonly type: PropType<(row: any, action: CrudRowAction) => boolean>;
+        readonly default: undefined;
+    };
     readonly selectable: {
         readonly type: BooleanConstructor;
         readonly default: undefined;
@@ -805,6 +832,10 @@ export const HsCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: PropType<CrudPermissions>;
         readonly default: () => {};
     };
+    readonly rowActions: {
+        readonly type: PropType<(row: any, action: CrudRowAction) => boolean>;
+        readonly default: undefined;
+    };
     readonly selectable: {
         readonly type: BooleanConstructor;
         readonly default: undefined;
@@ -853,6 +884,7 @@ export const HsCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
     readonly titleProp: string;
     readonly entity: string;
     readonly permissions: CrudPermissions;
+    readonly rowActions: (row: any, action: CrudRowAction) => boolean;
     readonly selectable: boolean;
     readonly importOptions: CrudImportOptions;
     readonly formColumns: number;

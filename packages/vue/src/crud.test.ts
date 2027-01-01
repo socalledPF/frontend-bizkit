@@ -15,6 +15,7 @@ import {
   proTableProps,
   queryFormProps,
   type CrudApi,
+  type CrudPageInstance,
   type FormController
 } from './index'
 
@@ -506,6 +507,43 @@ describe('HsCrudPage actions', () => {
     await button(wrapper, 'Delete')!.trigger('click')
     await flush()
     expect(message).not.toHaveBeenCalled()
+  })
+
+  it('offers only the actions a row allows, and keeps such rows out of a batch delete', async () => {
+    const service = api()
+    const rowActions = vi.fn((row: User, action: string) => action === 'view' || row.id !== 1)
+    const { wrapper, confirm, message } = mountPage({ api: service, props: { rowActions } })
+    await flush()
+
+    const labels = wrapper
+      .findAll('.row')
+      .map((row) => row.findAll('button').map((candidate) => candidate.text()))
+    expect(labels).toEqual([['View'], ['View', 'Edit', 'Delete']])
+
+    // The stub selects every row up to the one that was ticked.
+    await wrapper.findAll('input[type="checkbox"]')[1].trigger('change')
+    await button(wrapper, 'Delete selected')!.trigger('click')
+    await flush()
+    expect(message).toHaveBeenCalledWith({
+      type: 'warning',
+      content: '"Ada" cannot be deleted. Deselect it first.'
+    })
+    expect(confirm).not.toHaveBeenCalled()
+    expect(service.remove).not.toHaveBeenCalled()
+  })
+
+  it('types what a ref on the page gives access to', async () => {
+    const { wrapper } = mountPage()
+    await flush()
+    const page = wrapper.vm as unknown as CrudPageInstance<User>
+
+    expect(page.table?.list.map((row) => row.name)).toEqual(['Ada', 'Grace'])
+    expect(page.list).toBeUndefined()
+    expect(page.query.view).toBe('query')
+    expect(page.settings?.columns).toEqual(['id', 'name'])
+    await wrapper.find('input[type="checkbox"]').trigger('change')
+    expect(page.selected.map((row) => row.name)).toEqual(['Ada'])
+    await page.reload()
   })
 
   it('exports the current query', async () => {

@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineSchema } from '@hotshoe/core'
 import { HsProTable, HsProvider, createHotshoe, useTable } from '@hotshoe/vue'
-import { elementPlusAdapter } from '../index'
+import { HsDictTag, HsPagination, elementPlusAdapter } from '../index'
 
 const schema = defineSchema<{ id: number; name: string }>([{ prop: 'name', label: 'Name' }])
 const flush = () => new Promise((resolve) => setTimeout(resolve))
@@ -75,5 +75,100 @@ describe('Element Plus theme', () => {
     expect(root.style.getPropertyValue('--hs-color-primary')).toBe('#409eff')
     themed.unmount()
     expect(root.style.getPropertyValue('--el-color-primary')).toBe('')
+  })
+})
+
+describe('HsPagination', () => {
+  const mountPager = (props = {}) => {
+    const request = vi.fn(async ({ pageNum }: { pageNum: number }) => ({
+      rows: [{ id: pageNum, name: `Row ${pageNum}` }],
+      total: 42
+    }))
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          const table = useTable({ request: request as never, pageSize: 12 })
+          return () => [
+            h('p', table.list.map((row) => String(row.name)).join()),
+            h(HsPagination, { table, ...props })
+          ]
+        }
+      }),
+      {
+        attachTo: document.body,
+        global: {
+          plugins: [createHotshoe({ adapter: elementPlusAdapter(), locale: { locale: 'zh-CN' } })]
+        }
+      }
+    )
+    return { wrapper, request }
+  }
+
+  it('turns the pages of a table shown as something else', async () => {
+    const { wrapper, request } = mountPager({ pageSizes: [12, 24] })
+    await flush()
+    expect(wrapper.find('.el-pagination__total').text()).toBe('共 42 条')
+    expect(wrapper.find('.el-pagination__sizes input').attributes('aria-label')).toBe('每页条数')
+
+    await wrapper.findAll('.el-pager .number')[1].trigger('click')
+    await flush()
+    expect(request).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pageNum: 2, pageSize: 12 }),
+      expect.anything()
+    )
+    expect(wrapper.find('p').text()).toBe('Row 2')
+    wrapper.unmount()
+  })
+
+  it('leaves out the page-size picker without sizes', async () => {
+    const { wrapper } = mountPager({ pageSizes: [] })
+    await flush()
+    expect(wrapper.find('.el-pagination__sizes').exists()).toBe(false)
+    expect(wrapper.find('.el-pagination__jump').exists()).toBe(true)
+    wrapper.unmount()
+  })
+})
+
+describe('HsDictTag', () => {
+  const mountTag = (props: { type: string; value?: unknown }, loader = vi.fn()) =>
+    mount(HsDictTag, {
+      props,
+      global: { plugins: [createHotshoe({ adapter: elementPlusAdapter(), dict: loader })] }
+    })
+
+  it('shows the label and colour of a value, like a table', async () => {
+    const loader = vi.fn(async (type: string) =>
+      type === 'status'
+        ? [
+            { label: '正常', value: '0', tone: 'success' as const },
+            { label: '停用', value: '1', tone: 'danger' as const }
+          ]
+        : [{ label: '夜班', value: '0' }]
+    )
+    const wrapper = mountTag({ type: 'status', value: '1' }, loader)
+    await flush()
+    expect(wrapper.find('.el-tag--danger').text()).toBe('停用')
+
+    await wrapper.setProps({ value: ['0', '1'] })
+    expect(wrapper.findAll('.el-tag').map((tag) => tag.text())).toEqual(['正常', '停用'])
+    await wrapper.setProps({ value: '9' })
+    expect(wrapper.text()).toBe('9')
+    await wrapper.setProps({ value: undefined })
+    expect(wrapper.text()).toBe('-')
+
+    await wrapper.setProps({ type: 'shift', value: '0' })
+    await flush()
+    expect(wrapper.text()).toBe('夜班')
+    expect(wrapper.find('.el-tag').exists()).toBe(false)
+    expect(loader).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows the value itself when its dictionary fails to load', async () => {
+    const wrapper = mountTag(
+      { type: 'status', value: '1' },
+      vi.fn(async () => Promise.reject(new Error('offline')))
+    )
+    await flush()
+    expect(wrapper.text()).toBe('1')
   })
 })

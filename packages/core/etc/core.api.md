@@ -294,6 +294,7 @@ export const zhCN: {
     readonly 'crud.viewTitle': "{entity}详情";
     readonly 'crud.removeConfirm': "确定删除{entity}「{name}」吗？";
     readonly 'crud.removeSelectedConfirm': "确定删除选中的 {count} 条{entity}吗？";
+    readonly 'crud.notRemovable': "「{name}」不能删除，请先取消勾选";
     readonly 'crud.created': "新增成功";
     readonly 'crud.updated': "修改成功";
     readonly 'crud.removed': "删除成功";

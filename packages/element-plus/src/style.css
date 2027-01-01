@@ -90,9 +90,12 @@
 }
 
 .hs-pro-table__pagination {
+  margin-top: 16px;
+}
+
+.hs-pagination {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
   overflow-x: auto;
 }
 

@@ -138,8 +138,11 @@ describe('generateCrud (ruoyi)', () => {
   })
 
   it('loads the record before editing, with the id lists a save would otherwise clear', () => {
-    const load = '>(`/system/user/${row.userId}`, wholeResponse)'
+    const load = '>(`/system/user/${row.userId}`, ruoyiWholeResponse)'
     expect(files['api.ts']).toContain(load)
+    expect(files['api.ts']).toMatch(
+      /import \{.*ruoyiWholeResponse \} from '@hotshoe\/adapter-ruoyi'/
+    )
     expect(files['api.ts']).toContain('return { ...data, roleIds }')
     // Leaving the field out of the form must not leave it out of the payload.
     const omitted = generateCrud({
@@ -156,7 +159,7 @@ describe('generateCrud (ruoyi)', () => {
       'api.ts'
     ]
     expect(api).toContain('detail: (row) => request.get(`/ops/cabinet/${row.cabinetId}`)')
-    expect(api).not.toContain('wholeResponse')
+    expect(api).not.toContain('ruoyiWholeResponse')
     const rest = generateCrud({
       document: doc,
       schema: 'SysUser',
@@ -179,7 +182,7 @@ describe('generateCrud options', () => {
     })
 
     expect(files['api.ts']).toContain(
-      "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate } from '@hotshoe/adapter-ruoyi'"
+      "import { ruoyiExport, ruoyiImport, ruoyiImportTemplate, ruoyiWholeResponse } from '@hotshoe/adapter-ruoyi'"
     )
     expect(files['api.ts']).toContain("import: ruoyiImport(request, '/system/user/importData')")
     expect(files['api.ts']).toContain(
