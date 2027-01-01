@@ -6,8 +6,12 @@ import { HsField, descriptionsProps, useSchemaView } from '@hotshoe/vue'
 import ValueDisplay from './ValueDisplay.vue'
 
 const props = defineProps(descriptionsProps)
-const { fields, display } = useSchemaView(() => props.schema, 'detail')
 const data = computed(() => props.data as Recordable)
+const { fields, display } = useSchemaView(
+  () => props.schema,
+  'detail',
+  () => data.value
+)
 </script>
 
 <template>

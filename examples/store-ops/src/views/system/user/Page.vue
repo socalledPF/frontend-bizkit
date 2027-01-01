@@ -48,7 +48,13 @@ async function resetPassword(row: User) {
     title-prop="userName"
     :permissions="permissions"
     :actions-width="230"
-    :import-options="{ accept: '.csv', title: '导入用户', maxSize: 2 }"
+    :import-options="{
+      accept: '.csv',
+      title: '导入用户',
+      maxSize: 2,
+      tooltip: '账号已存在的行会报错，打开下面的开关才会更新',
+      updateLabel: '更新已有用户的资料'
+    }"
   >
     <template #cell-status="{ row, update }">
       <HsStatusSwitch

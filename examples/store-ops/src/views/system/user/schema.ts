@@ -66,7 +66,7 @@ export const userSchema = defineSchema<User>([
     dict: 'sys_normal_disable',
     defaultValue: '0',
     query: true,
-    form: { valueType: 'radio' }
+    form: { valueType: 'radio', tooltip: '停用后不能登录' }
   },
   {
     prop: 'createTime',

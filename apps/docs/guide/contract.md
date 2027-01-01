@@ -247,7 +247,7 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 
 ### Descriptions
 
-`schema`（使用 `detail` 视图）、`data`、`columns`（默认 `2`）、`title`、`labelWidth`。插槽 `item-<prop>`（`{ value, field, data }`）。`subTable` 字段占满一整行，以只读的 `subTable` 控件显示其中的行。
+`schema`（使用 `detail` 视图）、`data`、`columns`（默认 `2`）、`title`、`labelWidth`。插槽 `item-<prop>`（`{ value, field, data }`）。`subTable` 字段占满一整行，以只读的 `subTable` 控件显示其中的行。把 `data` 作为 `useSchemaView` 的第三个参数传入，字段的 `visible` 才能按当前记录判断。
 
 ### ModalForm
 

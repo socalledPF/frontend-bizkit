@@ -72,14 +72,14 @@ function onUnauthorized() {
 }
 ```
 
-| 函数                  | 作用                                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；把导入失败报告里的 HTML 转成纯文本再交给 `onError`；其余选项原样合并                                                  |
-| `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                                                                       |
-| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应                                                |
-| `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                                                                          |
-| `ruoyiDateRange`      | 日期范围 → `params[beginTime]` / `params[endTime]`；键名可传入，如 `ruoyiDateRange('beginLoginTime', 'endLoginTime')`，几个字段都写入 `params` 时会合并 |
-| `ruoyiExport`         | 以表单编码 POST 查询条件并下载，配合 `useDownload`                                                                                                      |
+| 函数                  | 作用                                                                                                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ruoyiRequestAdapter` | 成功码 `200`，`401` 视为登录失效；把导入失败报告里的 HTML 转成纯文本再交给 `onError`；其余选项原样合并                                                                                                           |
+| `ruoyiDictLoader`     | `dictLabel` / `dictValue` → 选项，`listClass` → 标签颜色，`status === '1'` → 禁用                                                                                                                                |
+| `ruoyiUploader`       | multipart 上传并上报进度；兼容 RuoYi（`url`、`originalFilename`）与 RuoYi-Vue-Plus（`data.ossId`）的响应                                                                                                         |
+| `ruoyiPermission`     | `*:*:*` 拥有全部权限，`admin` 通过全部角色检查                                                                                                                                                                   |
+| `ruoyiDateRange`      | 日期范围 → `params[beginTime]` / `params[endTime]`，结束日补到 `23:59:59`，否则带时分的字段会漏掉当天的记录；键名可传入，如 `ruoyiDateRange('beginLoginTime', 'endLoginTime')`，几个字段都写入 `params` 时会合并 |
+| `ruoyiExport`         | 以表单编码 POST 查询条件并下载，配合 `useDownload`                                                                                                                                                               |
 
 ## 列表页
 

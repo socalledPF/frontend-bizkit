@@ -107,12 +107,15 @@ export function ruoyiUploader(
 
 /**
  * RuoYi expects date ranges as `params[beginTime]` / `params[endTime]`; use as a schema
- * field's `transform`, e.g. `transform: ruoyiDateRange()`.
+ * field's `transform`, e.g. `transform: ruoyiDateRange()`. A last day without a time ends at
+ * 23:59:59: most of RuoYi's queries compare a column's time as it is, and would stop at midnight.
  */
 export function ruoyiDateRange(begin = 'beginTime', end = 'endTime') {
   return (value: unknown): Recordable => {
     const [start, finish] = Array.isArray(value) ? value : []
-    return start && finish ? { params: { [begin]: start, [end]: finish } } : {}
+    if (!start || !finish) return {}
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(finish)
+    return { params: { [begin]: start, [end]: day ? `${finish} 23:59:59` : finish } }
   }
 }
 

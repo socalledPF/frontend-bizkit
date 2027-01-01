@@ -21,6 +21,8 @@
 }
 
 .hs-form-tip {
+  /* On a line of its own, also below a control as narrow as a switch. */
+  flex-basis: 100%;
   margin-top: 4px;
   color: var(--el-text-color-secondary);
   font-size: 12px;

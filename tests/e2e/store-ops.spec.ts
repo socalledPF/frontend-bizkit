@@ -104,10 +104,25 @@ test('users are switched off in place and imported from a file', async ({ page }
     .click()
   const editor = page.getByRole('dialog', { name: '编辑用户' })
   await expect(editor.getByRole('radio', { name: '停用' })).toBeChecked()
+  // A tip goes below its control, also when the control is narrow.
+  const status = editor.locator('[data-prop="status"]')
+  const choices = (await status.getByRole('radiogroup').boundingBox())!
+  const tip = (await status.getByText('停用后不能登录').boundingBox())!
+  expect(tip.y).toBeGreaterThanOrEqual(choices.y + choices.height)
   await editor.getByRole('button', { name: '取消' }).click()
 
   await page.getByRole('button', { name: '导入', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '导入用户' })
+  await expect(dialog.getByText('账号已存在的行会报错')).toBeVisible()
+  // The long label of the switch stays on one line, clear of the action below it.
+  const label = await dialog.getByText('更新已有用户的资料').evaluate((element) => {
+    // The text rather than its box, which keeps its height when the text wraps.
+    const text = document.createRange()
+    text.selectNodeContents(element)
+    return text.getBoundingClientRect().bottom
+  })
+  const template = (await dialog.getByRole('button', { name: '下载模板' }).boundingBox())!
+  expect(label).toBeLessThanOrEqual(template.y)
   await dialog.locator('input[type="file"]').setInputFiles({
     name: 'users.csv',
     mimeType: 'text/csv',

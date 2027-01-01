@@ -178,6 +178,7 @@ export interface CrudImportOptions {
     maxSize?: number;
     // (undocumented)
     title?: string;
+    tooltip?: string;
     // (undocumented)
     updateLabel?: string;
 }
@@ -1086,6 +1087,10 @@ export const HsImportDialog: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: StringConstructor;
         readonly default: undefined;
     };
+    readonly tooltip: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
 }>, () => vue.VNode<vue.RendererNode, vue.RendererElement, {
     [key: string]: any;
 }>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
@@ -1120,10 +1125,15 @@ export const HsImportDialog: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly type: StringConstructor;
         readonly default: undefined;
     };
+    readonly tooltip: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
 }>> & Readonly<{
     onSuccess?: ((_result: unknown) => any) | undefined;
     "onUpdate:open"?: ((_open: boolean) => any) | undefined;
 }>, {
+    readonly tooltip: string;
     readonly template: () => MaybePromise<DownloadFile | Blob>;
     readonly title: string;
     readonly open: boolean;
@@ -1891,6 +1901,10 @@ export const importDialogProps: {
         readonly type: StringConstructor;
         readonly default: undefined;
     };
+    readonly tooltip: {
+        readonly type: StringConstructor;
+        readonly default: undefined;
+    };
 };
 
 // @public
@@ -2558,7 +2572,7 @@ export function useRemoteSelect(props: {
 };
 
 // @public
-export function useSchemaView<M extends object, V extends 'table' | 'list' | 'detail'>(schema: () => FieldSchema<M>[], view: V): {
+export function useSchemaView<M extends object, V extends 'table' | 'list' | 'detail'>(schema: () => FieldSchema<M>[], view: V, record?: () => M): {
     fields: vue.ComputedRef<ViewField<M, V>[]>;
     display: (field: ViewField<M, V>, row: M) => DisplayItem[];
     t: _hotshoe_core.Translator;

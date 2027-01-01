@@ -23,7 +23,9 @@ export const importDialogProps = {
   accept: { type: String, default: '.xlsx,.xls' },
   /** Megabytes. */
   maxSize: { type: Number, default: undefined },
-  updateLabel: { type: String, default: undefined }
+  updateLabel: { type: String, default: undefined },
+  /** Shown below the file, e.g. what updating does with empty cells. */
+  tooltip: { type: String, default: undefined }
 } as const
 
 /** Keeps the picked file locally; the dialog sends it on submit together with the options. */
@@ -58,6 +60,7 @@ export const HsImportDialog = defineComponent({
         {
           prop: 'file',
           label: t('import.file'),
+          form: { tooltip: props.tooltip },
           valueType: 'upload',
           defaultValue: [],
           rules: [{ required: true }],
@@ -99,7 +102,6 @@ export const HsImportDialog = defineComponent({
           form,
           submit,
           submitText: t('import.submit'),
-          labelWidth: '96px',
           'onUpdate:open': (open: boolean) => emit('update:open', open),
           onSuccess: () => emit('success', result)
         },

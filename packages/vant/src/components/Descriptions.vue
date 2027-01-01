@@ -7,8 +7,12 @@ import ValueDisplay from './ValueDisplay.vue'
 
 // Mobile details are single-column; `columns` and field spans do not apply.
 const props = defineProps(descriptionsProps)
-const { fields, display } = useSchemaView(() => props.schema, 'detail')
 const data = computed(() => props.data as Recordable)
+const { fields, display } = useSchemaView(
+  () => props.schema,
+  'detail',
+  () => data.value
+)
 const titleStyle = computed(() =>
   props.labelWidth === undefined
     ? undefined

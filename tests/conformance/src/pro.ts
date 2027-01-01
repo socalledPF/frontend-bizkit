@@ -615,6 +615,24 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(wrapper.text()).not.toContain('ID')
       })
 
+      it('shows fields depending on the record', async () => {
+        const reviewed = defineSchema<{ status: string; reason?: string }>([
+          { prop: 'status', label: 'Status' },
+          { prop: 'reason', label: 'Reason', visible: ({ status }) => status === 'rejected' }
+        ])
+        const data = ref({ status: 'rejected', reason: 'Blurred' })
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () => h(HsDescriptions, { schema: reviewed, data: data.value })
+        }))
+        await flush()
+        expect(wrapper.text()).toContain('Blurred')
+
+        data.value = { status: 'approved', reason: 'Blurred' }
+        await flush()
+        expect(wrapper.text()).not.toContain('Reason')
+      })
+
       it('shows uploaded pictures instead of their names', async () => {
         const photos = [{ name: 'shop.png', url: '/files/shop.png' }]
         const { wrapper } = mountWith(() => ({

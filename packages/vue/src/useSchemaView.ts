@@ -13,11 +13,13 @@ import { useFieldOptions } from './options'
 
 /**
  * Read-only projection of a schema for tables and descriptions: visible fields of the view,
- * their loaded options and a `display` helper producing text or tagged items.
+ * their loaded options and a `display` helper producing text or tagged items. Views of one
+ * `record` pass it, for fields whose `visible` depends on it.
  */
 export function useSchemaView<M extends object, V extends 'table' | 'list' | 'detail'>(
   schema: () => FieldSchema<M>[],
-  view: V
+  view: V,
+  record: () => M = () => ({}) as M
 ) {
   const kit = inject(HOTSHOE_KEY, null)
   const t = kit?.t ?? createTranslator()
@@ -25,7 +27,7 @@ export function useSchemaView<M extends object, V extends 'table' | 'list' | 'de
   // Options are loaded once per field; a table has no model to drive option loaders.
   const fieldOptions = useFieldOptions(all.value, {} as M, kit)
   const fields = computed<ViewField<M, V>[]>(() =>
-    all.value.filter((field) => isFieldVisible(field, {} as M))
+    all.value.filter((field) => isFieldVisible(field, record()))
   )
 
   function display(field: ViewField<M, V>, row: M): DisplayItem[] {

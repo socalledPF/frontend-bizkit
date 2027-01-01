@@ -30,6 +30,20 @@ describe('objectSchema', () => {
 })
 
 describe('generateCrud (ruoyi)', () => {
+  it('leaves out the minimum length of 0 that springdoc adds to every `@Size(max)`', () => {
+    const properties = {
+      remark: { type: 'string', minLength: 0, maxLength: 64 },
+      slotCount: { type: 'integer', minimum: 0 }
+    }
+    const { 'schema.ts': source } = generateCrud({
+      document: { components: { schemas: { Cabinet: { type: 'object', properties } } } },
+      schema: 'Cabinet'
+    })
+
+    expect(source).toContain('rules: [{ max: 64 }]')
+    expect(source).toContain('rules: [{ min: 0 }]')
+  })
+
   it('puts the BaseEntity fields last when springdoc lists them first', () => {
     // What a real backend serves: no `allOf`, the superclass's properties before the entity's own.
     const text = { type: 'string' }

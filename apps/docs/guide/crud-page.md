@@ -57,7 +57,7 @@ schema 的写法见 [Schema 与增删改查](./schema-crud)：`query` 分面决�
 | `formColumns`   | `2`            | 编辑与详情弹窗的列数；大于 1 时弹窗宽 720，否则 560                                              |
 | `selectable`    | 能批量删除时   | 表格是否带勾选，例如给自定义的批量操作用                                                         |
 | `actionsWidth`  | 适配器默认     | 操作列宽度，`actions` 插槽追加按钮时调整                                                         |
-| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`                                           |
+| `importOptions` | `{}`           | 导入弹窗的 `title`、`accept`、`maxSize`、`updateLabel`、`tooltip`                                |
 | `defaultSort`   |                | 初始排序，例如 `{ prop: 'createTime', order: 'desc' }`；可排序的列见 `table.sortable`            |
 | `tableTools`    | `true`         | PC：工具栏右侧的刷新、密度、列设置                                                               |
 | `storageKey`    |                | 把列设置与密度记在 `localStorage` 的这个键下                                                     |
@@ -216,6 +216,7 @@ const back = () => router.push({ name: 'shop' })
 | `accept`      | `'.xlsx,.xls'` |                                                                    |
 | `maxSize`     |                | MB                                                                 |
 | `updateLabel` | “更新已有数据” | 开关的文字                                                         |
+| `tooltip`     |                | 显示在文件下方的说明，如“打开开关时，空白的列会清空原来的内容”     |
 
 文件只保存在本地，提交时才和选项一起发送。RuoYi 的导入结果是 HTML，`ruoyiImport` 会把它转成纯文本作为提示；导入失败时的报告由 `ruoyiRequestAdapter` 转成纯文本后交给 `onError`。
 

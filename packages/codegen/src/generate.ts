@@ -165,7 +165,8 @@ function describeField(
 
   if (options.required && !hidden) rules.push('{ required: true }')
   if (schema.type === 'string') {
-    if (schema.minLength !== undefined) rules.push(`{ min: ${schema.minLength} }`)
+    // springdoc writes `minLength: 0` for every `@Size(max)`.
+    if (schema.minLength) rules.push(`{ min: ${schema.minLength} }`)
     if (schema.maxLength !== undefined) rules.push(`{ max: ${schema.maxLength} }`)
     if (schema.pattern) {
       const pattern = options.preset === 'ruoyi' ? wholeMatch(schema.pattern) : schema.pattern

@@ -43,6 +43,8 @@ export interface CrudImportOptions {
   /** Megabytes. */
   maxSize?: number
   updateLabel?: string
+  /** Shown below the file, e.g. what updating does with empty cells. */
+  tooltip?: string
 }
 
 /** Grants each action needs; actions without an entry are always shown. */

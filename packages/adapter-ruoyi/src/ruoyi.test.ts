@@ -141,7 +141,11 @@ describe('ruoyiUploader', () => {
 describe('query helpers', () => {
   it('builds RuoYi date range params', () => {
     expect(ruoyiDateRange()(['2026-01-01', '2026-01-31'])).toEqual({
-      params: { beginTime: '2026-01-01', endTime: '2026-01-31' }
+      // Columns with a time are compared as they are: midnight would leave out the last day.
+      params: { beginTime: '2026-01-01', endTime: '2026-01-31 23:59:59' }
+    })
+    expect(ruoyiDateRange()(['2026-01-01 08:00:00', '2026-01-31 12:00:00'])).toEqual({
+      params: { beginTime: '2026-01-01 08:00:00', endTime: '2026-01-31 12:00:00' }
     })
     expect(ruoyiDateRange('start', 'end')(['a', 'b'])).toEqual({ params: { start: 'a', end: 'b' } })
     expect(ruoyiDateRange()(undefined)).toEqual({})

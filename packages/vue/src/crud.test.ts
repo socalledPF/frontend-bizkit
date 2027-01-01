@@ -736,6 +736,20 @@ describe('HsImportDialog', () => {
     expect(wrapper.emitted('update:open')).toEqual([[false]])
   })
 
+  it('explains the import, and leaves room for long labels', () => {
+    const { wrapper } = mountDialog({
+      request: vi.fn(),
+      tooltip: 'Empty cells clear the stored value',
+      updateLabel: 'Overwrite existing cabinets'
+    })
+    const dialog = wrapper.findComponent(ModalForm)
+    const [file, update] = (dialog.props('form') as FormController<Recordable>).fields
+
+    expect(file.tooltip).toBe('Empty cells clear the stored value')
+    expect(update.label).toBe('Overwrite existing cabinets')
+    expect(dialog.props('labelWidth')).toBeUndefined()
+  })
+
   it('offers the template download and resets when reopened', async () => {
     const template = vi.fn(async () => ({ data: 't', fileName: 'tpl.xlsx' }))
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
