@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/theme",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Design tokens and their bridges to Element Plus, Naive UI and Vant theming.",
   "license": "MIT",
   "author": "socalledPF",

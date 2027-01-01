@@ -1,5 +1,37 @@
 # @hotshoe/element-plus
 
+## 0.2.0
+
+### Minor Changes
+
+- 7aa35ed: `HsDescriptions` passes its record to the fields' `visible`. The function used to get an empty object, so a field shown for some records only, e.g. the reason of a rejected one, never appeared. Custom adapters pass the record as the third argument of `useSchemaView`; without it they behave as before.
+- 65f4d7a: Export `HsDictTag`, a dictionary value with its label and colour, and `HsPagination`, the pagination bar of a `useTable` controller. Both look like they do in `HsProTable`, for pages that show their records some other way.
+- 7aa35ed: - `HsImportDialog` and the `importOptions` of `HsCrudPage` accept a `tooltip`, shown below the file, e.g. for what updating does with empty cells.
+  - The labels of `HsImportDialog` take the width they need. They wrapped at 96px, and the second line covered the "download template" action.
+  - Element Plus: a field's tip goes below its control also when that is narrow, such as a switch or radio buttons. It stood beside them without a gap.
+- 31ab7e9: `upload` fields no longer lose files, and show them in read-only views.
+
+  - A form does not validate while one of its files is still uploading, or has failed and was neither retried nor removed; the field says so. Such files used to be left out of the payload without a word. This also covers uploads in the cells of a sub table. Adapters that render fields with `fieldBindings` need no change.
+  - The progress of an upload stays at 99% until the backend has answered. It counts the bytes sent, so behind a proxy it showed 100% while the file was still on its way.
+  - Read-only forms and `HsDescriptions` link the names of uploaded files, and show thumbnails for `listType: 'picture'`. The new `HsUploadFiles` does this for every adapter.
+  - Element Plus and Naive UI: the progress bar of `listType: 'picture'` no longer takes 120px of height, and the field's tip goes below the files.
+  - Element Plus and Naive UI: a control stays beside its label when its neighbour in the form grid is taller, e.g. because of a long tip or a picture.
+
+### Patch Changes
+
+- Updated dependencies [662f32e]
+- Updated dependencies [65f4d7a]
+- Updated dependencies [7aa35ed]
+- Updated dependencies [65f4d7a]
+- Updated dependencies [7aa35ed]
+- Updated dependencies [a50ebe9]
+- Updated dependencies [4378ff0]
+- Updated dependencies [31ab7e9]
+  - @hotshoe/vue@0.2.0
+  - @hotshoe/core@0.2.0
+  - @hotshoe/shared@0.2.0
+  - @hotshoe/theme@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes
