@@ -112,6 +112,7 @@ PC 适配器可以额外实现 `ProList`，移动端适配器可以额外实现 
 
 - 用 `useUpload(props, emit)` 驱动：它从 `fieldProps` 读取 `accept`、`maxSize`（MB）、`maxCount`、`listType`（`text` / `picture`）、`multiple`，这些键不得透传给 UI 库，其余 `fieldProps` 才透传；
 - 文件通过 `<input type="file">` 选取，交给 `choose(files)`；数量、类型、大小由 headless 层统一校验并通过反馈服务提示，适配器不得使用 UI 库自己的限制（例如 Vant 的 `max-count` 会在校验前截掉文件）；
+- `maxCount: 1` 时再次 `choose` 会替换原来的文件，由 `useUpload` 处理；
 - 根节点为 `role="group"` 且以 `label` 为名称；每个文件都有名为 `upload.remove`（“删除 {name}”）的删除按钮，失败的文件有名为 `upload.retry` 的重试按钮，上传中显示进度；
 - 值只包含上传完成的文件；上传中与失败的文件只存在于组件状态中；
 - 只读时显示文件名，禁用时不可选择与删除。

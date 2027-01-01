@@ -219,7 +219,7 @@ const back = () => router.push({ name: 'shop' })
 
 文件只保存在本地，提交时才和选项一起发送。RuoYi 的导入结果是 HTML，`ruoyiImport` 会把它转成纯文本作为提示；导入失败时的报告由 `ruoyiRequestAdapter` 转成纯文本后交给 `onError`。
 
-导入失败时弹窗保持打开，也不会触发 `success`。但 RuoYi 这类后端会先保存有效的行，再为其余的行返回错误，所以 `HsCrudPage` 在导入失败后也会刷新列表；单独使用弹窗时，在 `request` 里捕获错误、刷新后再抛出即可。
+导入失败时弹窗保持打开，也不会触发 `success`；改好文件后直接再选，就会替换原来的。但 RuoYi 这类后端会先保存有效的行，再为其余的行返回错误，所以 `HsCrudPage` 在导入失败后也会刷新列表；单独使用弹窗时，在 `request` 里捕获错误、刷新后再抛出即可。
 
 ## 什么时候不用它
 

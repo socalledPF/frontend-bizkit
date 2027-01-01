@@ -296,6 +296,71 @@ describe('useUpload', () => {
     expect(emitted.at(-1)!.map((item) => item.name)).toEqual(['keep.pdf', 'a.pdf'])
   })
 
+  describe('for a single file', () => {
+    const single = {
+      fieldProps: { accept: '.pdf', maxCount: 1 },
+      modelValue: [{ name: 'old.pdf' }]
+    }
+    const names = (upload: ReturnType<typeof useUpload>) =>
+      upload.entries.value.map((entry) => `${entry.name}:${entry.status}`)
+
+    it('replaces the file once the new one is uploaded', async () => {
+      let finish = (_item: UploadItem) => {}
+      const { upload, emitted, message } = setup(
+        single,
+        () => new Promise((resolve) => (finish = resolve))
+      )
+
+      upload.choose([file('new.pdf')])
+      expect(names(upload)).toEqual(['old.pdf:done', 'new.pdf:uploading'])
+      expect(emitted).toEqual([])
+      finish({ name: 'new.pdf', url: '/new.pdf' })
+      await flush()
+
+      expect(names(upload)).toEqual(['new.pdf:done'])
+      expect(emitted.at(-1)!.map((item) => item.name)).toEqual(['new.pdf'])
+      expect(message).not.toHaveBeenCalled()
+    })
+
+    it('keeps the file when the new one is refused or fails', async () => {
+      const { upload, emitted, message } = setup(single, () => Promise.reject(new Error('500')))
+
+      upload.choose([file('new.exe')])
+      expect(message.mock.calls.map(([options]) => options.content)).toEqual([
+        '不支持的文件类型：new.exe'
+      ])
+      expect(names(upload)).toEqual(['old.pdf:done'])
+
+      upload.choose([file('new.pdf')])
+      await flush()
+      expect(names(upload)).toEqual(['old.pdf:done', 'new.pdf:error'])
+      upload.remove(upload.entries.value[1].uid)
+      expect(names(upload)).toEqual(['old.pdf:done'])
+      expect(emitted).toEqual([])
+    })
+
+    it('drops an unfinished file when another one is picked', async () => {
+      const signals: AbortSignal[] = []
+      const { upload, emitted } = setup(single, (picked, { signal }) => {
+        signals.push(signal)
+        if (picked.name === 'broken.pdf') return Promise.reject(new Error('500'))
+        if (picked.name === 'slow.pdf') return new Promise(() => {})
+        return Promise.resolve({ name: picked.name })
+      })
+
+      upload.choose([file('broken.pdf')])
+      await flush()
+      upload.choose([file('slow.pdf')])
+      expect(names(upload)).toEqual(['old.pdf:done', 'slow.pdf:uploading'])
+      upload.choose([file('final.pdf')])
+      await flush()
+
+      expect(signals.map((signal) => signal.aborted)).toEqual([false, true, false])
+      expect(names(upload)).toEqual(['final.pdf:done'])
+      expect(emitted).toHaveLength(1)
+    })
+  })
+
   it('tells the form about the files of every cell of a sub table', async () => {
     const cells: ReturnType<typeof useUpload>[] = []
     const Cell = defineComponent({

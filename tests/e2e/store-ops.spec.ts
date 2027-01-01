@@ -124,18 +124,26 @@ test('an import that fails for some rows shows why, and the rows it saved', asyn
   await expect(page.getByText('共 26 条')).toBeVisible()
   await page.getByRole('button', { name: '导入', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '导入用户' })
-  await dialog.locator('input[type="file"]').setInputFiles({
-    name: 'users.csv',
-    mimeType: 'text/csv',
-    buffer: Buffer.from('\uFEFF用户账号,用户昵称,手机号码\nnew01,新店员,\nadmin,管理员,\n')
-  })
+  const pick = (name: string, rows: string) =>
+    dialog.locator('input[type="file"]').setInputFiles({
+      name,
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`\uFEFF用户账号,用户昵称,手机号码\n${rows}\n`)
+    })
+  await pick('users.csv', 'new01,新店员,\nadmin,管理员,')
   await dialog.getByRole('button', { name: '开始导入' }).click()
   const report = page.getByRole('alert').filter({ hasText: '很抱歉，导入失败！共 1 条' })
   await expect(report).toContainText('账号 admin 已存在')
   await expect(report).not.toContainText('<br')
   await expect(page.getByText('共 27 条')).toBeVisible()
-  // It can be corrected and sent again.
-  await expect(dialog).toBeVisible()
+  // It can be corrected and sent again: the new file takes the place of the old one.
+  await pick('corrected.csv', 'new02,新店员,')
+  await expect(dialog.getByText('corrected.csv')).toBeVisible()
+  await expect(dialog.getByText('users.csv')).toHaveCount(0)
+  await dialog.getByRole('button', { name: '开始导入' }).click()
+  await expect(page.getByText('恭喜您，数据已全部导入成功！共 1 条')).toBeVisible()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('共 28 条')).toBeVisible()
 })
 
 test('a new user needs a password, which is never shown back', async ({ page }) => {

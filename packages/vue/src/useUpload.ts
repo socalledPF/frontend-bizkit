@@ -29,7 +29,7 @@ const semanticKeys = ['accept', 'maxSize', 'maxCount', 'listType', 'multiple', '
  * Headless state for `upload` fields, shared by every adapter: screens picked files against
  * the field's limits, sends them through the kit's uploader in parallel, tracks progress and
  * failures, and emits only completed files as the value; the form hears of the others and waits
- * for them. Limits come from `fieldProps`
+ * for them. With `maxCount: 1` another pick replaces the file. Limits come from `fieldProps`
  * (`accept`, `maxSize` in MB, `maxCount`, `listType`, `multiple`), as does `request`, which
  * replaces the kit's uploader for this field; `passthrough` is the rest.
  */
@@ -54,6 +54,8 @@ export function useUpload(
       Object.entries(props.fieldProps).filter(([key]) => !semanticKeys.includes(key))
     )
   )
+
+  const single = () => options.value.maxCount === 1
 
   // Completions can land before the parent writes the value back; build on what we emitted.
   const emitted = shallowRef<UploadItem[]>()
@@ -116,7 +118,10 @@ export function useUpload(
         if (controllers.get(uid) !== controller) return
         controllers.delete(uid)
         // In this order the file is never missing from both.
-        commit([...committed.value, { size: file.size, type: file.type, ...item }])
+        commit([
+          ...(single() ? [] : committed.value),
+          { size: file.size, type: file.type, ...item }
+        ])
         pending.value = pending.value.filter((entry) => entry.uid !== uid)
       },
       () => {
@@ -134,7 +139,7 @@ export function useUpload(
     const { accepted, rejected } = screenFiles(
       files,
       options.value,
-      committed.value.length + uploading
+      single() ? 0 : committed.value.length + uploading
     )
     for (const { file, reason } of rejected) {
       const max = reason === 'count' ? options.value.maxCount : options.value.maxSize
@@ -149,6 +154,8 @@ export function useUpload(
       kit.feedback.message({ type: 'error', content: kit.t('upload.unavailable') })
       return
     }
+    // The completed file stays until its replacement is uploaded, which may fail.
+    if (single()) pending.value.forEach((entry) => remove(entry.uid))
     accepted.forEach((file) => start(file))
   }
 
