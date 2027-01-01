@@ -41,7 +41,7 @@ async function onCommand(command: string) {
           </template>
         </ElDropdown>
       </ElHeader>
-      <ElMain>
+      <ElMain class="layout__main">
         <RouterView :key="$route.path" />
       </ElMain>
     </ElContainer>
@@ -82,6 +82,12 @@ async function onCommand(command: string) {
   justify-content: space-between;
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
+}
+
+/* The page scrolls as a whole; ElMain's own overflow would keep sticky content from sticking. */
+.layout__main {
+  min-width: 0;
+  overflow: visible;
 }
 
 .layout__title {
