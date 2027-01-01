@@ -99,6 +99,8 @@ const rowActions = (row: User, action: CrudRowAction) => action === 'view' || !r
 | `cell-<prop>`  | `{ row, value, field, index, update }` | 自定义表格单元格或卡片字段；`update(patch)` 把保存后的值写回这一行 |
 | `field-<prop>` | `{ field, model, value, setValue }`    | 自定义编辑弹窗里的字段控件                                         |
 
+新增和编辑共用一个弹窗，`field-<prop>` 里的控件不会随记录重新创建。控件有自己的状态时（例如树的展开），加上按记录区分的 `:key`，如 `:key="model.roleId"`。
+
 追加的按钮建议用 `HsButton`，它会渲染成当前 UI 库的按钮：
 
 ```vue
