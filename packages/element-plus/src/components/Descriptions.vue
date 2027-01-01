@@ -34,6 +34,14 @@ const data = computed(() => props.data as Recordable)
           :columns="field.columns"
           :label="field.label"
         />
+        <HsField
+          v-else-if="field.valueType === 'upload' && !field.format"
+          value-type="upload"
+          readonly
+          :model-value="data[field.prop]"
+          :field-props="field.fieldProps"
+          :label="field.label"
+        />
         <ValueDisplay v-else :items="display(field, data)" />
       </slot>
     </ElDescriptionsItem>

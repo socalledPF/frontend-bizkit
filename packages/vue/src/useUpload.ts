@@ -1,7 +1,8 @@
-import { computed, onBeforeUnmount, ref, shallowRef, warn, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, shallowRef, warn, watch } from 'vue'
 import type { Recordable, UploadItem, UploadRequest } from '@hotshoe/shared'
 import { screenFiles, type UploadLimits } from '@hotshoe/core'
 import { useHotshoe } from './context'
+import { REPORT_UPLOADS, type UnfinishedUploads } from './uploads'
 
 /** One row of an upload field: a completed file, or one still uploading or failed. */
 export interface UploadEntry {
@@ -27,7 +28,8 @@ const semanticKeys = ['accept', 'maxSize', 'maxCount', 'listType', 'multiple', '
 /**
  * Headless state for `upload` fields, shared by every adapter: screens picked files against
  * the field's limits, sends them through the kit's uploader in parallel, tracks progress and
- * failures, and emits only completed files as the value. Limits come from `fieldProps`
+ * failures, and emits only completed files as the value; the form hears of the others and waits
+ * for them. Limits come from `fieldProps`
  * (`accept`, `maxSize` in MB, `maxCount`, `listType`, `multiple`), as does `request`, which
  * replaces the kit's uploader for this field; `passthrough` is the rest.
  */
@@ -107,13 +109,15 @@ export function useUpload(
     ]
     uploader()!(file, {
       signal: controller.signal,
-      onProgress: (percent) => patch(uid, { percent: Math.max(0, Math.min(100, percent)) })
+      // All sent is not done: a proxy may have the file long before the backend answers.
+      onProgress: (percent) => patch(uid, { percent: Math.max(0, Math.min(99, percent)) })
     }).then(
       (item) => {
         if (controllers.get(uid) !== controller) return
         controllers.delete(uid)
-        pending.value = pending.value.filter((entry) => entry.uid !== uid)
+        // In this order the file is never missing from both.
         commit([...committed.value, { size: file.size, type: file.type, ...item }])
+        pending.value = pending.value.filter((entry) => entry.uid !== uid)
       },
       () => {
         if (controllers.get(uid) !== controller) return
@@ -169,7 +173,17 @@ export function useUpload(
     start(entry.file, uid)
   }
 
+  const report = inject(REPORT_UPLOADS, undefined)
+  const source = {}
+  const unfinished = computed<UnfinishedUploads | undefined>(() => {
+    if (!pending.value.length) return undefined
+    return pending.value.some((entry) => entry.status === 'uploading') ? 'uploading' : 'error'
+  })
+  // Sync, so that a form submitted right after the pick already knows.
+  watch(unfinished, (state) => report?.(source, state), { flush: 'sync' })
+
   onBeforeUnmount(() => {
+    report?.(source)
     controllers.forEach((controller) => controller.abort())
     controllers.clear()
   })

@@ -236,6 +236,28 @@
   display: none;
 }
 
+.hs-upload__thumb {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.hs-upload__link {
+  color: var(--van-primary-color, #1989fa);
+  text-decoration: none;
+}
+
+.hs-upload__link:hover {
+  text-decoration: underline;
+}
+
+.hs-upload__thumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Vant has no text button; render the link-like variant used for row actions. */
 .hs-text-button.van-button {
   height: auto;

@@ -2,10 +2,10 @@
 import { computed, onMounted, onUpdated, ref } from 'vue'
 import { Uploader, type UploaderFileListItem } from 'vant'
 import {
+  HsUploadFiles,
   fieldComponentEmits,
   fieldComponentProps,
   useHotshoe,
-  useDisplayText,
   useUpload
 } from '@hotshoe/vue'
 import { labelMissing } from '../aria'
@@ -13,7 +13,6 @@ import { labelMissing } from '../aria'
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
 const { t } = useHotshoe()
-const text = useDisplayText(props, 'upload')
 const { options, passthrough, entries, choose, remove, retry } = useUpload(props, (value) =>
   emit('update:modelValue', value)
 )
@@ -57,7 +56,11 @@ onUpdated(labelInput)
 </script>
 
 <template>
-  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
+  <HsUploadFiles
+    v-if="props.readonly"
+    :model-value="props.modelValue"
+    :list-type="options.listType"
+  />
   <div v-else ref="root" class="hs-upload" role="group" :aria-label="props.label">
     <Uploader
       v-bind="passthrough"

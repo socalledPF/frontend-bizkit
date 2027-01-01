@@ -2,17 +2,16 @@
 import { ref } from 'vue'
 import { NA, NButton, NProgress } from 'naive-ui'
 import {
+  HsUploadFiles,
   fieldComponentEmits,
   fieldComponentProps,
   useHotshoe,
-  useDisplayText,
   useUpload
 } from '@hotshoe/vue'
 
 const props = defineProps(fieldComponentProps)
 const emit = defineEmits(fieldComponentEmits)
 const { t } = useHotshoe()
-const text = useDisplayText(props, 'upload')
 const { options, passthrough, entries, choose, remove, retry } = useUpload(props, (value) =>
   emit('update:modelValue', value)
 )
@@ -28,7 +27,11 @@ function onChange(event: Event) {
 </script>
 
 <template>
-  <span v-if="props.readonly" class="hs-field-readonly">{{ text }}</span>
+  <HsUploadFiles
+    v-if="props.readonly"
+    :model-value="props.modelValue"
+    :list-type="options.listType"
+  />
   <div
     v-else
     class="hs-upload"

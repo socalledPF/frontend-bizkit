@@ -16,6 +16,8 @@
   display: grid;
   grid-template-columns: repeat(var(--hs-form-columns, 1), minmax(0, 1fr));
   column-gap: 16px;
+  /* A taller neighbour, e.g. with a tip or a picture, would pull the control off its label. */
+  align-items: start;
 }
 
 .hs-form-tip {
@@ -98,6 +100,11 @@
   gap: 4px;
 }
 
+/* The whole row, so that the field's tip goes below the files rather than beside them. */
+.hs-upload {
+  width: 100%;
+}
+
 .hs-upload__input {
   display: none;
 }
@@ -116,6 +123,11 @@
   align-items: center;
   gap: 4px 12px;
   line-height: 1.6;
+}
+
+/* The list has a gap already. */
+.hs-upload__item .el-button + .el-button {
+  margin-left: 0;
 }
 
 .hs-upload__name {
@@ -141,11 +153,32 @@
   align-items: flex-start;
 }
 
+/* The items are columns here: the bar's flex basis would become its height. */
+.hs-upload--picture .hs-upload__progress {
+  flex: none;
+  width: 96px;
+}
+
 .hs-upload__thumb {
   width: 96px;
   height: 96px;
   object-fit: cover;
   border-radius: 4px;
+}
+
+.hs-upload__link {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+.hs-upload__link:hover {
+  text-decoration: underline;
+}
+
+.hs-upload__thumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .hs-button--block.hs-button--block {

@@ -27,6 +27,7 @@ import {
 import { HOTSHOE_KEY } from './context'
 import type { FieldRemote } from './contracts'
 import { useFieldOptions } from './options'
+import type { UnfinishedUploads } from './uploads'
 
 /** A field resolved for rendering: flags evaluated, options loaded, placeholder localized. */
 export interface FormField<M extends object = Recordable> {
@@ -65,6 +66,11 @@ export interface FormController<M extends object = Recordable> {
   validate(): Promise<boolean>
   validateField(prop: string): Promise<boolean>
   clearErrors(prop?: string): void
+  /**
+   * For controls: `source` holds files that are not in the value of `prop`, or none any more. The
+   * form does not validate while there are any, since they would be left out of the payload.
+   */
+  reportUploads(prop: string, source: object, state?: UnfinishedUploads): void
   /** Back to the initial values, or to `values` as the new initial values. */
   reset(values?: Partial<M>): void
   getPayload(options?: PayloadOptions): Recordable
@@ -145,6 +151,7 @@ export function useForm<M extends object = Recordable>(
   )
 
   const rowErrors = new Map<string, WeakMap<object, Record<string, string>>>()
+  const uploads = new Map<string, Map<object, UnfinishedUploads>>()
 
   function silently(update: () => void) {
     syncing = true
@@ -208,6 +215,13 @@ export function useForm<M extends object = Recordable>(
     return version
   }
 
+  /** Why files the user picked for the field are not in its value. */
+  function uploadError(prop: string) {
+    const states = [...(uploads.get(prop)?.values() ?? [])]
+    if (!states.length) return undefined
+    return t(states.includes('uploading') ? 'upload.pending' : 'upload.unresolved')
+  }
+
   // `live` is the revalidation after a change; explicit validation always checks every cell,
   // since async rules may answer differently by now.
   async function check(prop: string, live: boolean) {
@@ -222,7 +236,8 @@ export function useForm<M extends object = Recordable>(
     const value = values[prop]
     const valueType = field.valueType
     const [error, cells] = await Promise.all([
-      validateValue(field.rules, value, { label: field.label, model, t, valueType }),
+      uploadError(prop) ??
+        validateValue(field.rules, value, { label: field.label, model, t, valueType }),
       rowFields.has(prop) && Array.isArray(value)
         ? checkRows(prop, value, live)
         : Promise.resolve<Record<string, string>>({})
@@ -302,9 +317,17 @@ export function useForm<M extends object = Recordable>(
     },
     validateField,
     clearErrors,
+    reportUploads(prop: string, source: object, state?: UnfinishedUploads) {
+      const held = uploads.get(prop) ?? new Map<object, UnfinishedUploads>()
+      uploads.set(prop, held)
+      if (state) held.set(source, state)
+      else held.delete(source)
+      if (touched.has(prop)) void check(prop, true)
+    },
     reset(next?: Partial<M>) {
       if (next) source = next
       generation.value++
+      uploads.clear()
       initial.value = createModel<M>(schema, source)
       silently(() => {
         for (const key of Object.keys(values)) {

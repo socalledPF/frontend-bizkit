@@ -346,6 +346,7 @@ export function fieldBindings(form: FormController<any>, field: FormField<any>, 
     remote: FieldRemote | undefined;
     columns: _hotshoe_shared.FieldSchema<any>[] | undefined;
     errors: Record<string, string>;
+    reportUploads: ReportUploads;
     'onUpdate:modelValue': (value: unknown) => void;
 };
 
@@ -463,6 +464,7 @@ export interface FormController<M extends object = Recordable> {
     getPayload(options?: PayloadOptions): Recordable;
     // (undocumented)
     readonly model: M;
+    reportUploads(prop: string, source: object, state?: UnfinishedUploads): void;
     reset(values?: Partial<M>): void;
     // (undocumented)
     setValue(prop: string, value: unknown): void;
@@ -843,8 +845,8 @@ export const HsCrudPage: vue.DefineComponent<vue.ExtractPropTypes<{
     onCreate?: (() => any) | undefined;
     onEdit?: ((_row: object) => any) | undefined;
 }>, {
-    readonly pageSize: number;
     readonly mode: "drawer" | "modal" | "page";
+    readonly pageSize: number;
     readonly rowKey: string | ((row: Recordable) => string | number);
     readonly actionsWidth: string | number;
     readonly titleProp: string;
@@ -927,6 +929,10 @@ export const HsDescriptions: vue.DefineComponent<vue.ExtractPropTypes<{
 
 // @public
 export const HsField: vue.DefineComponent<vue.ExtractPropTypes<{
+    reportUploads: {
+        type: PropType<ReportUploads>;
+        default: undefined;
+    };
     modelValue: {
         readonly type: null;
         readonly default: undefined;
@@ -980,6 +986,10 @@ export const HsField: vue.DefineComponent<vue.ExtractPropTypes<{
 }> | null, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {
     'update:modelValue': (_value: unknown) => boolean;
 }, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
+    reportUploads: {
+        type: PropType<ReportUploads>;
+        default: undefined;
+    };
     modelValue: {
         readonly type: null;
         readonly default: undefined;
@@ -1040,8 +1050,9 @@ export const HsField: vue.DefineComponent<vue.ExtractPropTypes<{
     columns: _hotshoe_shared.FieldSchema<any>[];
     fieldProps: _hotshoe_shared.Recordable;
     loading: boolean;
-    errors: Record<string, string>;
     modelValue: any;
+    errors: Record<string, string>;
+    reportUploads: ReportUploads;
     readonly: boolean;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 
@@ -1782,8 +1793,8 @@ export const HsStatusSwitch: vue.DefineComponent<vue.ExtractPropTypes<{
         readonly default: false;
     };
 }>> & Readonly<{
-    "onUpdate:modelValue"?: ((_value: unknown) => any) | undefined;
     onChange?: ((_value: unknown) => any) | undefined;
+    "onUpdate:modelValue"?: ((_value: unknown) => any) | undefined;
 }>, {
     readonly disabled: boolean;
     readonly label: string;
@@ -1822,6 +1833,32 @@ export const HsTableToolbar: vue.DefineComponent<vue.ExtractPropTypes<{
 }>> & Readonly<{}>, {
     readonly table: TableController<any>;
     readonly settings: TableSettings;
+}, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
+
+// @public
+export const HsUploadFiles: vue.DefineComponent<vue.ExtractPropTypes<{
+    modelValue: {
+        type: null;
+        default: undefined;
+    };
+    listType: {
+        type: StringConstructor;
+        default: string;
+    };
+}>, () => vue.VNode<vue.RendererNode, vue.RendererElement, {
+    [key: string]: any;
+}>, {}, {}, {}, vue.ComponentOptionsMixin, vue.ComponentOptionsMixin, {}, string, vue.PublicProps, Readonly<vue.ExtractPropTypes<{
+    modelValue: {
+        type: null;
+        default: undefined;
+    };
+    listType: {
+        type: StringConstructor;
+        default: string;
+    };
+}>> & Readonly<{}>, {
+    modelValue: any;
+    listType: string;
 }, {}, {}, {}, string, vue.ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)
@@ -2151,6 +2188,9 @@ export interface QueryLayoutOptions {
     minFieldWidth?: number;
 }
 
+// @public
+export type ReportUploads = (source: object, state?: UnfinishedUploads) => void;
+
 // @public (undocumented)
 export function resolvePageResult<T>(response: unknown, fieldMap?: TableFieldMap): PageResult<T>;
 
@@ -2375,6 +2415,9 @@ export interface UIAdapter {
     // (undocumented)
     readonly platform: 'pc' | 'mobile';
 }
+
+// @public
+export type UnfinishedUploads = 'uploading' | 'error';
 
 // @public
 export interface UploadEntry {
@@ -2605,9 +2648,9 @@ export function useUpload(props: {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:572:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:588:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:612:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:610:9 - (ae-forgotten-export) The symbol "AnySchema" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:626:9 - (ae-forgotten-export) The symbol "LabelWidth" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:650:9 - (ae-forgotten-export) The symbol "AnyForm" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

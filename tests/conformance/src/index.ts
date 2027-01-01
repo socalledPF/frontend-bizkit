@@ -508,6 +508,33 @@ export function runAdapterConformance(createAdapter: () => UIAdapter, driver: Ad
         )
         expect(buttonNamed('Remove a.pdf')?.disabled).toBe(true)
       })
+
+      it('opens files from the readonly view and shows pictures there', async () => {
+        const named = await mountField('upload', { modelValue: files, readonly: true }, english())
+        const pictures = await mountField(
+          'upload',
+          {
+            modelValue: [{ name: 'a.png', url: '/files/a.png' }, { name: 'b.png' }],
+            readonly: true,
+            fieldProps: { listType: 'picture' }
+          },
+          english()
+        )
+        const empty = await mountField('upload', { modelValue: [], readonly: true }, english())
+
+        expect(named.findAll('a').map((link) => link.attributes('href'))).toEqual([
+          '/files/a.pdf',
+          '/files/b.pdf'
+        ])
+        expect(pictures.find('a img').attributes()).toMatchObject({
+          src: '/files/a.png',
+          alt: 'a.png'
+        })
+        expect(pictures.find('a').attributes('href')).toBe('/files/a.png')
+        // Without an address there is nothing to show or open but the name.
+        expect(pictures.text()).toBe('b.png')
+        expect(empty.text()).toBe('-')
+      })
     })
 
     describe('password', () => {

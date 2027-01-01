@@ -42,7 +42,15 @@ const titleStyle = computed(() =>
       <Cell v-else :title="field.label" :title-style="titleStyle" :data-prop="field.prop">
         <template #value>
           <slot :name="`item-${field.prop}`" v-bind="{ value: data[field.prop], field, data }">
-            <ValueDisplay :items="display(field, data)" />
+            <HsField
+              v-if="field.valueType === 'upload' && !field.format"
+              value-type="upload"
+              readonly
+              :model-value="data[field.prop]"
+              :field-props="field.fieldProps"
+              :label="field.label"
+            />
+            <ValueDisplay v-else :items="display(field, data)" />
           </slot>
         </template>
       </Cell>

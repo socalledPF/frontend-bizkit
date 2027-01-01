@@ -168,6 +168,13 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
   await expect(form.getByRole('combobox', { name: '店长' })).toBeVisible()
   // The manager is looked up by id, not loaded with every user.
   await expect(form.locator('[data-prop="managerId"]')).toContainText(/（\w+）/)
+  // A file that is still on its way may not get lost: the form waits for it.
+  let arrive = () => {}
+  const arrival = new Promise<void>((resolve) => (arrive = resolve))
+  await page.route('**/common/upload', async (route) => {
+    await arrival
+    await route.continue()
+  })
   await form.locator('[data-prop="photo"] input[type="file"]').setInputFiles({
     name: 'shop.png',
     mimeType: 'image/png',
@@ -176,7 +183,11 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
       'base64'
     )
   })
+  await form.getByRole('button', { name: '提交' }).click()
+  await expect(form.getByText('文件还在上传，请稍候')).toBeVisible()
+  arrive()
   await expect(form.locator('[data-prop="photo"] img')).toHaveCount(1)
+  await expect(form.getByText('文件还在上传，请稍候')).toHaveCount(0)
   await form.getByRole('button', { name: '提交' }).click()
   await expect(page.getByText('修改成功')).toBeVisible()
   await expect(page).toHaveURL(/\/store\/shop$/)
@@ -186,6 +197,10 @@ test('a store photo is kept as a URL and shown again when editing', async ({ pag
     'src',
     /\/dev-api\/profile\/upload\/.+shop\.png$/
   )
+
+  await page.getByRole('link', { name: '门店管理' }).click()
+  await page.locator('.hs-pro-table').getByRole('button', { name: '查看' }).first().click()
+  await expect(page.getByRole('link', { name: '门店照片' })).toHaveAttribute('href', /shop\.png$/)
 })
 
 test('orders ship in a batch of the pending ones and show their items', async ({ page }) => {

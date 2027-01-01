@@ -283,6 +283,8 @@ export const zhCN: {
     readonly 'upload.count': "最多上传 {max} 个文件";
     readonly 'upload.type': "不支持的文件类型：{name}";
     readonly 'upload.size': "{name} 超过 {max} MB";
+    readonly 'upload.pending': "文件还在上传，请稍候";
+    readonly 'upload.unresolved': "有文件上传失败，请重试或删除";
     readonly 'upload.unavailable': "未配置上传方法";
     readonly 'crud.removeSelected': "批量删除";
     readonly 'crud.export': "导出";

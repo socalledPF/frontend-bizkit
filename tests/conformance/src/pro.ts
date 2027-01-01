@@ -400,6 +400,51 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         )
       })
 
+      it('holds the form back while a file is not in its value', async () => {
+        const settle: Array<{ resolve: (item: { name: string }) => void; reject: () => void }> = []
+        const upload = () =>
+          new Promise<{ name: string }>((resolve, reject) =>
+            settle.push({ resolve, reject: () => reject(new Error('500')) })
+          )
+        const save = vi.fn()
+        const { wrapper, state: form } = mountWith(
+          () => {
+            const form = useForm({
+              schema: defineSchema<{ photos?: unknown[] }>([
+                { prop: 'photos', label: 'Photos', valueType: 'upload' }
+              ])
+            })
+            return { state: form, render: () => h(HsProForm, { form }) }
+          },
+          { upload }
+        )
+        const picker = wrapper.find('input[type="file"]')
+        Object.defineProperty(picker.element, 'files', {
+          value: [new File(['x'], 'a.pdf')],
+          configurable: true
+        })
+        await picker.trigger('change')
+
+        expect(await form.submit(save)).toBe(false)
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Files are still uploading'))
+
+        // A failed file would be left out just the same.
+        settle[0].reject()
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Retry or remove the files'))
+        expect(wrapper.text()).not.toContain('Files are still uploading')
+        expect(await form.submit(save)).toBe(false)
+
+        const buttons = [...document.body.querySelectorAll('button')]
+        buttons.find((button) => button.textContent?.trim() === 'Retry')!.click()
+        await vi.waitFor(() => expect(settle).toHaveLength(2))
+        settle[1].resolve({ name: 'a.pdf' })
+        await vi.waitFor(() => expect(wrapper.text()).not.toContain('Retry or remove the files'))
+        expect(await form.submit(save)).toBe(true)
+        expect(save).toHaveBeenCalledExactlyOnceWith({
+          photos: [expect.objectContaining({ name: 'a.pdf' })]
+        })
+      })
+
       it('lets a field slot replace the control', async () => {
         const { wrapper, state: form } = mountForm(
           {},
@@ -568,6 +613,35 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
           expect(wrapper.text()).toContain(text)
         }
         expect(wrapper.text()).not.toContain('ID')
+      })
+
+      it('shows uploaded pictures instead of their names', async () => {
+        const photos = [{ name: 'shop.png', url: '/files/shop.png' }]
+        const { wrapper } = mountWith(() => ({
+          state: null,
+          render: () =>
+            h(HsDescriptions, {
+              schema: defineSchema<{ photos: unknown[]; contract: unknown[] }>([
+                {
+                  prop: 'photos',
+                  label: 'Photos',
+                  valueType: 'upload',
+                  fieldProps: { listType: 'picture' }
+                },
+                {
+                  prop: 'contract',
+                  label: 'Contract',
+                  valueType: 'upload',
+                  detail: { format: () => 'signed' }
+                }
+              ]),
+              data: { photos, contract: photos }
+            })
+        }))
+        await flush()
+
+        expect(wrapper.find('a[href="/files/shop.png"] img').attributes('alt')).toBe('shop.png')
+        expect(wrapper.text()).toContain('signed')
       })
     })
 

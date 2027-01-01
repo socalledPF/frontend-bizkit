@@ -1,4 +1,5 @@
 import type { Recordable } from '@hotshoe/shared'
+import type { ReportUploads } from './uploads'
 import type { FormController, FormField } from './useForm'
 
 export interface FieldBindingOptions {
@@ -36,6 +37,8 @@ export function fieldBindings(
     remote: field.remote,
     columns: field.columns,
     errors: field.cellErrors,
+    reportUploads: ((source, state) =>
+      form.reportUploads(field.prop, source, state)) as ReportUploads,
     'onUpdate:modelValue': (value: unknown) => form.setValue(field.prop, value)
   }
 }

@@ -3,10 +3,13 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { UploadContext, UploadItem } from '@hotshoe/shared'
 import {
+  HsField,
   HsPermission,
   createHotshoe,
   defineAdapter,
+  fieldBindings,
   useDownload,
+  useForm,
   usePermission,
   useUpload,
   type HotshoeOptions
@@ -224,8 +227,9 @@ describe('useUpload', () => {
       'a.pdf:uploading',
       'b.pdf:uploading'
     ])
-    progress[0].onProgress(140)
-    expect(upload.entries.value[1].percent).toBe(100)
+    // Sent is not saved: a proxy may have all of it long before the backend answers.
+    progress[0].onProgress(100)
+    expect(upload.entries.value[1]).toMatchObject({ status: 'uploading', percent: 99 })
 
     resolvers[1]({ name: 'b.pdf', url: '/b.pdf' })
     resolvers[0]({ name: 'a.pdf', url: '/a.pdf' })
@@ -290,6 +294,53 @@ describe('useUpload', () => {
 
     upload.remove(upload.entries.value[1].uid)
     expect(emitted.at(-1)!.map((item) => item.name)).toEqual(['keep.pdf', 'a.pdf'])
+  })
+
+  it('tells the form about the files of every cell of a sub table', async () => {
+    const cells: ReturnType<typeof useUpload>[] = []
+    const Cell = defineComponent({
+      setup() {
+        const props = { fieldProps: {}, disabled: false, readonly: false }
+        cells.push(useUpload(props, () => {}))
+        return () => null
+      }
+    })
+    // Two rows; like in the adapters, their cells are `HsField`s without a form of their own.
+    const Table = () => [0, 1].map((key) => h(HsField, { key, valueType: 'upload' }))
+    const plugin = createHotshoe({
+      adapter: defineAdapter({
+        name: 'stub',
+        contract: 7,
+        platform: 'pc',
+        fields: { upload: Cell, subTable: Table },
+        feedback: { message: vi.fn(), confirm: vi.fn(async () => true) }
+      }),
+      upload: () => new Promise(() => {})
+    })
+    const shown = ref(true)
+    let form!: ReturnType<typeof useForm<{ rows?: unknown[] }>>
+    mount(
+      defineComponent({
+        setup() {
+          form = useForm<{ rows?: unknown[] }>({
+            schema: [{ prop: 'rows', label: '明细', valueType: 'subTable' }]
+          })
+          return () => shown.value && h(HsField, fieldBindings(form, form.fields[0]))
+        }
+      }),
+      { global: { plugins: [plugin] } }
+    )
+
+    cells[0].choose([file('a.pdf')])
+    cells[1].choose([file('b.pdf')])
+    expect(await form.validate()).toBe(false)
+    expect(form.errors.rows).toBe('文件还在上传，请稍候')
+
+    cells[0].remove(cells[0].entries.value[0].uid)
+    expect(await form.validate()).toBe(false)
+    shown.value = false
+    await flush()
+    expect(await form.validate()).toBe(true)
   })
 
   it('aborts uploads on unmount, ignores disabled fields and warns without an uploader', () => {

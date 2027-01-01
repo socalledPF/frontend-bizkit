@@ -45,6 +45,8 @@ schema 里用 `valueType: 'upload'`，限制写在 `fieldProps` 里：
 
 - `maxSize` 单位为 MB；`listType: 'picture'` 显示缩略图；
 - 字段值只包含上传完成的文件（`UploadItem[]`）；超出限制的文件不会上传，并通过反馈服务提示；
+- 还有文件在上传，或者上传失败后没有重试也没有删除时，表单校验不通过并在字段下提示，不会漏掉文件就提交；
+- 只读表单和 `HsDescriptions` 里，文件名可以点开，`listType: 'picture'` 显示缩略图，点击查看原图；
 - 后端要逗号分隔的 URL 时，用 schema 的 `transform` 转换：`transform: (files) => ({ fileUrls: (files as UploadItem[]).map((f) => f.url).join(',') })`。
 
 ## 权限
