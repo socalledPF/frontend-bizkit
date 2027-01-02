@@ -1,5 +1,14 @@
 # @hotshoe/charts-core
 
+## 0.2.1
+
+### Patch Changes
+
+- a978f4f: Rank charts no longer write small bars as zero. The labels share the unit of the largest bar, so 320 beside 48,210 read "0万". A value that would round to zero in the shared unit now keeps its own ("320"), also in `formatCompact` and `formatMetric` with `scaleBy`.
+- Updated dependencies [a978f4f]
+  - @hotshoe/utils@0.2.1
+  - @hotshoe/shared@0.2.1
+
 ## 0.2.0
 
 ### Patch Changes

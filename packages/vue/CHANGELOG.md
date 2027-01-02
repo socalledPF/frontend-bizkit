@@ -1,5 +1,17 @@
 # @hotshoe/vue
 
+## 0.2.1
+
+### Patch Changes
+
+- a978f4f: Element Plus: the buttons above a table are 8px apart also when `HsCrudPage` has `tableTools` off, or when they are put straight into the `toolbar` slot of `HsProTable`. Element Plus' own margin was added to the gap, which made it 20px.
+- a978f4f: The view dialog of `HsCrudPage` and a readonly `HsCrudForm` apply `detail.format`, as `HsDescriptions` always did. They showed the value as it is, so an amount had no decimals and **a phone number masked by a function was shown in full**. Editable forms are not affected.
+- Updated dependencies [a978f4f]
+  - @hotshoe/utils@0.2.1
+  - @hotshoe/core@0.2.1
+  - @hotshoe/shared@0.2.1
+  - @hotshoe/theme@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

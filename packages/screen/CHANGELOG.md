@@ -1,5 +1,16 @@
 # @hotshoe/screen
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [a978f4f]
+  - @hotshoe/utils@0.2.1
+  - @hotshoe/charts-core@0.2.1
+  - @hotshoe/charts@0.2.1
+  - @hotshoe/shared@0.2.1
+  - @hotshoe/theme@0.2.1
+
 ## 0.2.0
 
 ### Patch Changes
