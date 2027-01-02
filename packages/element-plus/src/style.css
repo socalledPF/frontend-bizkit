@@ -29,6 +29,20 @@
   line-height: 1.5;
 }
 
+/* The space the last row of an editable form leaves below; dialogs have a footer with its own. */
+.hs-pro-form--readonly {
+  margin-bottom: 18px;
+}
+
+.hs-modal-form .hs-pro-form--readonly {
+  margin-bottom: 0;
+}
+
+/* Long values would squeeze the labels to a character per line. */
+.hs-pro-form--auto-label .el-descriptions__label {
+  white-space: nowrap;
+}
+
 .hs-query-grid {
   display: grid;
   grid-template-columns: repeat(var(--hs-query-columns, 4), minmax(0, 1fr));

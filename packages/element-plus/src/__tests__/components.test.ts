@@ -3,8 +3,18 @@ import { createRequire } from 'node:module'
 import { defineComponent, h } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { defineSchema } from '@hotshoe/core'
-import { HsButton, HsCrudPage, HsProTable, HsProvider, createHotshoe, useTable } from '@hotshoe/vue'
+import { defineSchema, viewSchema } from '@hotshoe/core'
+import type { FieldSchema } from '@hotshoe/shared'
+import {
+  HsButton,
+  HsCrudPage,
+  HsProForm,
+  HsProTable,
+  HsProvider,
+  createHotshoe,
+  useForm,
+  useTable
+} from '@hotshoe/vue'
 import { HsDictTag, HsPagination, elementPlusAdapter } from '../index'
 
 const schema = defineSchema<{ id: number; name: string }>([{ prop: 'name', label: 'Name' }])
@@ -113,6 +123,105 @@ describe('Element Plus toolbar', () => {
     }
     outside.unmount()
     sheet.remove()
+  })
+})
+
+describe('Element Plus read-only form', () => {
+  interface Cabinet {
+    code: string
+    status: string
+    address: string
+    slots: number
+    remark: string
+  }
+  const cabinets = defineSchema<Cabinet>([
+    { prop: 'code', label: 'Code', rules: [{ required: true }] },
+    {
+      prop: 'status',
+      label: 'Status',
+      valueType: 'select',
+      options: [
+        { label: 'Running', value: '0', tone: 'success' },
+        { label: 'Stopped', value: '1', tone: 'danger' }
+      ]
+    },
+    { prop: 'address', label: 'Address' },
+    { prop: 'remark', label: 'Remark', detail: { span: 2 } },
+    { prop: 'slots', label: 'Slots', valueType: 'number', detail: { format: (n) => `${n} slots` } }
+  ])
+  const mountForm = (
+    props: Record<string, unknown> = {},
+    slots: Record<string, (scope: any) => unknown> = {}
+  ) =>
+    mount(
+      defineComponent({
+        setup() {
+          const form = useForm({
+            // As the view dialog of HsCrudPage does.
+            schema: viewSchema(cabinets, 'detail') as FieldSchema<any>[],
+            initialValues: { code: 'VC1', status: '1', address: 'Main St', slots: 40, remark: '' }
+          })
+          return () => h(HsProForm, { form, columns: 2, readonly: true, ...props }, slots)
+        }
+      }),
+      { global: { plugins: [createHotshoe({ adapter: elementPlusAdapter() })] } }
+    )
+  const rows = (wrapper: VueWrapper) =>
+    wrapper
+      .findAll('tr')
+      .map((row) =>
+        row.findAll('td, th').map((cell) => [cell.text(), Number(cell.attributes('colspan') ?? 1)])
+      )
+
+  it('puts labels and values in cells of their own, and wide fields on rows of their own', () => {
+    const wrapper = mountForm()
+
+    expect(wrapper.find('form').exists()).toBe(false)
+    expect(rows(wrapper)).toEqual([
+      [
+        ['Code', 1],
+        ['VC1', 1],
+        ['Status', 1],
+        ['Stopped', 1]
+      ],
+      // Element Plus alone would put the remark here, squeezed into half a row.
+      [
+        ['Address', 1],
+        ['Main St', 3]
+      ],
+      [
+        ['Remark', 1],
+        ['-', 3]
+      ],
+      [
+        ['Slots', 1],
+        ['40 slots', 3]
+      ]
+    ])
+    expect(wrapper.find('[data-prop="code"]').text()).toBe('VC1')
+  })
+
+  it('shows options with a colour as tags', () => {
+    const wrapper = mountForm()
+    expect(wrapper.findAll('.el-tag').map((tag) => tag.text())).toEqual(['Stopped'])
+    expect(wrapper.find('[data-prop="status"] .el-tag--danger').exists()).toBe(true)
+  })
+
+  it('keeps the field slots, the actions and the label settings', async () => {
+    const wrapper = mountForm(
+      { labelWidth: 120 },
+      { 'field-code': ({ value }) => `#${value}`, actions: () => 'Close' }
+    )
+    expect(wrapper.find('[data-prop="code"]').text()).toBe('#VC1')
+    expect(wrapper.text()).toContain('Close')
+    const label = wrapper.find('.el-descriptions__label').element as HTMLElement
+    expect(label.style.width).toBe('120px')
+
+    const stacked = mountForm({ labelPosition: 'top' })
+    expect(rows(stacked)[0]).toEqual([
+      ['Code', 1],
+      ['Status', 1]
+    ])
   })
 })
 

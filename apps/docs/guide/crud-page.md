@@ -125,7 +125,7 @@ const rowActions = (row: User, action: CrudRowAction) => action === 'view' || !r
 </HsCrudPage>
 ```
 
-查看弹窗显示 schema 的 `detail` 分面，包括它的 `format`（与 `HsDescriptions` 一致），编辑弹窗显示 `form` 分面。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
+查看弹窗显示 schema 的 `detail` 分面，包括它的 `format`（与 `HsDescriptions` 一致），编辑弹窗显示 `form` 分面。Element Plus 的查看弹窗是带边框的详情表格，字典值显示彩色标签；`detail.span` 大于 1 的字段另起一行。两个弹窗里字段的下拉选项在弹窗第一次打开时才加载，没有编辑权限的用户不会请求编辑表单的选项接口。
 
 ## 抽屉与独立页面
 

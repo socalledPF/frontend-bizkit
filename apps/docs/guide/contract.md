@@ -194,6 +194,8 @@ kit 会先按当前语言补全标题和按钮文案。`confirm` 确认时 resol
 
 行为：显示 `field.error`；必填字段显示必填标记；显示 `field.tooltip`；把 `field.optionsLoading` 传给控件的 `loading`。每个字段所在的行带 `data-prop`（值为 `field.prop`），`focusFirstError` 靠它定位；没有时只是找不到字段，不影响其他功能。
 
+`readonly` 时怎样排版由适配器决定：Element Plus 显示为带边框的详情表格（与 `Descriptions` 一致），Naive UI 与 Vant 保留表单的布局。切换 `readonly` 会重新创建控件，正在上传的文件会取消。
+
 ### QueryForm
 
 | Prop            | 默认    | 语义                                 |
