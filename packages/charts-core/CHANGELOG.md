@@ -1,5 +1,12 @@
 # @hotshoe/charts-core
 
+## 0.2.2
+
+### Patch Changes
+
+- @hotshoe/shared@0.2.2
+- @hotshoe/utils@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/utils",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Framework-free utilities: formatting, trees, files and timing.",
   "license": "MIT",
   "author": "socalledPF",

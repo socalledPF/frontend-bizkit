@@ -1,5 +1,14 @@
 # @hotshoe/vant
 
+## 0.2.2
+
+### Patch Changes
+
+- @hotshoe/core@0.2.2
+- @hotshoe/shared@0.2.2
+- @hotshoe/theme@0.2.2
+- @hotshoe/vue@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes
