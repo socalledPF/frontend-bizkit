@@ -1,5 +1,16 @@
 # @hotshoe/vant
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [a978f4f]
+- Updated dependencies [a978f4f]
+  - @hotshoe/vue@0.2.1
+  - @hotshoe/core@0.2.1
+  - @hotshoe/shared@0.2.1
+  - @hotshoe/theme@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
