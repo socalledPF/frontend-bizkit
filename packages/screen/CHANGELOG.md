@@ -1,5 +1,15 @@
 # @hotshoe/screen
 
+## 0.2.2
+
+### Patch Changes
+
+- @hotshoe/charts@0.2.2
+- @hotshoe/charts-core@0.2.2
+- @hotshoe/shared@0.2.2
+- @hotshoe/theme@0.2.2
+- @hotshoe/utils@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes

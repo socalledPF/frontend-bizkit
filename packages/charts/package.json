@@ -1,6 +1,6 @@
 {
   "name": "@hotshoe/charts",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "ECharts components for hotshoe: themed charts, metric cards and chart panels on any adapter.",
   "license": "MIT",
   "author": "socalledPF",
