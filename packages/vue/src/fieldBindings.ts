@@ -17,15 +17,19 @@ export function fieldBindings(
   field: FormField<any>,
   options: FieldBindingOptions = {}
 ) {
+  const value = (form.model as Recordable)[field.prop]
+  // Shown by the text control, as `HsDescriptions` does; a sub table formats its own cells.
+  const format = options.readonly && field.valueType !== 'subTable' ? field.format : undefined
   return {
     // An upload still running when the form moves on to another record must not end up in it, so
     // the controls that hold work of their own start over with the record.
     key: ['upload', 'subTable'].includes(field.valueType)
       ? `${field.prop}:${form.generation}`
       : undefined,
-    valueType: field.valueType,
-    modelValue: (form.model as Recordable)[field.prop],
-    options: field.options,
+    valueType: format ? 'text' : field.valueType,
+    modelValue: format ? format(value) : value,
+    // The text is final: an option whose value it equals must not replace it.
+    options: format ? [] : field.options,
     placeholder: field.placeholder,
     label: field.label,
     disabled: field.disabled,

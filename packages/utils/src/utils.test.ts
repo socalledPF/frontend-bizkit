@@ -70,6 +70,15 @@ describe('@hotshoe/utils', () => {
     expect(formatCompact(9_139, { scaleBy: 9_999 })).toBe('9,139')
   })
 
+  it('keeps the own unit of values that the shared one would show as zero', () => {
+    expect(formatCompact(320, { scaleBy: 12_000 })).toBe('320')
+    expect(formatCompact(-320, { scaleBy: 12_000 })).toBe('-320')
+    expect(formatCompact(0, { scaleBy: 12_000 })).toBe('0')
+    expect(formatCompact(52_000, { scaleBy: 300_000_000 })).toBe('5.2万')
+    expect(formatCompact(30, { scaleBy: 12_900, locale: 'en-US' })).toBe('30')
+    expect(formatCompact(320, { scaleBy: 12_000, precision: 2 })).toBe('0.03万')
+  })
+
   it('moves to the next unit when rounding reaches it', () => {
     expect(formatCompact(99_999_999)).toBe('1亿')
     expect(formatCompact(9_999.99)).toBe('1万')

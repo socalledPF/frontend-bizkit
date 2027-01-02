@@ -89,6 +89,27 @@ const rows: User[] = [
   { id: 2, name: 'Grace', status: '0', age: null, joined: '2026-02-03' }
 ]
 
+/** Fields whose details are formatted: by a function of the row, by name, and an empty one. */
+const formattedSchema = defineSchema<User & { left?: string; contract?: unknown[] }>([
+  { prop: 'name', label: 'Name', detail: { format: (value, row) => `${value} (${row.id})` } },
+  // Reads like the value of an option, but is not one any more.
+  {
+    prop: 'status',
+    label: 'Status',
+    valueType: 'select',
+    dict: 'status',
+    detail: { format: () => '0' }
+  },
+  { prop: 'age', label: 'Age', valueType: 'number', detail: { format: 'money' } },
+  { prop: 'left', label: 'Left', valueType: 'date', detail: { format: 'datetime' } },
+  { prop: 'contract', label: 'Contract', valueType: 'upload', detail: { format: () => 'signed' } }
+])
+const expectFormatted = (text: string | null) => {
+  for (const shown of ['Ada (1)', '36.00', 'signed']) expect(text).toContain(shown)
+  expect(text).toMatch(/Status\s*0/)
+  expect(text).toMatch(/Left\s*-/)
+}
+
 const flush = () => new Promise((resolve) => setTimeout(resolve))
 
 const button = (name: string, root: Element = document.body) => {
@@ -941,6 +962,17 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         expect(onCancel).toHaveBeenCalled()
       })
 
+      it('shows formatted details', async () => {
+        const { wrapper } = mountForm({
+          schema: formattedSchema,
+          record: rows[0],
+          readonly: true
+        })
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Ada (1)'))
+        expectFormatted(wrapper.element.textContent)
+      })
+
       it('offers to reload when the record fails to load', async () => {
         const detail = vi.fn().mockRejectedValueOnce(new Error('500')).mockResolvedValue(rows[0])
         const { wrapper } = mountForm({ record: { id: 1 } }, detail)
@@ -1361,6 +1393,19 @@ export function runProConformance(createAdapter: () => UIAdapter, driver: ProDri
         const detail = dialogNamed('user details')
         expect(detail.textContent).toContain('Active')
         expect(detail.querySelector('input')).toBeNull()
+      })
+
+      it('shows details formatted by the schema, and the editor as they are', async () => {
+        await loaded({ schema: formattedSchema })
+
+        await button('View').trigger('click')
+        await flush()
+        expectFormatted(dialogNamed('user details').textContent)
+
+        await button('Edit').trigger('click')
+        await flush()
+        const name = input(new DOMWrapper(dialogNamed('Edit user')), 'Name')
+        expect((name.element as HTMLInputElement).value).toBe('Ada')
       })
 
       it('lets a cell write a saved value back into its row', async () => {

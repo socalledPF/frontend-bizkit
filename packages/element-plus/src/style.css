@@ -214,6 +214,7 @@
 }
 
 /* The toolbar spaces its buttons with a gap; Element Plus would add a margin between neighbours. */
+.hs-pro-table__toolbar > .el-button + .el-button,
 .hs-table-toolbar .el-button + .el-button {
   margin-left: 0;
 }

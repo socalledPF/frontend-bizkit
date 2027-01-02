@@ -12,6 +12,7 @@ import {
   cloneValue,
   createModel,
   createTranslator,
+  displayText,
   isEqualValue,
   isFieldDisabled,
   isFieldVisible,
@@ -49,6 +50,8 @@ export interface FormField<M extends object = Recordable> {
   columns?: FieldSchema<any>[]
   /** Errors of a `subTable`'s cells, keyed `<row index>.<prop>`. */
   cellErrors: Record<string, string>
+  /** The value as read-only forms show it, when the schema formats it (`detail.format`). */
+  format?: (value: unknown) => string
 }
 
 /** Headless form state. Reactive: read `form.fields` or `form.submitting` directly. */
@@ -285,6 +288,8 @@ export function useForm<M extends object = Recordable>(
       .map((field) => {
         const valueType = field.valueType ?? 'text'
         const entry = fieldOptions.get(field.prop)
+        // Only the detail facet has a `format`: read-only forms are built from that projection.
+        const { format } = field as ViewField<M, 'detail'>
         return {
           prop: field.prop,
           label: field.label,
@@ -301,7 +306,9 @@ export function useForm<M extends object = Recordable>(
           error: errors[field.prop],
           remote: remotes.get(field.prop),
           columns: field.columns,
-          cellErrors: field.columns ? cellErrorsOf(field.prop) : {}
+          cellErrors: field.columns ? cellErrorsOf(field.prop) : {},
+          format:
+            format && ((value) => displayText(value, { t, format, row: model as M, emptyText: '' }))
         }
       })
   )

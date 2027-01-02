@@ -55,7 +55,7 @@ export interface MetricFormatOptions {
   compact?: boolean
   /**
    * Abbreviates by this magnitude rather than the value's own, so labels in one chart share a
-   * unit; pass the largest value shown.
+   * unit; pass the largest value shown. Values that would read as zero keep their own unit.
    */
   scaleBy?: number
   /** Shown for empty or non-numeric values; default `-`. */

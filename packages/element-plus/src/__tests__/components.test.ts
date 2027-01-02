@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { defineComponent, h } from 'vue'
-import { mount } from '@vue/test-utils'
+import { mount, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineSchema } from '@hotshoe/core'
-import { HsProTable, HsProvider, createHotshoe, useTable } from '@hotshoe/vue'
+import { HsButton, HsCrudPage, HsProTable, HsProvider, createHotshoe, useTable } from '@hotshoe/vue'
 import { HsDictTag, HsPagination, elementPlusAdapter } from '../index'
 
 const schema = defineSchema<{ id: number; name: string }>([{ prop: 'name', label: 'Name' }])
@@ -53,6 +55,64 @@ describe('Element Plus ProTable', () => {
     await wrapper.find('.el-table__body .el-checkbox__original').setValue(true)
     expect(onSelectionChange).toHaveBeenLastCalledWith([{ id: 1, name: 'Ada' }])
     wrapper.unmount()
+  })
+})
+
+describe('Element Plus toolbar', () => {
+  const api = { list: async () => ({ rows: [], total: 0 }), create: vi.fn(), import: vi.fn() }
+  const margins = (wrapper: VueWrapper) =>
+    wrapper
+      .findAll('.hs-pro-table__toolbar .el-button')
+      .map((button) => getComputedStyle(button.element).marginLeft)
+
+  // Read from disk: Vitest replaces imported style sheets with empty ones.
+  const { resolve } = createRequire(import.meta.url)
+  const styles = ['element-plus/theme-chalk/el-button.css', '../style.css'].map((file) =>
+    readFileSync(resolve(file), 'utf8')
+  )
+
+  it('spaces its buttons by the gap alone, with and without the table tools', async () => {
+    const sheet = document.createElement('style')
+    sheet.textContent = styles.join('\n')
+    document.head.append(sheet)
+    const plugins = [createHotshoe({ adapter: elementPlusAdapter(), locale: { locale: 'en-US' } })]
+    const mountPage = (tableTools: boolean) =>
+      mount(HsCrudPage, {
+        props: { schema, api, tableTools },
+        attachTo: document.body,
+        global: { plugins }
+      })
+    const tools = mountPage(true)
+    const plain = mountPage(false)
+    // Buttons put straight into the slot of a table.
+    const direct = mount(
+      defineComponent({
+        setup() {
+          const table = useTable({ request: api.list })
+          const toolbar = () => [h(HsButton, () => 'One'), h(HsButton, () => 'Two')]
+          return () => h(HsProTable, { table, schema }, { toolbar })
+        }
+      }),
+      { attachTo: document.body, global: { plugins } }
+    )
+    await flush()
+
+    // Elsewhere Element Plus keeps its margin.
+    const outside = mount(() => h('div', [h(HsButton, () => 'One'), h(HsButton, () => 'Two')]), {
+      attachTo: document.body,
+      global: { plugins }
+    })
+    const last = outside.findAll('.el-button')[1]
+    expect(getComputedStyle(last.element).marginLeft).toBe('12px')
+    expect(margins(tools).length).toBeGreaterThan(2)
+    expect(margins(plain)).toHaveLength(2)
+    expect(margins(direct)).toHaveLength(2)
+    for (const wrapper of [tools, plain, direct]) {
+      expect(margins(wrapper).every((margin) => !Number.parseFloat(margin))).toBe(true)
+      wrapper.unmount()
+    }
+    outside.unmount()
+    sheet.remove()
   })
 })
 

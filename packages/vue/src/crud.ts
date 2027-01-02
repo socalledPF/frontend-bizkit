@@ -318,7 +318,14 @@ export const HsCrudPage = defineComponent({
     const toolbarRow = () =>
       settings
         ? h(HsTableToolbar, { table, settings }, toolbar)
-        : h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } }, toolbar())
+        : h(
+            'div',
+            {
+              class: 'hs-table-toolbar',
+              style: { display: 'flex', flexWrap: 'wrap', gap: '8px' }
+            },
+            toolbar()
+          )
     // Cell slots also get `update(patch)`, which writes a saved value back into the row.
     const cells = Object.fromEntries(
       Object.entries(prefixed(slots, 'cell-')).map(([name, slot]) => [

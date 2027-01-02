@@ -112,7 +112,8 @@ export interface CompactFormatOptions {
   nullText?: string
   /**
    * Picks the unit for this magnitude instead of the value's own, so a set of numbers shares
-   * one unit: with `scaleBy: 12_000`, 9,139 is written 0.9万 next to 1.2万.
+   * one unit: with `scaleBy: 12_000`, 9,139 is written 0.9万 next to 1.2万. A value too small
+   * for it keeps its own: 320, not 0万.
    */
   scaleBy?: number
 }
@@ -148,15 +149,19 @@ export function formatCompact(
 
   const scales = locale.toLowerCase().startsWith('zh') ? compactScales.zh : compactScales.en
   const units = [{ value: 1, suffix: '' }, ...[...scales].reverse()]
-  const magnitude = Math.abs(scaleBy ?? amount)
   const factor = 10 ** precision
   const round = (number: number) => Math.round(number * factor) / factor
-  let index = 0
-  while (index + 1 < units.length && magnitude >= units[index + 1]!.value) index++
-  // Rounding can carry into the next unit: 99,999,999 is 1亿, not 10,000万.
-  const next = units[index + 1]
-  if (next && round(magnitude / units[index]!.value) * units[index]!.value >= next.value) index++
-  const unit = units[index]!
+  const unitOf = (magnitude: number) => {
+    let index = 0
+    while (index + 1 < units.length && magnitude >= units[index + 1]!.value) index++
+    // Rounding can carry into the next unit: 99,999,999 is 1亿, not 10,000万.
+    const next = units[index + 1]
+    if (next && round(magnitude / units[index]!.value) * units[index]!.value >= next.value) index++
+    return units[index]!
+  }
+  const size = Math.abs(amount)
+  const shared = unitOf(Math.abs(scaleBy ?? amount))
+  const unit = round(size / shared.value) === 0 ? unitOf(size) : shared
   const scaled = amount / unit.value
   // A value that rounds to zero has no sign: -0.01 is 0, not -0. Rounded without its sign, since
   // `Math.round` takes -0.5 to 0 but 0.5 to 1.

@@ -236,6 +236,22 @@ describe('createRankOption', () => {
       '旗舰店: ¥9,139.00'
     )
   })
+
+  it('does not write a small bar as zero beside a large one', () => {
+    const option = createRankOption({
+      data: [
+        { name: 'get', value: 48_210 },
+        { name: 'set', value: 6_105 },
+        { name: 'del', value: 320 },
+        { name: 'eval', value: 0 }
+      ],
+      metric: metrics.orders
+    })
+    const [series] = option.series as Array<Record<string, any>>
+    const label = (value: number) => call(series.label.formatter, { value })
+
+    expect([48_210, 6_105, 320, 0].map(label)).toEqual(['4.8万单', '0.6万单', '320单', '0单'])
+  })
 })
 
 describe('createPieOption', () => {
